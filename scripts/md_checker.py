@@ -1,14 +1,10 @@
 # scripts/md_checker.py
 import sys
+import argparse
 from pathlib import Path
 
-# ==========================================
-# 🌟 配置当前要操作的书籍 ID
-BOOK_ID = "book001"
-# ==========================================
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BOOKS_DIR = PROJECT_ROOT / "books" / BOOK_ID
+BOOKS_DIR = PROJECT_ROOT / "books"
 
 # 终端颜色
 C_GREEN = "\033[92m"
@@ -26,34 +22,39 @@ def format_words(count):
     return f"{count} 字"
 
 
-def check_markdown_files():
-    if not BOOKS_DIR.exists():
-        print(f"{C_RED}❌ 找不到书籍目录: {BOOKS_DIR}{C_RESET}")
-        print(f"{C_CYAN}💡 请检查 BOOK_ID 是否正确，或者 books 目录下是否有该书籍。{C_RESET}")
+def check_markdown_files(book_id):
+    target_dir = BOOKS_DIR / book_id
+    if not target_dir.exists():
+        print(f"{C_RED}❌ 找不到书籍目录: {target_dir}{C_RESET}")
         sys.exit(1)
 
-    print(f"{C_CYAN}🔍 开始扫描 [{BOOK_ID}] 文档... (路径: {BOOKS_DIR.name}){C_RESET}\n")
+    print(f"{C_CYAN}🔍 开始扫描 [{book_id}] 文档... (路径: {target_dir.name}){C_RESET}\n")
 
     total_files = 0
     empty_files = []
     total_words = 0
 
-    # 遍历该本书的所有 md 文件
-    for md_file in BOOKS_DIR.rglob("*.md"):
-        total_files += 1
-        content = md_file.read_text(encoding="utf-8")
+    # 智能过滤目录：只扫描数字开头 或 包含"附录"的文件夹
+    valid_dirs = [
+        d for d in target_dir.iterdir() if d.is_dir() and (d.name[0].isdigit() or "附录" in d.name)
+    ]
 
-        word_count = len(content.replace(" ", "").replace("\n", "").replace("\t", ""))
-        total_words += word_count
+    for path in sorted(valid_dirs):
+        for md_file in path.glob("*.md"):
+            total_files += 1
+            content = md_file.read_text(encoding="utf-8")
 
-        if word_count < 50 or "<!-- 正文内容从这里开始 -->" in content:
-            empty_files.append((md_file, word_count))
-            status = f"{C_RED}[空壳]{C_RESET}"
-        else:
-            status = f"{C_GREEN}[完成]{C_RESET}"
+            word_count = len(content.replace(" ", "").replace("\n", "").replace("\t", ""))
+            total_words += word_count
 
-        rel_path = md_file.relative_to(BOOKS_DIR)
-        print(f"{status} {rel_path} ({format_words(word_count)})")
+            if word_count < 50 or "<!-- 正文内容从这里开始 -->" in content:
+                empty_files.append((md_file, word_count))
+                status = f"{C_RED}[空壳]{C_RESET}"
+            else:
+                status = f"{C_GREEN}[完成]{C_RESET}"
+
+            rel_path = md_file.relative_to(target_dir)
+            print(f"{status} {rel_path} ({format_words(word_count)})")
 
     print(f"\n{C_CYAN}📊 扫描总结:{C_RESET}")
     print(f"  - 总文件数: {total_files}")
@@ -62,10 +63,16 @@ def check_markdown_files():
     if empty_files:
         print(f"\n{C_YELLOW}⚠️ 发现 {len(empty_files)} 个空壳或未填写的文件：{C_RESET}")
         for f, _ in empty_files:
-            print(f"  - {f.relative_to(BOOKS_DIR)}")
+            print(f"  - {f.relative_to(target_dir)}")
     else:
         print(f"\n{C_GREEN}🎉 完美！所有文档均已填充正文！{C_RESET}")
 
 
 if __name__ == "__main__":
-    check_markdown_files()
+    parser = argparse.ArgumentParser(description="扫描书籍字数与空壳")
+    parser.add_argument(
+        "--book", type=str, default="book001", help="指定要扫描的书名目录 (如 book001, book002)"
+    )
+    args = parser.parse_args()
+
+    check_markdown_files(args.book)
