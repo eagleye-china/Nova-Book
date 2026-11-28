@@ -3,10 +3,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-# 优雅寻根与目录定义
+# ==========================================
+# 🌟 配置当前要构建的书籍 ID
+BOOK_ID = "book001"
+# ==========================================
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BOOKS_DIR = PROJECT_ROOT / "books"
-# 🌟 将 dist 改为 articles
+BOOKS_DIR = PROJECT_ROOT / "books" / BOOK_ID
 ARTICLES_DIR = PROJECT_ROOT / "articles"
 
 # 终端颜色
@@ -18,13 +21,15 @@ C_RESET = "\033[0m"
 
 
 def merge_markdown():
-    print(f"{C_CYAN}📦 正在合并全书文档...{C_RESET}")
+    print(f"{C_CYAN}📦 正在合并 [{BOOK_ID}] 全书文档...{C_RESET}")
 
     if not BOOKS_DIR.exists():
         print(f"{C_RED}❌ 找不到书籍目录: {BOOKS_DIR}{C_RESET}")
         sys.exit(1)
 
     all_content = []
+
+    # 遍历 book001 下的卷宗目录
     dirs = sorted([d for d in BOOKS_DIR.iterdir() if d.is_dir()])
 
     for path in dirs:
@@ -38,10 +43,10 @@ def merge_markdown():
             all_content.append(content)
             all_content.append("\n\n---\n\n")
 
-    # 确保 articles 目录存在
     ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
 
-    merged_file = ARTICLES_DIR / "Nova_Book_AllInOne.md"
+    # 合并文件带上书名前缀，防止多本书冲突
+    merged_file = ARTICLES_DIR / f"{BOOK_ID}_AllInOne.md"
     merged_file.write_text("".join(all_content), encoding="utf-8")
 
     print(f"{C_GREEN}✅ 合并完成，已生成临时文件: {merged_file.relative_to(PROJECT_ROOT)}{C_RESET}")
@@ -51,8 +56,9 @@ def merge_markdown():
 def build_formats(merged_file):
     print(f"\n{C_CYAN}🔨 开始调用 Pandoc 编译...{C_RESET}")
 
-    docx_out = ARTICLES_DIR / "Nova_Book_v1.0.docx"
-    pdf_out = ARTICLES_DIR / "Nova_Book_v1.0.pdf"
+    # 导出的文件名也带上 BOOK_ID
+    docx_out = ARTICLES_DIR / f"{BOOK_ID}_v1.0.docx"
+    pdf_out = ARTICLES_DIR / f"{BOOK_ID}_v1.0.pdf"
 
     # 1. 生成 Word (DOCX)
     try:
@@ -90,6 +96,7 @@ def build_formats(merged_file):
                 "--quiet",
                 "--toc",
                 "--toc-depth=2",
+                # 这里仍然使用微软雅黑，因为楷体在某些 LaTeX 环境下偏细，雅黑更清晰。
                 "-V",
                 "CJKmainfont=Microsoft YaHei",
                 "-V",
@@ -106,7 +113,7 @@ def build_formats(merged_file):
 
 
 if __name__ == "__main__":
-    print(f"{C_CYAN}🚀 开始构建《预构范式与契约驱动开发》...{C_RESET}\n")
+    print(f"{C_CYAN}🚀 开始构建书籍: {BOOK_ID} ...{C_RESET}\n")
     merged = merge_markdown()
     build_formats(merged)
-    print(f"\n{C_GREEN}🎉 构建流程结束！所有文件已输出至 articles 目录。{C_RESET}")
+    print(f"\n{C_GREEN}🎉 [{BOOK_ID}] 构建流程结束！所有文件已输出至 articles 目录。{C_RESET}")

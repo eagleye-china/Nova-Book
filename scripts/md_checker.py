@@ -2,9 +2,13 @@
 import sys
 from pathlib import Path
 
-# 优雅寻根
+# ==========================================
+# 🌟 配置当前要操作的书籍 ID
+BOOK_ID = "book001"
+# ==========================================
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BOOKS_DIR = PROJECT_ROOT / "books"
+BOOKS_DIR = PROJECT_ROOT / "books" / BOOK_ID
 
 # 终端颜色
 C_GREEN = "\033[92m"
@@ -15,7 +19,6 @@ C_RESET = "\033[0m"
 
 
 def format_words(count):
-    """将字数格式化为优雅的千字/万字"""
     if count >= 10000:
         return f"{count / 10000:.1f} 万字"
     elif count >= 1000:
@@ -26,14 +29,16 @@ def format_words(count):
 def check_markdown_files():
     if not BOOKS_DIR.exists():
         print(f"{C_RED}❌ 找不到书籍目录: {BOOKS_DIR}{C_RESET}")
+        print(f"{C_CYAN}💡 请检查 BOOK_ID 是否正确，或者 books 目录下是否有该书籍。{C_RESET}")
         sys.exit(1)
 
-    print(f"{C_CYAN}🔍 开始扫描全书文档... (路径: {BOOKS_DIR}){C_RESET}\n")
+    print(f"{C_CYAN}🔍 开始扫描 [{BOOK_ID}] 文档... (路径: {BOOKS_DIR.name}){C_RESET}\n")
 
     total_files = 0
     empty_files = []
     total_words = 0
 
+    # 遍历该本书的所有 md 文件
     for md_file in BOOKS_DIR.rglob("*.md"):
         total_files += 1
         content = md_file.read_text(encoding="utf-8")
@@ -48,7 +53,6 @@ def check_markdown_files():
             status = f"{C_GREEN}[完成]{C_RESET}"
 
         rel_path = md_file.relative_to(BOOKS_DIR)
-        # 单章字数也用优雅格式
         print(f"{status} {rel_path} ({format_words(word_count)})")
 
     print(f"\n{C_CYAN}📊 扫描总结:{C_RESET}")
@@ -56,9 +60,7 @@ def check_markdown_files():
     print(f"  - 全书总字数: {C_YELLOW}{format_words(total_words)}{C_RESET}")
 
     if empty_files:
-        print(
-            f"\n{C_YELLOW}⚠️ 发现 {len(empty_files)} 个空壳或未填写的文件，请手动清理或在 IDE 中删除：{C_RESET}"
-        )
+        print(f"\n{C_YELLOW}⚠️ 发现 {len(empty_files)} 个空壳或未填写的文件：{C_RESET}")
         for f, _ in empty_files:
             print(f"  - {f.relative_to(BOOKS_DIR)}")
     else:
