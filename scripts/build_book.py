@@ -240,48 +240,89 @@ def interactive_build(is_fast, no_docx):
         print()
 
 
+def run_build(book_id, is_fast, no_docx):
+    """执行一次构建；所有进度与报表走 print，stdout 可被上层重定向捕获。"""
+    if not book_id:
+        interactive_build(is_fast, no_docx)
+        return
+    book_id = Path(book_id).name
+    print(f"\n{C_CYAN}========== 🚀 开始构建: {book_id} =========={C_RESET}")
+    total_start = time.perf_counter()
+    merged_file, total_words = merge_markdown(book_id)
+    if merged_file:
+        time_docx, time_pdf, est_pages = build_formats(
+            merged_file, book_id, total_words, is_fast, no_docx
+        )
+        total_time = time.perf_counter() - total_start
+        print(f"\n{C_MAGENTA}========================================{C_RESET}")
+        print(f"{C_MAGENTA}📊 构建产物与耗时报表{C_RESET}")
+        print(f"{C_CYAN}----------------------------------------{C_RESET}")
+        print(f"  📚 全书总字数 : {C_YELLOW}{total_words / 10000:.1f} 万字{C_RESET}")
+        print(f"  📖 预估页数   : {C_YELLOW}约 {est_pages} 页{C_RESET} (按650字/页计)")
+        print(f"{C_CYAN}----------------------------------------{C_RESET}")
+        print(f"  📄 文本合并 : {LAST_MERGE_SECONDS:>6.2f} 秒")
+        if no_docx:
+            print(f"  📝 生成 DOCX: {C_YELLOW}  跳过{C_RESET}")
+        else:
+            print(f"  📝 生成 DOCX: {time_docx:>6.2f} 秒")
+        if is_fast:
+            print(f"  📕 生成 PDF : {C_YELLOW}  跳过{C_RESET}")
+        else:
+            print(f"  📕 生成 PDF : {time_pdf:>6.2f} 秒")
+        print(f"{C_CYAN}----------------------------------------{C_RESET}")
+        if total_time > 60:
+            min_val = int(total_time // 60)
+            sec_val = total_time % 60
+            total_str = f"{min_val} 分 {sec_val:.2f} 秒"
+        else:
+            total_str = f"{total_time:.2f} 秒"
+        print(f"{C_GREEN}  🏆 总 耗 时 : {total_str}{C_RESET}")
+        print(f"{C_MAGENTA}========================================{C_RESET}\n")
+
+
+def _launch_report_gui(raw_output, book_id, is_fast, no_docx, auto_quit_ms=0):
+    """把捕获的构建输出转成 Markdown，弹出 NovaCard + NovaMarkdown 报表窗口。
+
+    按需加载 build_book_viewer：CLI 路径不引入 PySide6 / pyside_nova 依赖。
+    auto_quit_ms > 0 时窗口定时关闭，供 CI / 离屏自检无人值守使用。
+    """
+    import importlib.util
+
+    viewer_main = Path(__file__).resolve().parent / "build_book_viewer" / "main.py"
+    spec = importlib.util.spec_from_file_location("build_book_viewer_main", viewer_main)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    source = f"build_book.py --book {book_id}"
+    if is_fast:
+        source += " --fast"
+    if no_docx:
+        source += " --no-docx"
+    return mod.launch(mod.console_to_markdown(raw_output), source, auto_quit_ms=auto_quit_ms)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--book", type=str, default=None, help="书名目录")
     parser.add_argument("--fast", action="store_true", help="快速模式")
     parser.add_argument("--no-docx", action="store_true", help="跳过 Word 生成")
+    parser.add_argument("--gui", action="store_true",
+                        help="构建完成后以 NovaCard+NovaMarkdown 窗口显示 Markdown 报表")
+    parser.add_argument("--gui-timeout", type=int, default=0, metavar="MS",
+                        help="GUI 定时关闭毫秒数（0=常驻；CI/离屏自检用，需配合 --gui）")
     args = parser.parse_args()
 
-    book_id = args.book
+    if args.gui:
+        # 捕获构建期所有 print（零侵入现有逻辑），原样回显后再弹 GUI。
+        import contextlib
+        import io
 
-    if not book_id:
-        interactive_build(args.fast, args.no_docx)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            run_build(args.book, args.fast, args.no_docx)
+        raw = buf.getvalue()
+        sys.stdout.write(raw)
+        sys.exit(_launch_report_gui(raw, args.book, args.fast, args.no_docx,
+                                    auto_quit_ms=args.gui_timeout))
     else:
-        book_id = Path(book_id).name
-        print(f"\n{C_CYAN}========== 🚀 开始构建: {book_id} =========={C_RESET}")
-        total_start = time.perf_counter()
-        merged_file, total_words = merge_markdown(book_id)
-        if merged_file:
-            time_docx, time_pdf, est_pages = build_formats(
-                merged_file, book_id, total_words, args.fast, args.no_docx
-            )
-            total_time = time.perf_counter() - total_start
-            print(f"\n{C_MAGENTA}========================================{C_RESET}")
-            print(f"{C_MAGENTA}📊 构建产物与耗时报表{C_RESET}")
-            print(f"{C_CYAN}----------------------------------------{C_RESET}")
-            print(f"  📚 全书总字数 : {C_YELLOW}{total_words / 10000:.1f} 万字{C_RESET}")
-            print(f"  📖 预估页数   : {C_YELLOW}约 {est_pages} 页{C_RESET} (按650字/页计)")
-            print(f"{C_CYAN}----------------------------------------{C_RESET}")
-            print(f"  📄 文本合并 : {LAST_MERGE_SECONDS:>6.2f} 秒")
-            if args.no_docx:
-                print(f"  📝 生成 DOCX: {C_YELLOW}  跳过{C_RESET}")
-            else:
-                print(f"  📝 生成 DOCX: {time_docx:>6.2f} 秒")
-            if args.fast:
-                print(f"  📕 生成 PDF : {C_YELLOW}  跳过{C_RESET}")
-            else:
-                print(f"  📕 生成 PDF : {time_pdf:>6.2f} 秒")
-            print(f"{C_CYAN}----------------------------------------{C_RESET}")
-            if total_time > 60:
-                min_val = int(total_time // 60)
-                sec_val = total_time % 60
-                total_str = f"{min_val} 分 {sec_val:.2f} 秒"
-            else:
-                total_str = f"{total_time:.2f} 秒"
-            print(f"{C_GREEN}  🏆 总 耗 时 : {total_str}{C_RESET}")
-            print(f"{C_MAGENTA}========================================{C_RESET}\n")
+        run_build(args.book, args.fast, args.no_docx)

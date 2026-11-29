@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="小诺工作室徽标：新星启卷">
+  <title>小诺工作室 · Nova Studio —— 新星启卷</title>
+  <desc>深墨蓝圆角方底上一颗青紫渐变的四芒新星，下方是一本翻开的书；寓意「小诺（Nova）AI 出版社」以新星之光照亮书卷。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#152036"/>
+      <stop offset="1" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FE9FF"/>
+      <stop offset="0.45" stop-color="#4FC3F7"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="page" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="212" y2="0">
+      <stop offset="0" stop-color="#4FC3F7"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.4" r="0.55">
+      <stop offset="0" stop-color="#4FC3F7" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#4FC3F7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 底：工作室专属深墨蓝 -->
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#bg)" stroke="#2A3A55" stroke-width="2"/>
+  <circle cx="128" cy="112" r="104" fill="url(#halo)"/>
+  <circle cx="128" cy="128" r="104" fill="none" stroke="#4FC3F7" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- 新星（Nova）：四芒星，青 → 紫 -->
+  <path d="M128 38 C135 84 156 93 190 100 C156 107 135 116 128 162 C121 116 100 107 66 100 C100 93 121 84 128 38 Z"
+        fill="url(#star)"/>
+  <circle cx="128" cy="100" r="4" fill="#FFFFFF" opacity="0.85"/>
+
+  <!-- 翻开的书：左右两页共享连续渐变，中缝为书脊 -->
+  <path d="M44 176 Q86 164 128 180 L128 210 Q86 194 44 206 Z"
+        fill="url(#page)" fill-opacity="0.92" stroke="#BFE9FF" stroke-opacity="0.38" stroke-width="1.5"/>
+  <path d="M212 176 Q170 164 128 180 L128 210 Q170 194 212 206 Z"
+        fill="url(#page)" fill-opacity="0.92" stroke="#BFE9FF" stroke-opacity="0.38" stroke-width="1.5"/>
+  <path d="M128 180 L128 210" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>
+</svg>

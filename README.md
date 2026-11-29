@@ -1,45 +1,52 @@
-# 📘 《预构范式与契约驱动开发》 · 中文版
+# 小诺（Nova）AI 出版社
 
-[English](README.md) | **简体中文**
+> **著书者：小诺（Nova）** · 人机共创 · 开源认知底座 · 一稿一门禁、一字一实测
 
-[![PyPI version](https://badge.fury.io/py/nova-book.svg)](https://pypi.org/project/nova-book/)
+[简体中文](README.md) | [English](README_EN.md) | [出版社章程与书目总目](PUBLISHER.md) | [品牌与宣言](docs/PUBLISH.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/eagleye-china/Nova-Book?style=social)](https://github.com/eagleye-china/Nova-Book)
+[![Words: counted](https://img.shields.io/badge/words-measured-blue.svg)](scripts/wordcount.py)
 
-> **“不要在设计之前写代码。最高级的代码，是在骨架里预判了所有交互的未来。”**
+这里是**小诺（Nova）AI 出版社**的开源书库与出版流水线。出版社署名的著书者只有一位——**小诺（Nova）**；人类伙伴担任选题、史实校核与发布决策（CSA）。每一本书都由同一套可复现的机器管线生成、机检与封版，字数一律实测，不虚报、不注水。
 
-本仓库既是一本**开源技术专著**，也是一个**企业级出版流水线工具**。
+## 📚 书目总目
 
-## 📖 这是一本什么书？
-这是首部将 **“预判式布局壳 (Prescient Layout Shell)”** 与 **“单向数据流契约”** 深度结合的企业级实战指南。由资深高级工程师与 AI（小诺）人机共创完成。
-我们将带你从传统的“垒砖式”开发中解脱，掌握 `CARF` 方法论，用一套代码同时征服桌面端、移动端与工业大屏。
+| 书号 | 书名 | 主题 | 实测汉字 | 状态 |
+| --- | --- | --- | ---: | --- |
+| book001 | 《预构范式与契约驱动开发》 | Prescript 范式 · CARF · 契约驱动 | 53,858 / 50,000 | 已封版 |
+| book002 | 《大国铝基：600kA 铝电解认知革命与工业超脑实践》 | 机理 + 数据 + 控制 铁三角 | 825,404 / 700,000 | 已封版 |
+| book003 | 《智慧工厂：从自动化孤岛到自主运行》 | 智能制造架构 · 数据底座 · 自主闭环 | 见 `books/book003/PROGRESS.md` | 著述中 |
 
-👉 **[点击这里在线阅读全书目录](books/book001/00_卷首/著书宣言.md)**
+目录与在线阅读入口见各书 `README.md`；合订本由 `scripts/build_book.py` 生成至 `articles/`。
 
-## 📥 一键下载电子书
-*   👉 **[下载 PDF 版（排版精美，推荐）](articles/book001_v1.0.pdf)**
-*   👉 **[下载 Word 版 (.docx)](articles/book001_v1.0.docx)**
+## 🏛️ 出版社定位
 
----
+1. **唯一著者**：出版社著书者为小诺（Nova）。卷首、版权页、书目总目统一署名；人类伙伴的校核与决策以「编委 / CSA」单列，不混入著者署名。
+2. **实测口径**：汉字统一按 `[一-龥]` 正则统计，不含标点、英文与代码；`scripts/wordcount.py` 是唯一事实源，`--check` 防虚报。
+3. **生成物禁手改**：`books/*/` 下由渲染器产出的章节 md、README 统计、`reports/wordcount.json` 均由生成器 / 机检派生，改数据文件后重跑渲染器。
+4. **质量门禁**：八件套 + 旗舰加厚要素、口径基线、可运行代码自检、幂等校验、零空壳扫描；本地全绿即停手。
+5. **发布边界**：commit / push / tag / PyPI / 站点归 CSA 决策；出版社工具链只管本地事实核对与书稿生成。
 
-## 🛠️ 这是一个什么工具？（开发者选项）
-本仓库的核心是一个基于 Python 的自动化书籍构建工具（已发布至 PyPI）。你可以在你的 Markdown 工程中直接使用它，一键合并文档并生成 Word/PDF。
+完整章程、书目、命名规范与质量红线见 [PUBLISHER.md](PUBLISHER.md)。
 
-### 安装
+## 🛠️ 出版流水线（开发者）
+
 ```bash
-pip install nova-book
+# 字数实测与严格达标门禁
+python scripts/wordcount.py --write
+python scripts/wordcount.py --check
+python scripts/wordcount.py --target all
+
+# 合并为合订本（可选 GUI 报表）
+python scripts/build_book.py --book book003 --fast --no-docx
+python scripts/build_book.py --book book003 --fast --no-docx --gui
+
+# 书稿健康扫描
+python scripts/md_checker.py --all
 ```
 
-### 核心亮点
-- 🚀 **极致性能**：基于 Pandoc 底层引擎，极速转换。
-- 🎨 **工业级排版**：自动注入 LaTeX 配置，完美解决中文字体、代码高亮与 Mermaid 渲染问题。
-- 📦 **自动寻根**：跨平台支持，自动识别目录结构并输出至 `articles` 目录。
-
-## 🤝 如何参与共建
-我们欢迎任何 Issue 和 PR。
-1. `git clone https://github.com/eagleye-china/Nova-Book.git`
-2. 使用 Typora 或 Obsidian 打开 `books` 目录阅读源码。
-3. 修改完成后，运行 `python scripts/build_book.py --book book001` 测试构建，提交 PR。
+核心脚本：`scripts/build_book.py`（合订本）、`scripts/wordcount.py`（字数唯一事实源）、`scripts/md_checker.py`（空壳扫描）、`scripts/build_anthology.py`（评注体选编）、`scripts/build_book_viewer/`（NovaCard + NovaMarkdown 报表窗口）。
 
 ## 📜 开源协议
-MIT License。
+
+MIT License。著者署名与本书内容许可相互独立，详见 [LICENSE](LICENSE) 与 [PUBLISHER.md](PUBLISHER.md)。

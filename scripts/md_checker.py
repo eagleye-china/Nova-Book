@@ -139,16 +139,12 @@ def interactive_scan():
         print()
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--book", type=str, default=None, help="指定书籍")
-    parser.add_argument("--all", action="store_true", help="扫描所有书籍并汇总")
-    args = parser.parse_args()
-
-    if args.all:
+def run_scan(book: str | None, scan_all: bool) -> None:
+    """执行一次扫描，输出照常走 stdout（供 CLI 与 --gui 捕获共用）。"""
+    if scan_all:
         scan_all_books()
-    elif args.book:
-        clean_book_id = Path(args.book).name
+    elif book:
+        clean_book_id = Path(book).name
         print(f"{C_CYAN}[扫描] 开始扫描 [{clean_book_id}] 文档...{C_RESET}\n")
         t_start = time.perf_counter()
         res = scan_single_book(clean_book_id)
@@ -162,3 +158,51 @@ if __name__ == "__main__":
             print(f"  - 扫描耗时: {scan_time:.3f} 秒\n")
     else:
         interactive_scan()
+
+
+def _launch_report_gui(raw_output: str, book: str | None, scan_all: bool,
+                       gui_timeout: int) -> int:
+    """把捕获的扫描输出转成 Markdown，弹出 NovaCard + NovaMarkdown 报表窗口。
+
+    按需加载 build_book_viewer：CLI 路径不引入 PySide6 / pyside_nova 依赖。
+    """
+    import importlib.util
+
+    viewer_main = Path(__file__).resolve().parent / "build_book_viewer" / "main.py"
+    spec = importlib.util.spec_from_file_location("build_book_viewer_main", viewer_main)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    source = "scripts/md_checker.py"
+    if scan_all:
+        source += " --all"
+    elif book:
+        source += f" --book {Path(book).name}"
+
+    md = mod.console_to_markdown(raw_output, source_hint=source)
+    return mod.launch(md, source, auto_quit_ms=gui_timeout)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--book", type=str, default=None, help="指定书籍")
+    parser.add_argument("--all", action="store_true", help="扫描所有书籍并汇总")
+    parser.add_argument("--gui", action="store_true",
+                        help="扫描完成后以 NovaCard+NovaMarkdown 窗口显示 Markdown 报表")
+    parser.add_argument("--gui-timeout", type=int, default=0,
+                        help="报表窗口定时关闭（毫秒，0=常驻；供 CI/无人值守自检）")
+    args = parser.parse_args()
+
+    if args.gui:
+        # 捕获扫描期所有 print（零侵入现有逻辑），原样回显后再弹 GUI。
+        import contextlib
+        import io
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            run_scan(args.book, args.all)
+        raw = buf.getvalue()
+        sys.stdout.write(raw)
+        sys.exit(_launch_report_gui(raw, args.book, args.all, args.gui_timeout))
+    else:
+        run_scan(args.book, args.all)

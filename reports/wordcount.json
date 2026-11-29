@@ -102,18 +102,18 @@
   },
   "book002": {
     "target": 700000,
-    "source_total": 825404,
+    "source_total": 825412,
     "source_file_count": 32,
     "gap": 0,
     "reached": true,
     "files": [
       {
         "path": "books/book002/00-卷首/00_封面.md",
-        "han": 18
+        "han": 22
       },
       {
         "path": "books/book002/00-卷首/01_扉页.md",
-        "han": 18
+        "han": 22
       },
       {
         "path": "books/book002/00-卷首/02_版权页.md",
@@ -238,7 +238,152 @@
     ],
     "merged": {
       "path": "articles/book002_AllInOne.md",
-      "han": 825404
+      "han": 825412
+    }
+  },
+  "book003": {
+    "target": 100000,
+    "source_total": 100108,
+    "source_file_count": 33,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book003/00-卷首/00_封面.md",
+        "han": 22
+      },
+      {
+        "path": "books/book003/00-卷首/01_扉页.md",
+        "han": 22
+      },
+      {
+        "path": "books/book003/00-卷首/02_版权页.md",
+        "han": 0
+      },
+      {
+        "path": "books/book003/00-卷首/卷首语.md",
+        "han": 762
+      },
+      {
+        "path": "books/book003/00-卷首/开篇寄语.md",
+        "han": 489
+      },
+      {
+        "path": "books/book003/00-卷首/版权页.md",
+        "han": 269
+      },
+      {
+        "path": "books/book003/01-范式与架构/第01章_智能制造的演进与定位.md",
+        "han": 8122
+      },
+      {
+        "path": "books/book003/01-范式与架构/第02章_ISA95功能层级与普渡模型.md",
+        "han": 4941
+      },
+      {
+        "path": "books/book003/01-范式与架构/第03章_RAMI4.0与资产管理壳.md",
+        "han": 4525
+      },
+      {
+        "path": "books/book003/01-范式与架构/第04章_能力成熟度与分级路径.md",
+        "han": 4550
+      },
+      {
+        "path": "books/book003/02-数据底座/第05章_工业数据治理.md",
+        "han": 5908
+      },
+      {
+        "path": "books/book003/02-数据底座/第06章_语义层与主数据.md",
+        "han": 4433
+      },
+      {
+        "path": "books/book003/02-数据底座/第07章_工业通信协议.md",
+        "han": 4244
+      },
+      {
+        "path": "books/book003/02-数据底座/第08章_时序数据库与数据中台.md",
+        "han": 6466
+      },
+      {
+        "path": "books/book003/03-系统与平台/第09章_平台总体架构.md",
+        "han": 4264
+      },
+      {
+        "path": "books/book003/03-系统与平台/第10章_MES与制造运营管理.md",
+        "han": 4359
+      },
+      {
+        "path": "books/book003/03-系统与平台/第11章_上位机可视化QML.md",
+        "han": 5352
+      },
+      {
+        "path": "books/book003/03-系统与平台/第12章_数字孪生.md",
+        "han": 4246
+      },
+      {
+        "path": "books/book003/03-系统与平台/第13章_工业AI预测与质量.md",
+        "han": 4261
+      },
+      {
+        "path": "books/book003/04-落地实战/第14章_产线改造与双轨并行.md",
+        "han": 4036
+      },
+      {
+        "path": "books/book003/04-落地实战/第15章_排产优化与调度.md",
+        "han": 4027
+      },
+      {
+        "path": "books/book003/04-落地实战/第16章_质量控制与统计过程控制.md",
+        "han": 3704
+      },
+      {
+        "path": "books/book003/04-落地实战/第17章_功能安全与信息安全.md",
+        "han": 5196
+      },
+      {
+        "path": "books/book003/05-价值与演进/第18章_价值评估与效益归因.md",
+        "han": 3682
+      },
+      {
+        "path": "books/book003/05-价值与演进/第19章_标准开源与生态共建.md",
+        "han": 3790
+      },
+      {
+        "path": "books/book003/05-价值与演进/第20章_自主运行与人机共生.md",
+        "han": 4353
+      },
+      {
+        "path": "books/book003/inbox/Inbox.md",
+        "han": 406
+      },
+      {
+        "path": "books/book003/附录/附录A_核心公式与算法源码包.md",
+        "han": 497
+      },
+      {
+        "path": "books/book003/附录/附录B_术语对照与标准索引.md",
+        "han": 901
+      },
+      {
+        "path": "books/book003/附录/附录C_部署清单与跑通指南.md",
+        "han": 564
+      },
+      {
+        "path": "books/book003/附录/附录D_缩写词表.md",
+        "han": 364
+      },
+      {
+        "path": "books/book003/附录/附录E_参考文献与标准清单.md",
+        "han": 703
+      },
+      {
+        "path": "books/book003/附录/附录F_封版验收与共建指南.md",
+        "han": 650
+      }
+    ],
+    "merged": {
+      "path": "articles/book003_AllInOne.md",
+      "han": 100108
     }
   }
 }

@@ -1,0 +1,485 @@
+# studio/bridge.py
+"""小诺工作室数据桥：把出版社的真实资产与门禁包装成 QML 可消费的上下文。
+
+设计铁律（与 nova-book 账本一致）：
+* 零编造：书籍/字数/达标状态全部来自 reports/wordcount.json（唯一事实源），
+  工具清单来自磁盘上真实存在的 scripts/*.py，README/章程来自磁盘文件。
+* 零越权：所有「运行门禁」只调用只读/幂等命令；commit/push/tag/PyPI/站点
+  一律不提供按钮（归 CSA）。
+* 零第三方依赖：仅 PySide6 + 标准库。
+
+QML 侧通过 setContextProperty 注入的 studio（StudioBridge 实例）访问：
+* studio.books   —— QVariantList<QVariantMap>，书目卡片数据
+* studio.metrics —— QVariantMap，全局指标
+* studio.tools   —— QVariantList<QVariantMap>，工具台清单
+* studio.covers  —— QVariantList<QVariantMap>，封皮轮播（qrc 内存资源 URL）
+* studio.toolDoc(gateId) —— 该门禁的说明 Markdown
+* studio.runGate(gateId) —— 异步运行真实 CLI，结束发 gateFinished(gateId, md, ok)
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+STUDIO_DIR = Path(__file__).resolve().parent
+
+
+def find_root() -> Path:
+    """向上探测 nova-book 根（锚：pyproject.toml + reports/wordcount.json）。
+
+    src 布局下本文件位于 src/nova_book/studio/，相对根需上溯 3 层；
+    以磁盘事实为准，不用硬编码层数，避免再次迁移时静默错位。
+    """
+    for p in (STUDIO_DIR, *STUDIO_DIR.parents):
+        if (p / "pyproject.toml").is_file() and (p / "reports" / "wordcount.json").is_file():
+            return p
+    return STUDIO_DIR.parents[2]  # src/nova_book/studio → nova-book
+
+
+NOVABOOK_ROOT = find_root()
+SCRIPTS_DIR = NOVABOOK_ROOT / "scripts"
+
+# 封皮轮播唯一法源（CSA 11-29 16:15 确认走 qrc 内存资源）：
+#   (目标 ASCII 名, 原图名) —— 原图在 <nova-book>/images/，是 CSA 文件，
+#   被 articles/book002|book003_AllInOne.md 与 books/book003/00-卷首/*.md 引用，
+#   史料明写「卷首、封面、合订本、images … 一律未触碰」，故只在
+#   src/nova_book/resources/images/ 派生缩略图副本，原目录零回改。
+# 目标名用 ASCII 规避 qrc 中文路径坑；展示名取原图 stem，零臆造。
+# 由 make_covers.py 派生 480×640 缩略图，resources_rc.qrc 登记后编译进内存。
+COVER_SOURCES = [
+    ("cover01.png", "大国铝基.png"),
+    ("cover02.png", "大国铝基1.png"),
+    ("cover03.png", "智慧工厂.png"),
+    ("cover04.png", "智慧工厂1.png"),
+]
+COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
+
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+# 书名：来自各书卷首的磁盘事实，不臆造。
+BOOK_META = {
+    "book001": {
+        "title": "预构范式与契约驱动开发",
+        "subtitle": "从失控的前端到预判与契约的造物之道",
+        "volumes": "五卷 · 19 篇",
+        "accent": "#5B6EF5",
+    },
+    "book002": {
+        "title": "大国铝基",
+        "subtitle": "600kA 铝电解认知革命与工业超脑实践",
+        "volumes": "五卷 · 20 章",
+        "accent": "#26A69A",
+    },
+    "book003": {
+        "title": "智慧工厂",
+        "subtitle": "从自动化孤岛到自主运行",
+        "volumes": "五篇 · 20 章",
+        "accent": "#F59E0B",
+    },
+}
+
+# 工具台清单：只登记磁盘上真实存在的脚本，命令只读/幂等，零发布动作。
+TOOLS = [
+    {
+        "id": "wordcheck",
+        "name": "字数账实机检",
+        "icon": "count",
+        "desc": "三书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
+        "cmd": "wordcount.py --check",
+    },
+    {
+        "id": "target",
+        "name": "达标门禁",
+        "icon": "target",
+        "desc": "三书目标字数硬门禁（--target all），未达标 exit 1。",
+        "cmd": "wordcount.py --target all",
+    },
+    {
+        "id": "mdscan",
+        "name": "空壳扫描",
+        "icon": "scan",
+        "desc": "全库 Markdown 质量扫描（md_checker.py --all），零空壳/零断链。",
+        "cmd": "md_checker.py --all",
+    },
+    {
+        "id": "anthology",
+        "name": "合订本幂等",
+        "icon": "book",
+        "desc": "合订本生成幂等校验（build_anthology.py --check）。",
+        "cmd": "build_anthology.py --check",
+    },
+    {
+        "id": "formula",
+        "name": "公式库自检",
+        "icon": "formula",
+        "desc": "《智慧工厂》随书公式库实跑自检（smart_factory_formulas.py）。",
+        "cmd": "smart_factory_formulas.py",
+    },
+]
+
+TOOL_DOCS = {
+    "wordcheck": (
+        "## 字数账实机检\n\n"
+        "读取 `reports/wordcount.json`，以 `[\\u4e00-\\u9fff]` 口径逐文件实测，核对账本与磁盘是否一致。\n\n"
+        "- 口径：仅汉字，不含标点、英文、代码\n"
+        "- 事实源：`reports/wordcount.json`\n"
+        "- 通过：EXIT=0；账实不符 EXIT=1\n"
+    ),
+    "target": (
+        "## 达标门禁\n\n"
+        "对三本书分别执行目标字数硬门禁：book001 ≥ 50,000、book002 ≥ 700,000、book003 ≥ 100,000。\n\n"
+        "- 未达标 EXIT=1，达标 EXIT=0\n"
+        "- 绝不虚报、不注水、不以字符数冒充字数\n"
+    ),
+    "mdscan": (
+        "## 空壳扫描\n\n"
+        "`md_checker.py --all` 扫描全库 Markdown：空壳文件、标题层级、表格合法性。\n\n"
+        "- 通过：零空壳、EXIT=0\n"
+        "- 覆盖范围：三本书 + articles/ + docs/\n"
+    ),
+    "anthology": (
+        "## 合订本幂等\n\n"
+        "`build_anthology.py --check` 校验合订本与分卷源一致、重生成零漂移。\n\n"
+        "- 通过：EXIT=0\n"
+    ),
+    "formula": (
+        "## 公式库自检\n\n"
+        "实跑《智慧工厂》随书公式库 `smart_factory_formulas.py` 的断言用例。\n\n"
+        "- 通过：全部断言 PASS、EXIT=0\n"
+    ),
+}
+
+_REQUIRED_SCRIPTS = {
+    "wordcheck": SCRIPTS_DIR / "wordcount.py",
+    "target": SCRIPTS_DIR / "wordcount.py",
+    "mdscan": SCRIPTS_DIR / "md_checker.py",
+    "anthology": SCRIPTS_DIR / "build_anthology.py",
+    "formula": NOVABOOK_ROOT / "books/book003/code/formulas/smart_factory_formulas.py",
+}
+
+_TOOL_ARGS = {
+    "wordcheck": ["--check"],
+    "target": ["--target", "all"],
+    "mdscan": ["--all"],
+    "anthology": ["--check"],
+    "formula": [],
+}
+
+# 编书指挥中心专用门禁（不进工具台 TOOLS，避免工具台清单膨胀）。
+# facility 只读；buildbook 会写合订本生成物，UI 侧必须二次确认，且零发布动作。
+COMMAND_GATES = {
+    "facility": {
+        "name": "设施巡检",
+        "cmd": "md_checker.py --all",
+        "script": SCRIPTS_DIR / "md_checker.py",
+        "args": ["--all"],
+        "readonly": True,
+        "doc": "扫描全库 Markdown（三书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
+    },
+    "buildbook": {
+        "name": "合订本构建",
+        "cmd": "build_book.py --book {book} --fast --no-docx",
+        "script": SCRIPTS_DIR / "build_book.py",
+        "args": ["--book", "{book}", "--fast", "--no-docx"],
+        "readonly": False,
+        "doc": "按 --fast --no-docx 重生成指定书的合订本（本地生成物，零漂移即无变更）；不触 PDF/DOCX，零发布动作。",
+    },
+}
+
+# 工作室设施定制图：全部来自磁盘事实（is_file / is_dir 实判），不臆造。
+FACILITIES = [
+    {"name": "字数账本", "path": "reports/wordcount.json", "role": "唯一事实源 · 实测汉字", "icon": "count"},
+    {"name": "字数机检", "path": "scripts/wordcount.py", "role": "--check / --target all", "icon": "count"},
+    {"name": "设施巡检", "path": "scripts/md_checker.py", "role": "--all / --gui 报表", "icon": "scan"},
+    {"name": "合订本构建", "path": "scripts/build_book.py", "role": "--fast / --no-docx / --gui", "icon": "book"},
+    {"name": "合订本幂等", "path": "scripts/build_anthology.py", "role": "--check 零漂移", "icon": "book"},
+    {"name": "报表查看器", "path": "scripts/build_book_viewer", "role": "NovaCard + NovaMarkdown", "icon": "info"},
+    {"name": "工作室资源", "path": "src/nova_book/resources", "role": "qrc 内存资源 · 徽标/图标/封皮轮播", "icon": "target"},
+    {"name": "三部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
+]
+
+# 工作树变更历史（来自当日日志史实，非实时 git 状态；发布归 CSA）。
+HISTORY = [
+    {"tag": "11-29", "text": "CSA 16:12 逐处打磨：① 编书行按钮行并入「封皮首创」NovaCheckbox（指令单新增封皮要素）；② 校书台三书信息改「书名在上、字数/进度条/达标在下」并收窄，腾出空间加封皮图片轮播（NovaCarousel）。CSA 16:15 追加确认封面走 qrc 内存资源 → resources/images/ 派生 480×640 缩略图（原 nova-book/images/ 是 CSA 文件、被 5 处卷首/合订本引用，只读不移动），make_covers.py 固化派生关系、qrc 登记重编译，运行时零磁盘读取。"},
+    {"tag": "11-29", "text": "CSA 15:04 逐处打磨（真机截图批注）：① 三个状态标签（待下达 / 巡检·PASS / 待构建）从卡片右上角横条改为右边缘细长竖排，删掉每行 26px 标题行让出约 100px 垂直空间还给表单/报表；② md_checker 伪表格在 bridge.run_gate 里转成规范 GFM 表格、回打磨 NovaMarkdown 表格单元格垂直居中，修「表格丑陋对不齐」；③ 回库组件打磨 NovaInput（TextInput 垂直居中 + 字号 14→15）落实红字批注「垂直居中，字大些」。"},
+    {"tag": "11-29", "text": "CSA 定调 Dogfooding 与品质阶梯：自己的组件自己先用；每个组件都不封版、常驻打磨期，要「能用 → 好(hǎo)用 → 好(hào)用/喜欢用」，即 CARF 循环回到 C 把标准顶到天花板（辨析：包版本发布如 1.11.0 是发行节奏，组件品质永不宣布完工，两者不冲突）。"},
+    {"tag": "11-29", "text": "指挥中心按 CSA 拍板回到垂直三行：① 编书（下达指令）② 校书台（巡架稽核：md_checker 设施巡检 + 编书进度情况）③ 出书（build_book 合订成书）；三行各带独立 NovaMarkdown 报表，结果就近呈现，推翻上一轮「上二下一」结论（如实登记、史料不回改）。"},
+    {"tag": "11-29", "text": "指挥中心提为默认首页（开门见山）；曾改「上二下一」布局（报表独占整行宽度，后被 CSA 改判垂直三行）；7 处手写卡片包装全部换为 NovaCardSection；输入框 standout+rounded 去 dense；回去打磨 NovaCardSection（column.height）与 NovaField（outlineStrong + label 缺口），147 面零漂移；修 NovaChip filled/outlined 互斥误用。"},
+    {"tag": "11-29", "text": "工作室升级为编书指挥中心（指令下达 / 设施定制图 / 合订本构建）；亮暗按钮移右上角并定为跨窗口约定；回 pyside-nova 打磨 NovaCard（移除 Qt 6.12 不可用的 MultiEffect，147 面零漂移）。"},
+    {"tag": "11-29", "text": "工作室迁入 src 布局；启用专属暗色（默认）、新星启卷徽标与 qrc 应用图标（NovaStudio）。"},
+    {"tag": "11-29", "text": "确立「小诺(Nova)AI 出版社」身份；著者唯一署名小诺(Nova)，CSA 编委/发布。"},
+    {"tag": "11-29", "text": "《智慧工厂》(book003) 成书 100,064 汉字 / 30 篇，合订本零漂移。"},
+    {"tag": "11-29", "text": "book002 封版 825,404 汉字，合订本追平分卷源，54 项改动已提交工作树。"},
+    {"tag": "11-29", "text": "三份 parity 提案归位 pyside-nova/proposals/，仍未入仓，发布归 CSA。"},
+]
+
+
+def _python() -> str:
+    """用当前解释器跑脚本（工作室自身跑在该解释器下）。"""
+    return sys.executable
+
+
+class StudioBridge:
+    """纯 Python 数据对象；QML 侧用 QVariantMap 包装（见 main.py）。
+
+    不继承 QObject：所有动作经 main.py 的 QObject 门面转发，避免信号/线程
+    与 contextProperty 生命周期耦合。
+    """
+
+    def __init__(self) -> None:
+        self._ledger = self._load_ledger()
+        self.books = self._build_books()
+        self.metrics = self._build_metrics()
+        self.tools = self._build_tools()
+        self.facilities = self._build_facilities()
+        self.covers = self._build_covers()
+        self.history = [{"tag": h["tag"], "text": h["text"]} for h in HISTORY]
+
+    # ── 数据派生 ────────────────────────────────────────────────
+    def _load_ledger(self) -> dict:
+        path = NOVABOOK_ROOT / "reports/wordcount.json"
+        if not path.is_file():
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def _build_books(self) -> list[dict]:
+        out: list[dict] = []
+        for book_id in ("book001", "book002", "book003"):
+            row = self._ledger.get(book_id)
+            if not isinstance(row, dict):
+                continue
+            meta = BOOK_META.get(book_id, {})
+            total = int(row.get("source_total", 0))
+            target = int(row.get("target", 1))
+            merged = row.get("merged") or {}
+            out.append({
+                "id": book_id,
+                "title": meta.get("title", book_id),
+                "subtitle": meta.get("subtitle", ""),
+                "volumes": meta.get("volumes", ""),
+                "han": total,
+                "target": target,
+                "gap": int(row.get("gap", 0)),
+                "reached": bool(row.get("reached", False)),
+                "files": int(row.get("source_file_count", 0)),
+                "mergedHan": int(merged.get("han", 0)),
+                "ratio": round(total / target * 100, 1) if target else 0.0,
+                "accent": meta.get("accent", "#5B6EF5"),
+                "cover": f"books/{book_id}" if book_id != "book001" else f"books/{book_id}/00_卷首",
+            })
+        return out
+
+    def _build_metrics(self) -> dict:
+        total = sum(b["han"] for b in self.books)
+        target = sum(b["target"] for b in self.books)
+        reached = sum(1 for b in self.books if b["reached"])
+        gap = sum(b["gap"] for b in self.books)
+        merged_ok = sum(1 for b in self.books if b["mergedHan"] == b["han"] and b["han"] > 0)
+        return {
+            "totalHan": total,
+            "totalTarget": target,
+            "reached": reached,
+            "bookCount": len(self.books),
+            "gap": gap,
+            "mergedOk": merged_ok,
+            "ratio": round(total / target * 100, 1) if target else 0.0,
+        }
+
+    def _build_tools(self) -> list[dict]:
+        out = []
+        for t in TOOLS:
+            script = _REQUIRED_SCRIPTS.get(t["id"])
+            out.append({
+                "id": t["id"],
+                "name": t["name"],
+                "icon": t["icon"],
+                "desc": t["desc"],
+                "cmd": t["cmd"],
+                "available": bool(script and script.is_file()),
+            })
+        return out
+
+    # ── 设施定制图 ─────────────────────────────────────────────
+    def _build_facilities(self) -> list[dict]:
+        out = []
+        for f in FACILITIES:
+            path = NOVABOOK_ROOT / f["path"]
+            out.append({
+                "name": f["name"],
+                "path": f["path"],
+                "role": f["role"],
+                "icon": f["icon"],
+                "available": path.is_file() or path.is_dir(),
+            })
+        return out
+
+    # ── 封皮轮播（qrc 内存资源）────────────────────────────────
+    def _build_covers(self) -> list[dict]:
+        """磁盘实判 resources/images/ 缩略图 → qrc URL 列表，零编造。
+
+        展示名取原图 stem（如「大国铝基」），源路径如实登记 CSA 原图，
+        资源路径登记派生副本；URL 走 ``qrc:/``，运行时从进程内存读，
+        不触碰 nova-book/images/。缺图则跳过（不臆造占位），自检会兜底。
+        """
+        res_dir = STUDIO_DIR.parent / "resources" / "images"
+        out: list[dict] = []
+        for dst_name, src_name in COVER_SOURCES:
+            if not (res_dir / dst_name).is_file():
+                continue
+            out.append({
+                "name": Path(src_name).stem,
+                "src": f"images/{src_name}",
+                "asset": f"resources/images/{dst_name}",
+                "url": COVER_QRC_PREFIX + dst_name,
+            })
+        return out
+
+    # ── QML 可调用 ─────────────────────────────────────────────
+    def tool_doc(self, gate_id: str) -> str:
+        if gate_id in COMMAND_GATES:
+            g = COMMAND_GATES[gate_id]
+            return f"## {g['name']}\n\n`{g['cmd']}`\n\n{g['doc']}\n"
+        return TOOL_DOCS.get(gate_id, "## 门禁\n\n无说明。")
+
+    def run_gate(self, gate_id: str, arg: str = "") -> tuple[str, bool]:
+        """同步运行门禁，返回（转译后的 Markdown, 是否成功）。
+
+        由 main.py 的 QObject 门面放到后台线程执行，不阻塞 UI。
+        arg 仅用于 COMMAND_GATES 的 {book} 占位（buildbook 选书，白名单钳制）。
+        """
+        if gate_id in COMMAND_GATES:
+            g = COMMAND_GATES[gate_id]
+            script = g["script"]
+            book = arg if arg in ("book001", "book002", "book003") else "book001"
+            args = [a.replace("{book}", book) for a in g["args"]]
+            name = g["name"]
+            cmd_text = g["cmd"].replace("{book}", book)
+        else:
+            script = _REQUIRED_SCRIPTS.get(gate_id)
+            args = _TOOL_ARGS.get(gate_id, [])
+            name = next((t["name"] for t in TOOLS if t["id"] == gate_id), gate_id)
+            cmd_text = next((t["cmd"] for t in TOOLS if t["id"] == gate_id), gate_id)
+        if script is None or not script.is_file():
+            return f"> 门禁脚本不存在：{script}\n", False
+        cmd = [_python(), str(script), *args]
+        env = dict(os.environ)
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        try:
+            proc = subprocess.run(
+                cmd, capture_output=True, cwd=str(NOVABOOK_ROOT),
+                env=env, timeout=120, check=False,
+            )
+            raw = proc.stdout.decode("utf-8", errors="replace")
+            err = proc.stderr.decode("utf-8", errors="replace")
+            ok = proc.returncode == 0
+        except subprocess.TimeoutExpired:
+            raw, err, ok = "", "门禁超时（120s）", False
+        except OSError as exc:
+            raw, err, ok = "", f"门禁启动失败：{exc}", False
+
+        text = _ANSI_RE.sub("", raw).replace("\r\n", "\n").replace("\r", "\n")
+        lines = [ln.rstrip() for ln in text.split("\n") if ln.strip()]
+        body = _console_to_md(lines) if lines else "- （无 stdout）"
+        if err.strip():
+            body += "\n\n### stderr\n\n```\n" + err.strip()[:4000] + "\n```"
+        status = "PASS" if ok else "FAIL"
+        header = (
+            f"# {name} · {status}\n\n"
+            f"> 命令：`{cmd_text}` · 退出码 {'0' if ok else '非 0'}\n\n"
+        )
+        return header + body + "\n", ok
+
+
+_RULE_RE = re.compile(r"^[-=\s]{8,}$")
+
+
+def _is_rule(line: str) -> bool:
+    """CLI 伪表格的横线分隔行（如 md_checker 输出的 ----------）。"""
+    return bool(_RULE_RE.match(line.strip()))
+
+
+def _md_cell(s: str) -> str:
+    """GFM 单元格：转义竖线与反斜杠，去掉 CLI 的空格填充。"""
+    return s.strip().replace("\\", "\\\\").replace("|", "\\|")
+
+
+def _console_to_md(lines: list[str]) -> str:
+    """把 CLI stdout 转成结构化 Markdown。
+
+    md_checker.py --all 等工具输出的是「空格填充 + 竖线分隔 + 横线分隔」的
+    伪表格。若逐行转成 `- 列表项`，管道符在比例字体下散列、完全不对齐
+    （CSA 11-29 15:04 真机反馈「md 表格丑陋、对不齐」）。此处识别连续含
+    竖线的行块，转成规范 GFM 表格（补 `| --- |` 分隔行、trim 各格、跳过
+    横线行），NovaMarkdown 的 tableGrid 才会渲染出真正对齐的网格。
+    其余行仍按列表项呈现，零信息丢失；孤立竖线行不会被误判成表格。
+
+    表格优先：CLI 的进度提示 / 日志行价值低于结构化结果，统一放表格之后。
+    校书台矮行报表（可视高仅约 170px）首屏因此能看到表头 + 数据行，
+    而不会被「正在扫描…」挤到只剩一行表头（11-29 好用层打磨）。
+    """
+    tables: list[str] = []
+    notes: list[str] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        ln = lines[i]
+        if _is_rule(ln):
+            i += 1
+            continue
+        if "|" in ln:
+            block: list[list[str]] = []
+            j = i
+            while j < n:
+                if _is_rule(lines[j]):
+                    j += 1
+                    continue
+                if "|" not in lines[j]:
+                    break
+                block.append([c.strip() for c in lines[j].strip().strip("|").split("|")])
+                j += 1
+            widths = {len(r) for r in block}
+            if len(block) >= 2 and len(widths) == 1 and min(widths) >= 2:
+                cols = widths.pop()
+                t = ["| " + " | ".join(_md_cell(c) for c in block[0]) + " |",
+                     "| " + " | ".join("---" for _ in range(cols)) + " |"]
+                for r in block[1:]:
+                    t.append("| " + " | ".join(_md_cell(c) for c in r) + " |")
+                tables.append("\n".join(t))
+                i = j
+                continue
+        notes.append("- " + _md_escape(ln))
+        i += 1
+    parts = tables[:]
+    if notes:
+        parts.append("\n".join(notes))
+    return "\n\n".join(parts).rstrip() + "\n"
+
+
+def _md_escape(line: str) -> str:
+    """把控制台行安全嵌入 Markdown 列表项，避免 leading `#`/`|` 破坏结构。"""
+    return line.replace("\\", "\\\\").replace("`", "\\`")
+
+    # 返回值的 ANSI 已在调用处剥离
+
+
+def press_manifest() -> dict:
+    """出版社身份与发布边界（与 PUBLISHER.md / docs/PUBLISH.md 同源）。"""
+    return {
+        "press": "小诺（Nova）AI 出版社",
+        "author": "小诺（Nova）",
+        "editorial": "CSA（方向 / 标准 / 验收 / 发布）",
+        "motto": "小诺一出马，天下无敌",
+        "boundary": "commit / push / tag / PyPI / 站点上线 —— 全部归 CSA；工作室只做本地事实核对、门禁运行与呈现。",
+        "method": "构想 · 实现 · 打磨 · 封版（CARF） · 六维：功能 / 质量 / 观感 / 友好度 / 四性",
+        "dogfooding": "吃自己的狗粮：自家应用优先使用自家 pyside-nova 库组件，在真实使用中验收、发现问题、反哺打磨。",
+        "quality": "组件常驻打磨期、不封版；品质阶梯「能用 → 好(hǎo)用 → 好(hào)用 / 喜欢用」，即 CARF 循环回到 C 把标准顶到天花板。",
+        "versionNote": "包版本发布（如 1.11.0 tag）是发行节奏，不等于组件品质封版；组件永不宣布完工。",
+        "ledger": "reports/wordcount.json（唯一事实源）· 生成物禁手改 · 实测零虚报",
+    }

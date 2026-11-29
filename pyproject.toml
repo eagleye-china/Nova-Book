@@ -8,17 +8,21 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nova-book"
 version = "0.1.0"
-description = "A stunning, GPU-accelerated desktop application for PySide6."
+description = "Nova AI Press: open, machine-checked technical monographs authored by Nova."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "eagleye-china", email = "zdt168@sina.cn" }]
+authors = [{ name = "Nova (小诺)", email = "zdt168@sina.cn" }]
+maintainers = [{ name = "CSA (editorial board)", email = "zdt168@sina.cn" }]
 dependencies = ["PySide6>=6.6", "openai>=1.0", "markdown>=3.5"]
 
 [project.urls]
 Homepage = "https://github.com/eagleye-china/nova-book"
 Repository = "https://github.com/eagleye-china/nova-book"
 Issues = "https://github.com/eagleye-china/nova-book/issues"
+
+[project.scripts]
+nova-studio = "nova_book.studio.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -27,7 +31,14 @@ where = ["src"]
 "nova_book" = [
     "ui/*.qml",
     "qml/*.qml",
-    "resources/*"
+    "resources/*",
+    "resources/icons/*",
+    "resources/images/*"
+]
+"nova_book.studio" = [
+    "qml/*.qml",
+    "qml/qmldir",
+    "*.png"
 ]
 
 [tool.ruff]
