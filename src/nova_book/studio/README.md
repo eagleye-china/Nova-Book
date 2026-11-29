@@ -14,20 +14,22 @@ nova-book/
       __init__.py
       main.py                   启动入口 / StudioFacade / 应用图标
       bridge.py                 纯 Python 数据桥（唯一事实源）
-      verify_studio.py          离屏自检 + 五张截图
+      verify_studio.py          离屏自检 + 七张截图
       make_icons.py             徽标 PNG / ICO 生成器
-      make_covers.py            封皮缩略图派生器（images/ → resources/images/）
+      make_covers.py            封皮派生器（绘 images/ 全尺寸母版 → qrc 缩略）
       resources_rc.py           pyside6-rcc 编译产物（qrc，禁手改）
       qml/
         qmldir                  StudioTheme 单例声明
         StudioTheme.qml         工作室专属暗色（唯一法源）
-        Main.qml                主窗口（六区一桥）
+        Main.qml                主窗口（六区一桥 + 抽屉侧栏）
         OverviewPage.qml  ShelfPage.qml  ToolbenchPage.qml
         LedgerPage.qml    AboutPage.qml  CommandPage.qml
     resources/
       icons/                    徽标矢量源 + 派生 PNG / ICO
-      images/                   封皮轮播缩略图（make_covers.py 派生，ASCII 名）
-      resources_rc.qrc          Qt 资源清单（含 4 张封皮）
+      images/                   UI 轮播 qrc 缩略副本（480×640，make_covers.py 派生，禁手改）
+      resources_rc.qrc          Qt 资源清单（含 3 张轮播缩略图）
+  images/                       ← 书籍资产：cover00X.png 全尺寸原图（1536×2048）+ 2 张备用
+  directives/                   ← 订书台：order<ts>.md / registry.json / work/<order_id>/（见 §3 末）
   scripts/                      ← CLI 工具链，**保留在仓库根**（见下方目录边界）
 ```
 
@@ -58,7 +60,7 @@ nova-book/
 cd nova-book
 set PYTHONPATH=src                      # Windows；POSIX 用 export PYTHONPATH=src
 python -m nova_book.studio.main         # 启动工作室（默认暗色）
-python -m nova_book.studio.main --verify      # 离屏自检 + 五张截图
+python -m nova_book.studio.main --verify      # 离屏自检 + 七张截图
 python -m nova_book.studio.main --dump-data   # 只打印注入 QML 的数据快照
 nova-studio                             # 安装后的 console script（见 pyproject.toml）
 ```
@@ -102,7 +104,8 @@ nova-studio                             # 安装后的 console script（见 pypr
 工作室自己就是这套约定的第一个应用：基础控件零手搓，全部取 pyside-nova——
 `NovaCard` / `NovaCardSection` / `NovaMarkdown` / `NovaChip` / `NovaBtn` /
 `NovaScrollArea` / `NovaScreen` / `NovaTheme` / **`NovaIcon`** / **`NovaField`** /
-**`NovaInput`** / **`NovaCheckbox`** / **`NovaCarousel` + `NovaCarouselSlide`**。
+**`NovaInput`** / **`NovaCheckbox`** / **`NovaCarousel` + `NovaCarouselSlide`** /
+**`NovaRow` + `NovaCol`**（17:47 表单 12 栅格）/ **`NovaDialog`**（19:22 二次确认，见 §3 末）。
 指挥中心的整张表单就是 `NovaField + NovaInput` 组合，没有手搓一个输入框；
 三行报表全部走 `NovaMarkdown`；「封皮首创」勾选框走 `NovaCheckbox`、
 封皮图片轮播走 `NovaCarousel`（CSA 16:12 新增，见 §5.1）。
@@ -203,6 +206,113 @@ nova-studio                             # 安装后的 console script（见 pypr
 + `ToolbenchPage` 2）、手写 `Item` 包装仍 0 处、默认首页运行时实例 7 个。自检机检同步
 改为「≥7 处 + 手写包装 0」，与账实一致。
 
+### 左侧导航抽屉与表单 12 栅格（CSA 17:47 · 库组件优先）
+
+**CSA 三问**：① 左侧矩形框（侧边栏）能不能像抽屉一样收起；② 参考 Nova-Forge
+截图加一个「收起配方库」式样的按钮；③ 表单方框里布局丑陋，库里有
+`NovaGridLayout` 吗、Quasar `Grid Gutter` 对应组件完现了吗。
+
+**先给结论：库里没有名为 `NovaGridLayout` 的组件。** 但 Quasar Flex Grid
+（`row` / `col-*` / `offset` / `gutter`）对应的能力，pyside-nova **已完现并冻结进
+1.11.0 的 147 类型面**，只是分散在多个组件里、没有一个叫这个名字的聚合件：
+
+| Quasar Flex Grid 概念 | pyside-nova 对应 | 关键属性 |
+| --- | --- | --- |
+| `row` + `gutter` / `justify` / `align` / `wrap` | **`NovaRow`** | `spacing` / `justify`(start·center·end·between) / `align`(top·center·bottom) / `wrap` |
+| `col-*-n` / `offset-*-n` / `q-gutter-*` | **`NovaCol`** | `cols`(12 栅格，默认 12) / `offset` / `gutter` |
+| 自适应列数 / 断点 | **`NovaFlexLayout`** / **`NovaResponsive`** | `columns` / `gap` / `layoutChanged(int columns)` |
+| 抽屉 / 侧栏 / 整体壳 | **`NovaDrawer`** / **`NovaSidebar`** / **`NovaLayout`** | `side` / `size` / `mini` / `miniWidth` / `overlay` / `breakpoint` / `autoCollapse`；`sidebarSize` / `sidebarCollapsed` / `sidebarToggled(bool)` |
+| 间距 / 卡片网格 / 多栏 | **`NovaSpace`** / **`NovaCardGrid`** / **`NovaThreeColumn`** / **`NovaDualSide`** | — |
+
+所以本轮**不新造组件、不动 pyside-nova 源码**（147 类型零漂移、指纹
+`9966483dda5a53c4` 不变），而是把应用侧用法换到已有的库组件上：
+
+- **① 抽屉收起（`Main.qml`）**：左侧导航由固定 220px 改为
+  **220px 展开 ↔ 48px 收起**。`property int sidebarWidth` 是普通属性（附加属性
+  `Layout.preferredWidth` 不能挂 `Behavior`），配 220ms `NumberAnimation`；
+  `toggleSidebar()` 一处切换 `sidebarCollapsed` 与 `sidebarWidth`。
+  展开态是完整 `ColumnLayout`（徽标 + 6 个 `NovaBtn` 导航 + 账本状态），
+  收起态是 48px `Column` 图标窄条（星芒徽记 + 6 个 `NovaIcon`，带 `ToolTip`、
+  点击仍能切页）。两态 `visible` 互斥，收起让出的水平空间全数给工作区。
+- **② 顶栏折叠按钮**：顶栏 `RowLayout` **最左端**新增 30×30 圆角方块
+  （`objectName: sidebarToggle`），对齐 nova-forge「收起配方库」的
+  分栏图标样式 —— 空心方框 + 左侧实心竖条，收起/展开态换色 + 悬停 `ToolTip`
+  「收起导航 / 展开导航」。与右上角主题按钮各占一端，互不干扰。
+- **③ 表单 12 栅格（`CommandPage.qml`）**：原生 `GridLayout` 整块替换为
+  **3 行 `NovaRow` + 5 个 `NovaCol`**（`cols: 6/6/6/6/12`、`gutter: 6` 作列间距，
+  行高 56 = 输入区 44 + 上下各 6）；第 3 行 `cols: 12` 整行。
+  5 个 `NovaInput` 统一 **`stackLabel: true`**（`NovaField` 已有属性，label 恒浮起）
+  —— 修掉「`著者` 有值 → label 浮起、其余空值 → label 居中」造成的框高
+  `implicitHeight` 不一致，即 CSA 批注的「高低不平」。截图实证 5 框等高、
+  label 全在上沿。
+
+**为什么没直接用 `NovaDrawer` / `NovaLayout` 重构整页**：`NovaDrawer` 内部含
+`MultiEffect`（Qt 6.12 不可用，坑位 49），且切到 `NovaLayout` 会牵动六页整页架构；
+本轮只需「一个窗口的侧栏收起」，用应用侧普通属性 + `Behavior` 是最小改动面。
+库的抽屉 / 布局组件仍在 147 面里，供后续整壳重构时取用（组件不封版、持续打磨）。
+
+**自检固化**：静态机检抽屉三对象 + 折叠按钮 + `Behavior` / `NovaRow` 3 ·
+`NovaCol` 5 · `stackLabel: true` 5 · 原生 `GridLayout` 0；运行时实证
+`220 → 48 → 220px`、两态互斥、收起态仍可切页、并复原展开态（退场不留残影）；
+新增第六张收起态截图 `studio_sidebar_collapsed.png`。
+
+### 订书单流水线（CSA 11-29 19:22 · 编撰书籍指令逻辑）
+
+**CSA 原设想**：点「下达编书指令」→ 弹 `NovaDialog` 显示 md → 点确定 →
+`orderYYYYMMDDhhmmss.md` 落到 `directives/` → 小诺监视目录 → 发现新订单 → 登记、著书。
+
+**优化细化后的六段流水线**（原设想成立，补上工程上必须的可靠性与边界）：
+
+| 段 | 动作 | 细化点 |
+| --- | --- | --- |
+| ① 预览 | `buildDirective()` 生成指令单 md + **要素快照** | 快照避免「对话框期间表单被改」导致预览与下单内容不一致 |
+| ② 二次确认 | `NovaDialog.show()`，`contentDelegate` 塞 `NovaMarkdown` 显示 md | 默认焦点落「返回修改」防误按 Enter 下单；`ok`「确定并下单」/ `cancel`「返回修改」；取消 / ESC / 点遮罩**一律零落盘**；`api` 程序化关闭不改报表（供自检安全收框） |
+| ③ 落盘 | `studio.placeOrder(...)` → `directives.py::write_order` | **原子写**（`*.tmp` → `os.replace`，防监视器抓半截）；秒级命名**同秒冲突追加 `_2`** 绝不覆盖；文件含 `json` 机器契约块 + `<!-- end of order -->` 结束标记 |
+| ④ 监视 | `QFileSystemWatcher` 监视 `directives/` + 订单文件 | 启动补齐未处理订单；**220ms `QTimer` 去抖**；完整性校验（缺结束标记 / 契约块 → 拒解析，等下一次变更，上限 5 次） |
+| ⑤ 登记 · 著书 | `registry.json` 单一法源状态机 `pending → registered → drafted → done` | **幂等**：已 `done` 不重复登记 / 重复著书；后台线程处理，`QueuedConnection` 排回主线程 emit（与门禁同纪律，坑位 77） |
+| ⑥ 回报 | `orderFinished(oid, md, ok)` → `Main.qml` 分流 → ① 行 `NovaMarkdown` | 回执含订单号 / 状态 / 产物路径 + **订单台账 GFM 表**（`studio.orders.table_md`） |
+
+**「著书」的边界（最重要，零编造）**：产物是 `directives/work/<order_id>/` 下的
+`00_著作计划.md`（订单要素回执 + 由「卷 / 篇结构」派生的章节规划表 + 验收口径）与
+`01_卷首骨架.md`（三件套规划 + 封皮策略），**不是正文**。章节数由订单正则派生
+（支持「五卷 · 20 章」中文数字），未指定就登记待规划、**不臆造章节**；规划汉字
+明确标注「规划值非实测」。
+
+- **不写 `books/`**：三书已封版；`wordcount.py` 只统计 `TARGETS` 三本，订单产物
+  汉字计入 **0**，账本零漂移。正式正文著述须 CSA 授权（会动 `books/` 与合订本），
+  届时 `--write` 重算账本、重生成合订本。
+- **零发布动作**：commit / push / tag / PyPI / 站点全部归 CSA。
+
+**分层与自检隔离**：`directives.py` 是**零 Qt 依赖的纯核心**（命名 / 原子写盘 /
+解析 / 状态机 / 骨架 / 台账 md），Qt 层只做 watcher 与信号。`startWatching()` 由
+真机 `main()` 显式调用，`--verify` **不启动**、自检改用
+`StudioFacade(order_root=tempfile)` 做真实往返 → 真实 `directives/` 跑前跑后订单数
+必须一致（**零污染**）。自检覆盖：同秒 `_2` 冲突、半截文件拒解析、`done` 态 + 2 份
+产物、5 卷 20 章派生、幂等复跑不重复著书、watcher 挂载 + Qt 信号 300ms 到达 +
+registry `done`。
+
+**收尾改判 · 回库打磨坑位 49（11-29 19:22 → 收尾）**：首轮 `NovaDialog` 只做了
+离屏冒烟（对象创建 / `popupCount=1` / 坏消息 0），**视觉专项截图却显示遮罩生效、
+卡片整块空白** —— 根因是 `NovaDialogCard.qml` 的 `layer.effect: MultiEffect`
+把整张卡片（含标题 / 正文 / 内容委托 / 按钮）一并纳入离屏纹理，Qt 6.12 下不渲染
+（与 `NovaCard` 11-29 真机白色遮挡同源）。探针关闭 `card.layer.enabled` 后卡片
+完整可见，坐实根因。按「不缘木求鱼，回库组件打磨」与 `NovaCard.qml` 既定范式，
+回 `pyside-nova` 移除 `NovaDialogCard` / `NovaDialogShell` 两处的
+`layer.effect: MultiEffect` 及未用的 `import QtQuick.Effects`，浮起层次改由
+1px 描边色阶 `Qt.darker(NovaTheme.outline, 1.15)` 表达。**新增第七张正式截图**
+`studio_order_dialog.png` 固化打开态，`verify_studio.py` 加静态红线锁（两库组件
+源码不得再出现 `layer.effect: MultiEffect`）+ 运行时弹层 1 层 / 卡片可见断言。
+生成器链已重跑（`NovaDialogShell.json` 仅 42 处机械行号派生、0 处非 line 变化）、
+三 `--check` 全绿、147 类型零漂移 / 指纹 `9966483dda5a53c4`、qmllint 0 error
+/ 571 warning 预算内。
+
+**目录契约**见 `nova-book/directives/README.md`；`FACILITIES` 第 **9** 项「订书台」
+对 `directives/` 做 `is_dir()` 实判（零臆造）。
+
+**口径改判（史料不回改，另立条目）**：19:22 之前 ① 编书是「指令单只在内存呈现、
+不落盘」；CSA 本轮授权改为「二次确认后落盘订书单」。自检的 `不落盘` 旧断言同步
+改判为「`NovaDialog` 二次确认 / 未确认零落盘」，§5.1 与 `CHANGELOG` 另立条目。
+
 ## 4. 徽标与应用图标（qrc 资源系统）
 
 **徽标「新星启卷」**：四芒新星（Nova）自翻开的书卷升起，青 → 靛紫渐变，
@@ -215,8 +325,8 @@ nova-studio                             # 安装后的 console script（见 pypr
 | `resources/icons/nova-studio.png` | 派生 PNG，QML 侧栏 / 横幅用 |
 | `resources/icons/nova-studio-mark.png` | 派生 PNG，QML 顶栏小图用 |
 | `resources/icons/nova-studio.ico` | 派生多尺寸 ICO，Windows 应用图标 |
-| `resources/resources_rc.qrc` | Qt 资源清单，prefix `/nova_book/studio`（含 4 张封皮） |
-| `resources/images/cover01~04.png` | 封皮缩略图，**禁手改**，由 `make_covers.py` 派生 |
+| `resources/resources_rc.qrc` | Qt 资源清单，prefix `/nova_book/studio`（含 3 张主封皮） |
+| `resources/images/cover001~003.png` | **UI 轮播** qrc 缩略副本（480×640），**禁手改**，由 `make_covers.py` 从 `images/` 全尺寸原图派生 |
 | `studio/resources_rc.py` | `pyside6-rcc` 编译产物，**禁手改**，包内**唯一一份** |
 
 引用形式：QML `qrc:/nova_book/studio/icons/...` 与
@@ -227,26 +337,60 @@ nova-studio                             # 安装后的 console script（见 pypr
 Qt 资源系统。运行时 `QIcon(":/...")`、QML `Image { source: "qrc:/..." }`、
 自检 `QFile(":/...").readAll()` 全部从**进程内存的资源段**取字节，
 **不再读磁盘 `resources/icons/`**；磁盘图标文件只在「改 SVG → 重派生 → 重编译」时使用。
-自检新增「内存读取 9/9（5 图标 + 4 封皮）+ 图标引用均为 `:/` / `qrc:/`、无磁盘路径」两项断言。
+自检新增「内存读取 8/8（5 图标 + 3 主封皮）+ 图标引用均为 `:/` / `qrc:/`、无磁盘路径」两项断言。
 
-**封皮也走 qrc（CSA 16:15 确认）**：封皮原图在 `<nova-book>/images/`，是
-**CSA 文件** —— 被 `articles/book002|book003_AllInOne.md` 与
-`books/book003/00-卷首/00_封面.md`、`01_扉页.md` 引用，史料明写「卷首、封面、
-合订本、images … 一律未触碰」，**不能搬走、零回改**。故由 `make_covers.py`
-按 `bridge.py::COVER_SOURCES`（唯一法源）派生 **480×640 缩略图副本**进
-`resources/images/`（ASCII 名规避中文路径坑），qrc 登记后运行时只读
-`qrc:/nova_book/studio/images/coverNN.png`。展示名取原图 stem，零臆造。
+**封皮两层资产分工（CSA 16:15 确认 qrc / 16:46 一书一封皮 / 17:20 定调分工）**：
+用途不同，**禁止混用**——
 
-> **体积辨析（实测）**：4 张原图共 11.8MB（1536×2048），`pyside6-rcc` 把字节
-> 编进 Python 膨胀 **3.11×** → `resources_rc.py` 会从 401KB 涨到约 **37MB**；
-> 缩略图约 1.6MB → 产物 **5.3MB**，而轮播窗口仅约 104×150，零画质损失。
-> 磁盘 `nova-book/images/` 只在派生期读一次，运行时零磁盘读取。
+| 层 | 目录 | 分辨率 | 用途 |
+| --- | --- | --- | --- |
+| ① 书籍资产 | `<nova-book>/images/` | **1536×2048 未降采样** | `books/*/00-卷首/00_封面.md`、`articles/*_AllInOne.md`、出书 PDF / LaTeX |
+| ② UI 轮播 | `src/nova_book/resources/images/` | 480×640 qrc 缩略 | NovaStudio 轮播（窗口约 116×150），运行时只读 `qrc:/` 内存 |
+
+**CSA 17:20 拍板**：`00_封面.md` 必须用 `images/` 下未压缩、适合封皮尺寸的原图；
+`make_covers.py` 派生的缩略副本只服务工作室轮播，**不得反向用于书籍卷首 / 合订本**。
+book001 在 CSA 资产里无封皮原图，故由 `make_covers.py` 依 `BOOK_META`
+程序化绘制一张 **1536×2048 全尺寸母版** `images/cover001.png`（本次新增资产，
+非回改史料），再由母版派生 qrc 缩略图 —— 两份同源、零臆造、可复现。
+
+**CSA 17:37 命名归一（「不要对应关系了」）**：CSA 在 IDE 里直接改 `images/`，
+使用中主封皮 = `cover001/002/003.png`（编号即书号），未使用备用 =
+`cover0021/0031.png`（主名 + `1`，**零引用**）；`images/` 与
+`resources/images/` **同名**，不再维护「中文原图名 ↔ cover00X」映射。
+4 张 CSA 原图仅改名（IDE rename / `git mv`），**字节零改动**；两个
+`01_扉页.md` 的引用由 IDE 自动跟随改为 `cover002.png`（语义零变化）。
+
+`bridge.py::COVER_SOURCES` 仍是唯一法源，已由三列
+`(qrc 缩略名, images/ 原图名或 None, 归属书号)` 简化为两列 `(文件名, 归属书号)`；
+`COVER_ASSET_REL = "images"` / `COVER_GENERATED_FULL = "cover001.png"` /
+`COVER_BACKUPS = ("cover0021.png", "cover0031.png")` 为资产锚点。
+CSA 16:46 编号对齐书号，每张对应一部书籍：
+
+| 书籍资产（`images/`） | 书号 | 书名 | 来源 |
+| --- | --- | --- | --- |
+| `cover001.png` | book001 | 预构范式与契约驱动开发 | **程序化绘制全尺寸母版**（1536×2048；CSA 资产无此书封皮，依 `BOOK_META` 生成） |
+| `cover002.png` | book002 | 大国铝基 | CSA 原图（1536×2048） |
+| `cover003.png` | book003 | 智慧工厂 | CSA 原图（1536×2048） |
+| `cover0021.png` / `cover0031.png` | — | — | **备用**（未使用，零引用，留作后备） |
+
+三书 `00_封面.md` 以 `../../../images/cover00X.png` 引用对应全尺寸原图；
+`articles/*_AllInOne.md` 由 `build_book.py` 规范化为 `images/cover00X.png`。
+`_build_covers()` 的 `src` 如实登记书籍资产原图、`origin` 区分
+`generated` / `csa`，`asset` / `url` 登记 qrc 缩略图；轮播据此标注
+「第 N/3 张 · 《书名》」。自检机检：卷首引用纯 ASCII 且不得含
+`resources/images/`、三张书籍原图 `QImage` 实测 ≥1536×2048、
+备用 2 张存在且零引用、`images/` 零中文名残留。
+
+> **体积辨析（实测）**：4 张原图共 11.8MB（1536×2048），若编进 qrc
+> 膨胀 **3.11×** → 约 **37MB**；480×640 缩略 3 张后产物约 **3.1MB**，
+> 轮播窗口仅约 116×150，零画质损失。**书籍封面不走 qrc**，不受该约束；
+> `images/` 原图由卷首 / 合订本 / 出书直接读盘，工作室运行时零磁盘读取。
 
 重派生（改了 SVG / 封皮原图之后）：
 
 ```bash
 python -m nova_book.studio.make_icons                      # SVG → PNG / ICO
-python -m nova_book.studio.make_covers                     # images/ 原图 → 封皮缩略图
+python -m nova_book.studio.make_covers                     # 先绘 images/cover001.png 全尺寸母版，再派生 3 张 qrc 缩略
 cd src/nova_book/resources && \
   pyside6-rcc resources_rc.qrc -o ../studio/resources_rc.py && \
   rm -f resources_rc_rc.py      # rcc 不带 -o 时的默认命名副产物，清理，包内只留一份
@@ -298,8 +442,8 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
 
 | 行 | 工序 | 左侧操作 | 右侧结果（各自独立 `NovaMarkdown`） |
 | --- | --- | --- | --- |
-| **① 编书** | 下达指令 | 5 字段 `NovaField + NovaInput` 表单 + 下达 / 重置 / **封皮首创勾选框** | `draftMd`：编书指令单（含封皮要素） |
-| **② 校书台** | 巡架稽核 | 三书进度（**书名在上、三信息在下并收窄**）+ **封皮轮播** + `md_checker --all` 巡检 | `auditMd`：编书进度情况 / 巡检结果 |
+| **① 编书** | 下达指令 | 5 字段 `NovaField + NovaInput` 表单（`NovaRow/NovaCol` **12 栅格**，`stackLabel` 恒浮起）+ 下达 / 重置 / **封皮首创勾选框（默认勾选）** → **`NovaDialog` 二次确认** | `draftMd`：指令单预览 → 确认后订书单回执 + 订单台账（见 §3 末） |
+| **② 校书台** | 巡架稽核 | 三书进度（**书名在上、三信息在下并收窄**）+ **一书一封皮轮播 3 张（左右按钮 + 页码/书名）** + `md_checker --all` 巡检 | `auditMd`：编书进度情况 / 巡检结果 |
 | **③ 出书** | 合订成书 | 选书 + 预演 / 二次确认 + 边界说明 | `publishMd`：build_book 构建结果 |
 
 三行各带独立报表与**右侧竖排状态条**，`loadResult` 按 `gateId` 分流
@@ -346,6 +490,36 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
   CSA 禁区（见 §4），改为 `make_covers.py` 派生缩略图进 `resources/images/`，
   运行时只读 `qrc:/`，**零磁盘读取、原图零回改**。
 
+**CSA 11-29 16:46 五处（真机截图批注，如实登记、史料不回改）**：
+
+- **① 封皮首创默认勾选**：`property bool coverFirst: true`，`resetForm()`
+  复位回 `true`（不复位成 false）—— 默认即为每部书创建主封皮；指令单
+  封皮要素改「首创封皮（默认勾选 · 为本书创建主封皮）」。
+- **② 一书一封皮**：4 张图收束为 3 张主封皮 `cover001/002/003`，编号对齐
+  `book001/002/003`，`_build_covers()` 增加 `bookId / bookTitle / bookIndex`；
+  `book001` 在 CSA 资产里无封皮 → `make_covers.py` 依 `BOOK_META` 程序化绘制
+  （深色科技底 / 银灰金属书名 / 节点网络光带），零臆造、可复现。
+- **③ 轮播真正实现（根因修复）**：`NovaCarousel` 受控（坑位 22）只
+  `emit updateModelValue`、不自写 `modelValue`，宿主缺写回 → `currentIndex`
+  恒 0、`strip` 永不平移，表现即「轮播没有实现轮播」。补
+  `onUpdateModelValue` 写回 + 上方《书名》标注 + 底部叠加控制条
+  （显式 `‹` / `›` NovaBtn + 页码 `N/3`），**不占封面高度**。
+  **真机截图二次打磨**：`arrows: true` 的库组件 34px 实心圆钮会遮住封面主体、
+  且与底部按钮重复（默认勾选时 `warning` 橙色尤其突兀）→ 关掉 `arrows`，
+  只保留底部一组左右按钮；书名改由上方独立标签承载，避免被按钮挤压截断。
+  自检新增运行时实证：`next()` 后 `currentIndex` 必须变化。
+- **④ 三书卷首三件套**：`book001/00_卷首/` 新建 `00_封面.md`（引用
+  `cover001`）/ `01_扉页.md` / `02_版权页.md`（空文件，与另两书既有约定一致）；
+  三书 `00_封面.md` 统一引用对应主封皮。卷首 md 计入汉字账本 →
+  `wordcount.py --write` 重算 + 重生成三书合订本 + `--check` 校准：
+  `53,922 / 825,396 / 100,092`，`gap=0`、`merged==source` 零漂移。
+  **book001 沿用史料目录名 `00_卷首`（下划线）**，未改名以免动 22 处引用；
+  如需统一为 `00-卷首` 请 CSA 拍板（独立议题）。
+- **⑤ 标语换新 + 更凸显组件**：`motto` 改「**小诺出马 翰墨生花**」，底栏由
+  灰色小字升级为 `NovaChip` 品牌印鉴（`filled` + 品牌色 + `◆` 印记），总览页
+  身份横幅改「翰墨印鉴」块（半透明白底 + 加粗大字 + 字距），关于页
+  `> **motto**` 由 manifest 数据驱动自动同步。
+
 **行高按内容显式分配（1.5 : 1 : 1）**：`ColumnLayout` 用 `cmdCol.unit` /
 `rowH` / `rowS` 显式给 `Layout.preferredHeight`，三行之和 + 2 处 spacing 正好等于页面高，
 彻底绕开「定位器 / `RowLayout` 的 `implicitHeight` 恒为 0，按隐式高度比例分配时报表吃掉
@@ -362,10 +536,12 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
 
 1. **① 编书 / 下达编书指令**：书名（必填）、目标字数（汉字）、著者（默认
    `小诺（Nova）`，唯一署名）、卷 / 篇结构、要求描述 + **封皮首创勾选框**。
-   点击生成 Markdown 指令单（含要素、建议命令、**封皮要素**、边界）在**本行右侧**
-   呈现。**只发意图、零落盘**：不建书、不改账本、不发布。
+   点击生成 Markdown 指令单（要素 / 二次确认 / 流水线 / 边界），弹 `NovaDialog`
+   以 `NovaMarkdown` 预览。**只有点「确定并下单」才落盘**订书单到 `directives/`；
+   取消 / ESC / 点遮罩**零落盘**。确认后由小诺监视、登记、著书骨架，回执与订单
+   台账回本行右侧。订单产物不写 `books/`、不改三书账本、不发布。
 2. **② 校书台 / 巡架稽核**：左侧三书进度（书名 + 下方三信息，收窄）+
-   **封皮轮播 4 张（qrc 内存资源）** + `bridge.py::FACILITIES`
+   **一书一封皮轮播 3 张（qrc 内存资源 + 左右按钮 + 页码 / 书名）** + `bridge.py::FACILITIES`
    8 项逐项 `is_file()` / `is_dir()` 实判，零臆造；初始报表就是**编书进度情况**
    （三书汉字 / 目标 / 达成 / 合订本 / 达标的 GFM 表 + 账本合计）。
    「设施巡检」跑 `md_checker.py --all`（CSA 口头的 `md_check.py`，磁盘实名
@@ -382,8 +558,8 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
 ## 6. 门禁
 
 ```bash
-python -m nova_book.studio.main --verify     # 数据注入 12 项（含 covers 4 张）/ 逐页 6/6 /
-                                             # qrc 9 项 + 内存读取 9/9 + 引用静态断言 /
+python -m nova_book.studio.main --verify     # 数据注入 13 项（含 covers 3 张 / orders 快照）/ 逐页 6/6 /
+                                             # qrc 8 项 + 内存读取 8/8 + 引用静态断言 /
                                              # NovaIcon 法源 12 键 + 标题栏同步槽 /
                                              # 主题按钮右上角（唯一 + 可切换）/
                                              # NovaCardSection 10 处 / 手写包装 0 /
@@ -394,21 +570,41 @@ python -m nova_book.studio.main --verify     # 数据注入 12 项（含 covers 
                                              # 右侧三竖条（对齐 / 竖长比 / y 递增 / 互斥）/
                                              # 26px 标题行已删 / 伪表格→规范 GFM 表格优先 /
                                              # NovaMarkdown 单元格 + NovaInput 文字垂直居中 /
-                                             # 封皮首创勾选框联动 / 三书收窄 / 封皮轮播
-                                             #   （covers 4 张 qrc 可读 · count=4 · autoRunning）/
-                                             # 指挥中心三行初始报表 / 指令单（含封皮要素）/
+                                             # 封皮首创默认勾选 / 三书收窄 / 一书一封皮轮播
+                                             #   （covers 3 张 qrc 可读 · count=3 · autoRunning ·
+                                             #    左右按钮/页码 + 书名标注 · 受控写回后 currentIndex 真变化）/
+                                             # 三书卷首三件套 + 封面引用 cover00X.png 全尺寸原图 /
+                                             #   （QImage 实测 ≥1536×2048 · 纯 ASCII · 备用 2 张零引用）/
+                                             # 标语换新 + 印鉴组件 /
+                                             # 左侧导航抽屉（三对象 + 折叠按钮 + Behavior /
+                                             #   220→48→220px 运行时 + 两态互斥 + 收起态可切页）/
+                                             # 表单 12 栅格（NovaRow 3 / NovaCol 5 /
+                                             #   stackLabel 5 / 原生 GridLayout 0）/
+                                             # 订书单流水线（NovaDialog 二次确认 / placeOrder /
+                                             #   onOrderFinished / QFileSystemWatcher /
+                                             #   纯核心往返：同秒 _2 / 半截拒解析 / done 态 /
+                                             #   2 份产物 / 5卷20章 / 幂等 / Qt 信号 /
+                                             #   真实 directives/ 零污染）/
+                                             # 指挥中心三行初始报表 / 指令单预览（含封皮要素）/
+                                             # 对话框打开态（弹层 1 层 / 卡片可见 /
+                                             #   坑位 49 红线锁 · 两组件零 MultiEffect）/
                                              # 二次确认 / ① ② 报表隔离 / 门禁 UI 全链路 /
                                              # Qt 坏消息 0
-python -m nova_book.studio.main --dump-data  # 数据快照（含 covers / facilities / 品质信条）
+python -m nova_book.studio.main --dump-data  # 数据快照（含 covers / facilities / orders / 品质信条）
 qmllint -I <pyside-nova>/src/pyside_nova/qml  qml/*.qml   # 零 Error
 ```
 
-自检产出**五张** 1360×860 截图：`studio_dark.png`（默认暗色 · 垂直三行首页）、
+自检产出**七张** 1360×860 截图：`studio_dark.png`（默认暗色 · 垂直三行首页）、
 `studio_light.png`（亮色对照）、`studio_toolbench.png`（暗色工具台 + 真实门禁结果）、
 `studio_command.png`（指挥中心 · 三行三报表 + 右侧竖排状态条 + 真 GFM 表格
 + 封皮首创勾选框 + 封皮轮播）、
 `studio_command_light.png`（亮色指挥中心 · 对照输入框描边 / 竖条实心底 / 表格网格
-/ 封皮图片与勾选框）。
+/ 封皮图片与勾选框）、
+`studio_sidebar_collapsed.png`（侧栏收起态 · 48px 图标窄条 + 顶栏分栏按钮 +
+5 框等高 label 全浮起）、
+`studio_order_dialog.png`（编书指令单 · **`NovaDialog` 二次确认打开态**：标题 /
+说明 / `NovaMarkdown` 指令单正文 / 「返回修改 · 确定并下单」双按钮 / 遮罩压暗 /
+描边色阶 —— 坑位 49 修复后的可视回归证据）。
 
 ## 7. 已知挂起项与待复验
 

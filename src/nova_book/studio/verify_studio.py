@@ -10,8 +10,9 @@
 3. 默认暗色生效（NovaTheme.isDark / StudioTheme.isDark 均为 true）。
 4. StudioFacade 注入的账本数据进入 QML 视觉树（逐页 qeval）。
 5. 逐页切换 StackLayout，0 条 Qt 坏消息（error / undefined / binding loop…）。
-6. 五张截图：默认暗色指挥中心 / 亮色对照 / 暗色工具台（带真实门禁结果）/
-   指挥中心三行报表 / 亮色指挥中心。
+6. 七张截图：默认暗色指挥中心 / 亮色对照 / 暗色工具台（带真实门禁结果）/
+   指挥中心三行报表 / 亮色指挥中心 / 侧栏收起态（48px 图标窄条）/
+   编书指令单 `NovaDialog` 二次确认打开态（坑位 49 修复后的可视回归证据）。
 7. 真实跑一遍只读门禁（wordcheck，UI 全链路：信号复位 + 报表 PASS）。
 8. 库组件优先（Dogfooding）：功能图标由 NovaIcon 的离线 SVG path 通道渲染。
 9. qrc 内存资源：运行时只读 `:/` / `qrc:/`，不读磁盘图标文件；标题栏同步槽不抛异常。
@@ -30,8 +31,63 @@
     与 NovaInput 文字垂直居中 + 字号 14→15。
 15. CSA 16:12 / 16:15：封皮首创 NovaCheckbox 并入 ① 行按钮行、指令单加封皮要素；
     ② 行三书改「书名在上、字数/进度条/达标在下」并收窄（进度条固定 64px）；
-    封皮轮播 4 张走 qrc 内存资源（make_covers.py 派生缩略图进 resources/images/，
+    封皮走 qrc 内存资源（make_covers.py 派生进 resources/images/，
     原 nova-book/images/ 是 CSA 文件、零回改），QFile 可读 + count/autoRunning 机检。
+16. CSA 16:46 五处：① 封皮首创默认勾选（resetForm 复位回 true）；② 一书一封皮
+    3 张（cover001/002/003 ↔ book001/002/003，bookId/bookTitle 归属）；
+    ③ 轮播真正实现（受控写回 onUpdateModelValue + 显式 ‹ › 按钮 +
+    页码/书名标注，运行时 next() 实测 currentIndex 变化）；④ 每书卷首三件套
+    00_封面.md/01_扉页.md/02_版权页.md 齐备且封面引用对应主封皮；
+    ⑤ 标语「小诺出马 翰墨生花」+ NovaChip 印鉴 / 总览翰墨印鉴块。
+17. CSA 17:20 两层资产分工（取代 16④ 的封面引用口径）：书籍资产 =
+    <nova-book>/images/ 全尺寸原图（1536×2048，未降采样），三书
+    00_封面.md 与 articles/*_AllInOne.md 均引用它；UI 轮播才用
+    resources/images/ 的 480×640 qrc 缩略副本。book001 在 CSA 资产
+    无原图 → make_covers.py 依 BOOK_META 程序化绘制 1536×2048 母版
+    images/cover001.png（新增资产，4 张既有 CSA 原图零改动），再由母版
+    派生 qrc 缩略图，两份同源。自检新增：卷首引用不得含 resources/images/、
+    三张书籍原图 QImage 实测 >=1536x2048、covers.src/origin 如实登记。
+18. CSA 17:37 命名归一（CSA 在 IDE 里直接改 images/）：使用中的主封皮 =
+    cover001/002/003.png（编号即书号，images/ 与 resources/images/ 同名），
+    未使用的备用 = cover0021/0031.png（主名 + "1"，零引用）。COVER_SOURCES
+    由三列 (qrc名, 中文原图名, 书号) 简化为两列 (文件名, 书号)，**不再维护
+    中文名对应关系**；新增 COVER_BACKUPS。自检：卷首引用纯 ASCII 主封皮名、
+    备用 2 张存在且零引用、images/ 零中文名残留、covers.src 三值精确机检。
+19. CSA 17:47 抽屉式侧栏 + 表单 12 栅格：① 左侧导航 220px↔48px 抽屉收起
+    （顶栏 30×30 分栏图标按钮，对齐 nova-forge「收起配方库」样式；收起态
+    48px NovaIcon 图标窄条仍可逐页切换）；宽度走普通属性 + Behavior 动画
+    （附加属性 Layout.preferredWidth 不能挂 Behavior）。② 编书表单原生
+    GridLayout → 库组件 NovaRow + NovaCol 12 栅格（对标 Quasar Flex Grid 的
+    row / col / gutter）：3 行 NovaRow、5 个 NovaCol（cols:6/6/6/6/12、
+    gutter:6）；5 个 NovaInput 统一 stackLabel:true（NovaField 已有属性，
+    label 恒浮起）消除「有值浮起 / 空值居中」的高低不平。库里**没有**
+    NovaGridLayout，对应能力由 NovaRow/NovaCol/NovaFlexLayout/NovaLayout/
+    NovaDrawer/NovaSidebar 承担；本轮 pyside-nova 零源码改动、147 面零漂移。
+    自检新增：抽屉三对象 + 折叠按钮 + 220↔48 运行时 + 展开/收起互斥 +
+    收起态可切页 + 收起态截图；栅格静态机检 NovaRow 3 / NovaCol 5 /
+    stackLabel 5 / 原生 GridLayout 0。
+20. CSA 19:22 订书单流水线：①「下达编书指令」生成指令单 md → ② 弹
+    `NovaDialog`（Services 命令式单例 + `contentDelegate` 塞 `NovaMarkdown`
+    显示 md，默认焦点落「返回修改」防误触）→ ③ 点「确定并下单」才由
+    `studio.placeOrder` 原子写盘 `directives/orderYYYYMMDDhhmmss.md`；
+    取消 / ESC / 点遮罩一律零落盘（原「指令单不落盘」口径由 CSA 授权覆盖，
+    史料不回改、另立条目）→ ④ `QFileSystemWatcher` 监视 `directives/`，
+    220ms 去抖 + 结束标记完整性校验 + `registry.json` 状态机
+    `pending→registered→drafted→done`（幂等、重启补齐）→ ⑤ 著书骨架
+    产物 `directives/work/<order_id>/`（著作计划 + 卷首骨架，章节规划由订单
+    结构派生、未指定不臆造），**不写 `books/`、不计入三书汉字账本、零发布**。
+    `directives.py` 是无 Qt 依赖的纯核心，自检在 `tempfile` 临时目录做真实
+    往返（含同秒 `_2` 冲突 / 半截文件拒解析 / 幂等复跑 / Qt 门面信号），
+    真实 `directives/` 跑前跑后订单数必须一致（零污染）。
+21. CSA 11-29 收尾 · 回库打磨坑位 49 同源缺陷：Qt 6.12 下 `MultiEffect`
+    不可用，`NovaDialogCard` / `NovaDialogShell` 的 `layer.effect: MultiEffect`
+    会把整张卡片（含标题 / 正文 / 按钮）纳入离屏纹理，导致「遮罩生效、卡片
+    空白」。按 `NovaCard.qml` 既定范式移除离屏图层、浮起层次改由 1px 描边
+    色阶 `Qt.darker(NovaTheme.outline, 1.15)` 表达，两组件并删未用的
+    `import QtQuick.Effects`。新增**第七张正式截图**固化对话框打开态，另加
+    静态红线锁（两库组件源码不得再出现 `layer.effect: MultiEffect`）。
+    pyside-nova 生成器链已重跑（仅 42 处机械行号派生）、三 `--check` 全绿、
+    147 类型零漂移 / 指纹 `9966483dda5a53c4`、qmllint 0 error。
 """
 from __future__ import annotations
 
@@ -52,6 +108,9 @@ SHOT_LIGHT = STUDIO_DIR / "studio_light.png"
 SHOT_TOOLBENCH = STUDIO_DIR / "studio_toolbench.png"
 SHOT_COMMAND = STUDIO_DIR / "studio_command.png"
 SHOT_COMMAND_LIGHT = STUDIO_DIR / "studio_command_light.png"
+SHOT_SIDEBAR = STUDIO_DIR / "studio_sidebar_collapsed.png"
+SHOT_ORDER_DIALOG = STUDIO_DIR / "studio_order_dialog.png"
+SHOT_ACCOUNT = STUDIO_DIR / "studio_account_menu.png"
 MESSAGES: list[str] = []
 BAD: list[str] = []
 
@@ -61,11 +120,12 @@ _QRC_ASSETS = (
     ":/nova_book/studio/icons/nova-studio.png",
     ":/nova_book/studio/icons/nova-studio-mark.png",
     ":/nova_book/studio/icons/nova-studio.ico",
-    # 封皮轮播：make_covers.py 从 CSA 原图派生的缩略图，qrc 内存资源
-    ":/nova_book/studio/images/cover01.png",
-    ":/nova_book/studio/images/cover02.png",
-    ":/nova_book/studio/images/cover03.png",
-    ":/nova_book/studio/images/cover04.png",
+    # 一书一封皮：make_covers.py 派生 / 程序化绘制的 3 张主封皮，qrc 内存资源
+    ":/nova_book/studio/images/cover001.png",
+    ":/nova_book/studio/images/cover002.png",
+    ":/nova_book/studio/images/cover003.png",
+    # T33 小诺头像（账户入口 + 账户菜单，qrc 内存资源）
+    ":/nova_book/studio/images/nova-avatar.svg",
 )
 
 
@@ -177,11 +237,12 @@ def run() -> int:
     # 数据进入视觉树 + 默认暗色
     checks = [
         ("studio.books.length", 3),
-        ("studio.metrics.totalHan", 979378),
+        ("studio.metrics.totalHan", 979402),
         ("studio.metrics.reached", 3),
         ("studio.tools.length", 5),
-        ("studio.facilities.length", 8),
-        ("studio.covers.length", 4),
+        ("studio.facilities.length", 9),
+        ("studio.covers.length", 3),
+        ("studio.orders.watch_dir", "directives"),
         ("studio.manifest.author", "小诺（Nova）"),
         ("NovaTheme.isDark", True),
         ("StudioTheme.isDark", True),
@@ -196,6 +257,38 @@ def run() -> int:
         good = got == expect
         ok &= good
         print(f"  {'PASS' if good else 'FAIL'} {expr} = {got} (期望 {expect})")
+
+    # ── T33 小诺账户入口 + 菜单：静态契约 ────────────────────────
+    print("== 小诺账户入口 + 菜单（T33）==")
+    main_qml = (STUDIO_DIR / "qml" / "Main.qml").read_text(encoding="utf-8")
+    bridge_src = (STUDIO_DIR / "bridge.py").read_text(encoding="utf-8")
+    main_src = (STUDIO_DIR / "main.py").read_text(encoding="utf-8")
+    acct_static = (
+        'objectName: "novaAccountButton"' in main_qml
+        and 'objectName: "novaAccountMiniButton"' in main_qml
+        and 'objectName: "novaAccountMenu"' in main_qml
+        and "qrc:/nova_book/studio/images/nova-avatar.svg" in main_qml
+        and "studio.versionInfo" in main_qml
+        and "def version_info()" in bridge_src
+        and "upgradeInstruction" not in main_src
+        and "copyUpgradeInstruction" not in main_src
+        and "novaUpgradeInstructionButton" not in main_qml
+    )
+    ok &= acct_static
+    print(f"  {'PASS' if acct_static else 'FAIL'} 静态：头像 qrc + 账户按钮/菜单"
+          f" + 版本门面 + 升版链路已清除")
+
+    # 版本数据必须与 pyproject.toml 唯一事实源一致（QML 零硬编码）
+    expect_info = studio_main.studio_bridge.version_info()
+    v_ok = (
+        qeval(root, "studio.versionInfo.versionLabel") == expect_info["versionLabel"]
+        and qeval(root, "studio.versionInfo.githubLabel") == expect_info["githubLabel"]
+        and qeval(root, "studio.versionInfo.package") == expect_info["package"]
+        and qeval(root, "studio.versionInfo.pypi") == expect_info["pypi"]
+    )
+    ok &= v_ok
+    print(f"  {'PASS' if v_ok else 'FAIL'} 版本数据：{expect_info['versionLabel']} · "
+          f"{expect_info['githubLabel']} · {expect_info['pypi']}（唯一事实源 pyproject.toml）")
 
     # 库组件优先：功能图标走 NovaIcon 的离线 SVG path 通道（零网络 / 零 CDN）
     print("== 库组件优先（NovaIcon / 系统标题栏）==")
@@ -329,8 +422,8 @@ def run() -> int:
     ok &= layout_ok
     print(f"  {'PASS' if layout_ok else 'FAIL'} 三行 y 递增 / 整行等宽 / 各行高 >150 / 三报表齐备")
 
-    # ── CSA 11-29 16:12 / 16:15 三处（封皮首创 / 三书收窄 / 封皮轮播 qrc）──
-    print("== 封皮首创 · 三书收窄 · 封皮轮播（CSA 16:12 / 16:15）==")
+    # ── CSA 11-29 16:12 / 16:15 / 16:46（封皮首创默认勾选 / 三书收窄 / 轮播）──
+    print("== 封皮首创（默认勾选）· 三书收窄 · 封皮轮播（CSA 16:12 / 16:15 / 16:46）==")
     cover_box = root.findChild(QObject, "commandCoverFirst")
     box_static = (
         'objectName: "commandCoverFirst"' in cmd_src
@@ -338,17 +431,20 @@ def run() -> int:
         and "NovaCheckbox {" in cmd_src
         and "modelValue: root.coverFirst" in cmd_src
         and "onValueChanged: function(v)" in cmd_src
-        and "root.coverFirst = false" in cmd_src          # resetForm 一并复位
-        and "首创封皮" in cmd_src                          # 指令单封皮要素
+        and "property bool coverFirst: true" in cmd_src     # CSA 16:46 默认勾选
+        and "root.coverFirst = true" in cmd_src             # resetForm 复位回默认勾选
+        and "首创封皮" in cmd_src                           # 指令单封皮要素
     )
     box_runtime = cover_box is not None
-    qeval(root, "command.coverFirst = true")
-    checked = bool(cover_box.property("checked")) if cover_box is not None else False
+    # 不写任何值，直接读初始态：默认就应是勾选
+    checked_default = bool(cover_box.property("checked")) if cover_box is not None else False
     qeval(root, "command.coverFirst = false")
-    cover_first_ok = box_static and box_runtime and checked
+    unchecked = (not bool(cover_box.property("checked"))) if cover_box is not None else False
+    qeval(root, "command.coverFirst = true")               # 复位回默认态
+    cover_first_ok = box_static and box_runtime and checked_default and unchecked
     ok &= cover_first_ok
-    print(f"  {'PASS' if cover_first_ok else 'FAIL'} ① NovaCheckbox 封皮首创并入按钮行"
-          f" · 勾选联动 checked · 复位 / 指令单要素齐备")
+    print(f"  {'PASS' if cover_first_ok else 'FAIL'} ① NovaCheckbox 封皮首创 · 默认勾选"
+          f" · 双向联动 checked · resetForm 复位回 true · 指令单要素齐备")
 
     # ② 三书：书名在上、字数/进度条/达标在下，且进度条固定 64px（收窄）。
     # Repeater delegate 是「实际绘制时才孵化」的，离屏 findChild 拿不到（实测
@@ -368,31 +464,140 @@ def run() -> int:
     print(f"  {'PASS' if narrow_ok else 'FAIL'} ② 三书信息在书名下方 · 容器在位"
           f" · 进度条固定 64px 收窄 · delegate 结构源码机检")
 
-    # ③ 封皮轮播：4 张 qrc 内存资源 + count/autoRunning + 窄高竖版
+    # ③ 一书一封皮：3 张 qrc 内存资源 + 受控写回 + 左右按钮 + 书名标注
     carousel = root.findChild(QObject, "commandCoverCarousel")
     covers = facade.covers
     qrc_urls = [c["url"].replace("qrc:", ":") for c in covers]
-    qrc_readable = len(qrc_urls) == 4 and all(QFile(u).exists() for u in qrc_urls)
+    qrc_readable = len(qrc_urls) == 3 and all(QFile(u).exists() for u in qrc_urls)
     carousel_runtime = (
         carousel is not None
-        and int(carousel.property("count") or 0) == 4
+        and int(carousel.property("count") or 0) == 3
         and bool(carousel.property("autoRunning"))
         and float(carousel.property("width") or 0) < float(carousel.property("height") or 0)
     )
     cover_data_ok = (
-        len(covers) == 4
+        len(covers) == 3
         and all(c["url"].startswith("qrc:/nova_book/studio/images/") for c in covers)
-        and all(c["src"].startswith("images/") for c in covers)
+        and [c["bookId"] for c in covers] == ["book001", "book002", "book003"]
+        and all(c["bookTitle"] for c in covers)
+        # 17:37 命名归一：src 三值精确等于 ASCII 主封皮名（编号即书号），
+        # origin 区分程序化/CSA，两处目录同名、无中文名对应关系。
+        and [c["src"] for c in covers] == [
+            "images/cover001.png", "images/cover002.png", "images/cover003.png"]
+        and [c["origin"] for c in covers] == ["generated", "csa", "csa"]
+        and [c["asset"] for c in covers] == [
+            "resources/images/cover001.png",
+            "resources/images/cover002.png",
+            "resources/images/cover003.png"]
+        and "COVER_BACKUPS" in bridge_src
         and "NovaCarousel {" in cmd_src and "NovaCarouselSlide {" in cmd_src
         and "COVER_SOURCES" in bridge_src
     )
-    cover_ok = cover_data_ok and carousel_runtime and qrc_readable
+    # 轮播「真正实现」：受控写回 + 显式左右按钮 + 页码/书名标注（源码机检）
+    carousel_static = (
+        "onUpdateModelValue: function(name)" in cmd_src
+        and 'objectName: "commandCoverPrev"' in cmd_src
+        and 'objectName: "commandCoverNext"' in cmd_src
+        and 'objectName: "commandCoverLabel"' in cmd_src   # 页码
+        and 'objectName: "commandCoverTitle"' in cmd_src   # 对应书名
+        and 'objectName: "commandCoverBar"' in cmd_src     # 底部叠加控制条
+        and "coverCarousel.previous()" in cmd_src
+        and "coverCarousel.next()" in cmd_src
+        and "arrows: false" in cmd_src                     # 34px 实心圆钮遮封面，已关
+    )
+    # 运行时实证：调用 next() 后 currentIndex 必须变化（旧版恒 0 即「没轮播」）
+    from PySide6.QtQml import QQmlExpression, qmlContext
+
+    idx0 = int(carousel.property("currentIndex") or 0) if carousel is not None else -1
+    if carousel is not None:
+        QQmlExpression(qmlContext(carousel), carousel, "next()").evaluate()
+    idx1 = int(carousel.property("currentIndex") or 0) if carousel is not None else -1
+    rotated = carousel is not None and idx0 >= 0 and idx1 != idx0
+    cover_ok = (cover_data_ok and carousel_runtime and qrc_readable
+                and carousel_static and rotated)
     ok &= cover_ok
     cnt = int(carousel.property("count") or 0) if carousel is not None else -1
     auto = bool(carousel.property("autoRunning")) if carousel is not None else False
-    print(f"  {'PASS' if cover_ok else 'FAIL'} ③ 封皮轮播 {len(covers)} 张 · qrc 内存资源"
-          f" {sum(1 for u in qrc_urls if QFile(u).exists())}/4 可读"
-          f" · count={cnt} · autoRunning={auto} · 窄高竖版")
+    print(f"  {'PASS' if cover_ok else 'FAIL'} ③ 一书一封皮 {len(covers)} 张 · qrc"
+          f" {sum(1 for u in qrc_urls if QFile(u).exists())}/3 可读 · count={cnt}"
+          f" · autoRunning={auto} · 左右按钮/页码 + 书名标注"
+          f" · 受控写回后 currentIndex {idx0}→{idx1} 真轮播")
+
+    # ④ 卷首三件套 + 00_封面.md 引用 images/ 全尺寸原图（17:20 分工 / 17:37 归一）
+    #    书籍封面保持封皮级分辨率；文件名 cover00X 与书号同名（纯 ASCII），
+    #    备用图 cover0021/0031.png 存在但零引用，images/ 无中文名残留。
+    import re
+
+    from PySide6.QtGui import QImage
+
+    nb_root = STUDIO_DIR.parents[2]
+    vol = {
+        "book001": nb_root / "books" / "book001" / "00_卷首",
+        "book002": nb_root / "books" / "book002" / "00-卷首",
+        "book003": nb_root / "books" / "book003" / "00-卷首",
+    }
+    trio = ("00_封面.md", "01_扉页.md", "02_版权页.md")
+    trio_ok = all((d / n).is_file() for d in vol.values() for n in trio)
+    expected_full = {
+        "book001": "images/cover001.png",
+        "book002": "images/cover002.png",
+        "book003": "images/cover003.png",
+    }
+    cover_ref_ok = True
+    full_ok = True
+    dims: list[str] = []
+    for bid, d in vol.items():
+        txt = (d / "00_封面.md").read_text(encoding="utf-8")
+        m = re.search(r"\]\(([^)]+)\)", txt)
+        rel = m.group(1) if m else ""
+        # 路径必须精确等于 ASCII 主封皮名，且不含汉字 / 缩略图目录
+        if (rel != "../../../" + expected_full[bid]
+                or any("\u4e00" <= ch <= "\u9fff" for ch in rel)
+                or "resources/images/" in rel):
+            cover_ref_ok = False
+        p = nb_root / expected_full[bid]
+        if not p.is_file():
+            full_ok = False
+            dims.append(f"{bid}:缺失")
+            continue
+        qimg = QImage(str(p))
+        wi, hi = qimg.width(), qimg.height()
+        dims.append(f"{bid}:{wi}x{hi}")
+        if qimg.isNull() or wi < 1536 or hi < 2048:
+            full_ok = False
+    # 备用图：存在且不被任何卷首 md 引用（真备用）
+    all_vol_txt = "\n".join(
+        (d / n).read_text(encoding="utf-8")
+        for d in vol.values() for n in trio if (d / n).is_file()
+    )
+    backups = ("cover0021.png", "cover0031.png")
+    backup_ok = all(
+        (nb_root / "images" / bk).is_file() and bk not in all_vol_txt
+        for bk in backups
+    )
+    # images/ 目录零中文名残留（17:37 命名归一）
+    no_cjk = not any(
+        "\u4e00" <= ch <= "\u9fff"
+        for f in (nb_root / "images").iterdir() for ch in f.name
+    )
+    quartet_ok = trio_ok and cover_ref_ok and full_ok and backup_ok and no_cjk
+    print(f"  {'PASS' if quartet_ok else 'FAIL'} ④ 三书卷首三件套齐备"
+          f" · 00_封面.md 引用 cover001/002/003.png 全尺寸原图（纯 ASCII）"
+          f" · 实测 {' / '.join(dims)}"
+          f" · 备用 2 张零引用 · images/ 零中文名")
+    ok &= quartet_ok
+
+    # ⑤ 标语「小诺出马 翰墨生花」+ 更凸显组件（NovaChip 印鉴 / 总览翰墨印鉴块）
+    main_qml = (qml_dir / "Main.qml").read_text(encoding="utf-8")
+    ov_qml = (qml_dir / "OverviewPage.qml").read_text(encoding="utf-8")
+    motto_ok = (
+        facade.manifest.get("motto") == "小诺出马 翰墨生花"
+        and "小诺一出马" not in main_qml and "小诺一出马" not in ov_qml
+        and 'objectName: "mottoChip"' in main_qml and "NovaChip {" in main_qml
+        and 'objectName: "mottoSeal"' in ov_qml
+    )
+    print(f"  {'PASS' if motto_ok else 'FAIL'} ⑤ 标语换新 · 底栏 NovaChip 印鉴 · 总览翰墨印鉴块")
+    ok &= motto_ok
 
     # ── CSA 11-29 15:04 三处打磨（真机红框批注）──────────────────
     # ① 状态竖条：右边 + 竖排 + 三态互斥 + 26px 标题行已删（让出垂直空间）
@@ -557,26 +762,59 @@ def run() -> int:
     md0 = qeval(root, "command.draftMd") or ""
     audit0 = qeval(root, "command.auditMd") or ""
     publish0 = qeval(root, "command.publishMd") or ""
-    fields_ok = (title_obj is not None and "编书指挥中心" in md0 and fac_all == 8
+    fields_ok = (title_obj is not None and "编书指挥中心" in md0 and fac_all == 9
                  and "校书台" in audit0 and "编书进度情况" in audit0
                  and "出书" in publish0 and len(md0) > 0)
     ok &= fields_ok
-    print(f"  {'PASS' if fields_ok else 'FAIL'} 表单在位 · 设施 {fac_all}/8 实判就绪 · "
+    print(f"  {'PASS' if fields_ok else 'FAIL'} 表单在位 · 设施 {fac_all}/9 实判就绪 · "
           f"三行初始报表各 {len(md0)}/{len(audit0)}/{len(publish0)} 字")
 
-    # ① 编书：下达编书指令（纯内存，零落盘）
+    # ① 编书：下达编书指令 → NovaDialog 二次确认预览（本步仍零落盘）
     if title_obj is not None:
         title_obj.setProperty("modelValue", "智慧工厂 · 续卷")
         qeval(root, "command.buildDirective()")
+    # ── 第七张正式截图 + 坑位 49 回归锁（CSA 11-29 收尾）──────────────
+    # 曾经 NovaDialogCard 的 layer.effect: MultiEffect 让整卡在 Qt 6.12 下
+    # 不渲染（遮罩生效、卡片空白）。关闭弹层前抓图，把「打开态可见」作为
+    # 回归证据；静态红线锁防止 MultiEffect 被重新加回两个对话框组件。
+    spin(300)   # 等 enterAnim 180ms + 余量，避免抓到缩放 / 淡入中间态
+    popup_ok = qeval(root, "NovaOverlayHost.popupCount()") == 1
+    card_visible_ok = bool(qeval(
+        root,
+        "NovaOverlayHost.topPopup() !== null"
+        " && NovaOverlayHost.topPopup().visible"
+        " && NovaOverlayHost.topPopup().opacity > 0.9",
+    ))
+    pnova = (STUDIO_DIR.parents[3] / "pyside-nova" / "src" / "pyside_nova"
+             / "qml" / "Nova")
+    dcard_src = (pnova / "Services" / "NovaDialogCard.qml").read_text(encoding="utf-8")
+    dshell_src = (pnova / "Controls" / "NovaDialogShell.qml").read_text(encoding="utf-8")
+    no_multieffect = ("layer.effect: MultiEffect" not in dcard_src
+                      and "layer.effect: MultiEffect" not in dshell_src
+                      and "import QtQuick.Effects" not in dcard_src + dshell_src
+                      and "Qt.darker(NovaTheme.outline, 1.15)" in dcard_src
+                      and "Qt.darker(NovaTheme.outline, 1.15)" in dshell_src)
+    _grab(root, SHOT_ORDER_DIALOG)
+    print(f"== 截图（编书指令单 · NovaDialog 二次确认打开态）：{SHOT_ORDER_DIALOG.name} ==")
+    dialog_visual_ok = popup_ok and card_visible_ok and no_multieffect
+    ok &= dialog_visual_ok
+    print(f"  {'PASS' if dialog_visual_ok else 'FAIL'} 对话框打开态：弹层 1 层 · 卡片可见"
+          f" · 坑位 49 红线锁（两组件零 MultiEffect / 描边色阶在位）")
+    # 预览框以 api 原因程序化关闭：不改报表、零落盘，避免遮罩进入后续截图
+    qeval(root, "NovaOverlayHost.closePopups(-1, 'api')")
+    spin(220)
     md1 = qeval(root, "command.draftMd") or ""
     directive_ok = ("编书指令单" in md1 and "智慧工厂 · 续卷" in md1
-                    and "小诺（Nova）" in md1 and "不落盘" in md1)
+                    and "小诺（Nova）" in md1 and "二次确认" in md1
+                    and "零落盘" in md1 and "directives/order" in md1)
     ok &= directive_ok
-    print(f"  {'PASS' if directive_ok else 'FAIL'} ① 编书：指令单生成（书名 / 唯一著者 / 零落盘）")
-    # 封皮首创默认未勾选 → 指令单登记「沿用既有封皮」（零副作用，不重跑指令单）
-    cover_line_ok = "**封皮**" in md1 and "沿用既有封皮" in md1
+    print(f"  {'PASS' if directive_ok else 'FAIL'} ① 编书：指令单预览（书名 / 唯一著者 /"
+          " NovaDialog 二次确认 / 未确认零落盘）")
+    # 封皮首创默认勾选 → 指令单登记「首创封皮（默认勾选 · 为本书创建主封皮）」
+    cover_line_ok = ("**封皮**" in md1 and "首创封皮" in md1
+                     and "默认勾选" in md1)
     ok &= cover_line_ok
-    print(f"  {'PASS' if cover_line_ok else 'FAIL'} ① 编书：指令单含封皮要素（未勾选 → 沿用既有封皮）")
+    print(f"  {'PASS' if cover_line_ok else 'FAIL'} ① 编书：指令单含封皮要素（默认勾选 → 首创封皮）")
     # 三行分流验证：指令单只改 draftMd，不污染校书台 / 出书报表
     iso1 = ("编书指令单" not in (qeval(root, "command.auditMd") or "")
             and "编书指令单" not in (qeval(root, "command.publishMd") or ""))
@@ -627,6 +865,241 @@ def run() -> int:
     qeval(root, "NovaTheme.setDark(true)")
     qeval(root, "StudioTheme.setDark(true)")
     facade.setDark(True)
+
+    # ── CSA 11-29 17:47：左侧导航抽屉 + 表单 12 栅格（库组件优先）──────
+    # 放在所有既有断言之后：抽屉切换会改侧栏宽度，先在此段末复原展开态，
+    # 不影响前面「三竖条右侧 x>900 / 三行整行等宽 1092」等展开态几何断言。
+    print("== 左侧导航抽屉（220↔48）+ 表单 12 栅格（CSA 17:47）==")
+    # ① 静态：抽屉三对象 / 折叠按钮 / 普通属性 + Behavior / 收起态 mini 导航
+    drawer_static = (
+        'objectName: "sidebarPanel"' in main_qml
+        and 'objectName: "sidebarToggle"' in main_qml
+        and 'objectName: "sidebarFull"' in main_qml
+        and 'objectName: "sidebarMini"' in main_qml
+        and "property bool sidebarCollapsed: false" in main_qml
+        and "readonly property int sidebarFullWidth: 220" in main_qml
+        and "readonly property int sidebarMiniWidth: 48" in main_qml
+        and "Behavior on sidebarWidth" in main_qml
+        and "function toggleSidebar()" in main_qml
+        and "Layout.preferredWidth: win.sidebarWidth" in main_qml
+        and "visible: !win.sidebarCollapsed" in main_qml
+        and "visible: win.sidebarCollapsed" in main_qml
+        and "ToolTip.text: modelData.name" in main_qml
+        and "收起导航" in main_qml and "展开导航" in main_qml
+    )
+    # ② 静态：编书表单改用库组件 12 栅格，零原生 GridLayout
+    grid_static = (
+        cmd_src.count("NovaRow {") == 3
+        and cmd_src.count("NovaCol {") == 5
+        and cmd_src.count("stackLabel: true") == 5
+        and "GridLayout {" not in cmd_src
+        and cmd_src.count("cols: 6") == 4
+        and "cols: 12" in cmd_src
+        and cmd_src.count("gutter: 6") == 5
+    )
+    static_ok = drawer_static and grid_static
+    ok &= static_ok
+    print(f"  {'PASS' if static_ok else 'FAIL'} 静态：抽屉三对象+折叠按钮+Behavior+mini 导航"
+          f" · NovaRow {cmd_src.count('NovaRow {')} / NovaCol {cmd_src.count('NovaCol {')}"
+          f" / stackLabel {cmd_src.count('stackLabel: true')}"
+          f" · 原生 GridLayout {cmd_src.count('GridLayout {')}")
+
+    # ③ 运行时：折叠 220 → 48，展开/收起两态互斥，收起态仍可切页
+    panel = root.findChild(QObject, "sidebarPanel")
+    toggle = root.findChild(QObject, "sidebarToggle")
+    full = root.findChild(QObject, "sidebarFull")
+    mini = root.findChild(QObject, "sidebarMini")
+    w_full = float(panel.property("width") or 0) if panel is not None else 0.0
+    init_ok = (
+        all(o is not None for o in (panel, toggle, full, mini))
+        and abs(w_full - 220) < 2
+        and bool(full.property("visible"))
+        and not bool(mini.property("visible"))
+        and not bool(qeval(root, "win.sidebarCollapsed"))
+    )
+    qeval(root, "win.toggleSidebar()")
+    spin(320)   # Behavior 动画 220ms，等稳定再量宽度
+    w_mini = float(panel.property("width") or 0) if panel is not None else 0.0
+    collapsed_ok = (
+        abs(w_mini - 48) < 2
+        and bool(qeval(root, "win.sidebarCollapsed"))
+        and not bool(full.property("visible"))
+        and bool(mini.property("visible"))
+    )
+    # 收起态切页：mini 窄条 6 项导航仍驱动同一 StackLayout
+    root.setProperty("navIndex", 2)
+    spin(120)
+    nav_ok = (int(root.property("navIndex")) == 2
+              and int(qeval(root, "win.navItems.length")) == 6)
+    root.setProperty("navIndex", 0)
+    spin(150)
+    # T33：收起态左下角小诺头像入口仍在（贴底 anchors，不参与 Column 自动布局）
+    mini_acct = root.findChild(QObject, "novaAccountMiniButton")
+    mini_acct_ok = mini_acct is not None and bool(mini_acct.property("visible"))
+    ok &= mini_acct_ok
+    print(f"  {'PASS' if mini_acct_ok else 'FAIL'} 收起态左下角小诺头像入口可见")
+    _grab(root, SHOT_SIDEBAR)
+    print(f"== 截图（侧栏收起态 · 48px 图标窄条）：{SHOT_SIDEBAR.name} ==")
+    # ④ 复原展开态（退场不留残影，归位到默认初始态）
+    qeval(root, "win.toggleSidebar()")
+    spin(320)
+    w_back = float(panel.property("width") or 0) if panel is not None else 0.0
+    restore_ok = (
+        abs(w_back - 220) < 2
+        and not bool(qeval(root, "win.sidebarCollapsed"))
+        and bool(full.property("visible"))
+    )
+    drawer_ok = init_ok and collapsed_ok and nav_ok and mini_acct_ok and restore_ok
+    ok &= drawer_ok
+    print(f"  {'PASS' if drawer_ok else 'FAIL'} 运行时：{w_full:.0f} → {w_mini:.0f} → {w_back:.0f}px"
+          f" · 两态互斥 · 收起态可切页 · 已复原展开态")
+
+    # ── T33 小诺账户菜单：打开 → 视觉截图 → 升版按钮零残影 → 关闭 ──
+    print("== 账户菜单运行时 + 截图（T33）==")
+    qeval(root, "accountMenu.open()")
+    spin(220)
+    version_chip = root.findChild(QObject, "novaVersionChip")
+    gh_label = root.findChild(QObject, "novaGithubLabel")
+    pypi_label = root.findChild(QObject, "novaPypiLabel")
+    menu_visible = bool(qeval(root, "accountMenu.visible"))
+    labels_ok = (
+        menu_visible and version_chip is not None
+        and gh_label is not None and pypi_label is not None
+        and str(version_chip.property("text") or "") == expect_info["versionLabel"]
+        and expect_info["githubLabel"] in str(gh_label.property("text") or "")
+        and expect_info["package"] in str(pypi_label.property("text") or "")
+    )
+    ok &= labels_ok
+    print(f"  {'PASS' if labels_ok else 'FAIL'} 菜单可见 + 版本/GitHub/PyPI 标签一致")
+
+    # T34：升版按钮已移除，机检确认菜单内不存在该按钮与回执对象（零残影）
+    no_upgrade = (
+        root.findChild(QObject, "novaUpgradeInstructionButton") is None
+        and root.findChild(QObject, "novaUpgradeHint") is None
+    )
+    ok &= no_upgrade
+    print(f"  {'PASS' if no_upgrade else 'FAIL'} 升版按钮/回执已移除 · 零残影")
+
+    _grab(root, SHOT_ACCOUNT)
+    print(f"== 截图（小诺账户菜单 · 版本/GitHub/PyPI）：{SHOT_ACCOUNT.name} ==")
+    # 退场不留残影：关闭菜单
+    qeval(root, "accountMenu.close()")
+    spin(180)
+    closed_ok = not bool(qeval(root, "accountMenu.visible"))
+    ok &= closed_ok
+    print(f"  {'PASS' if closed_ok else 'FAIL'} 菜单关闭归位 · 零残影")
+
+    # ── CSA 11-29 19:22：订书单流水线 ─────────────────────────────
+    # 真实往返全部在 tempfile 临时目录；主 facade 未启动 watcher，真实
+    # directives/ 跑前跑后订单数必须一致（零污染）。studio_main 在 run() 开头已导入。
+    print("== 订书单流水线（CSA 19:22）==")
+    import tempfile
+
+    if __package__:
+        from . import directives as order_core
+    else:
+        import directives as order_core
+
+    core_src = (STUDIO_DIR / "directives.py").read_text(encoding="utf-8")
+    # ① 静态：对话框 / 门面信号 / 目录监视 / 原子写盘契约齐备
+    order_static = (
+        "NovaDialog.show({" in cmd_src
+        and "contentDelegate: directivePreview" in cmd_src
+        and "studio.placeOrder(" in cmd_src
+        and "function submitOrder()" in cmd_src
+        and "function cancelOrder()" in cmd_src
+        and "function loadOrderResult(oid, md, ok)" in cmd_src
+        and "pendingTitle" in cmd_src and "零落盘" in cmd_src
+        and "onOrderFinished(oid, md, ok)" in main_qml
+        and "QFileSystemWatcher" in main_src
+        and "startWatching" in main_src
+        and "placeOrder" in main_src and "orderFinished" in main_src
+        and "END_MARK" in core_src and "os.replace" in core_src
+        and "scan_pending" in core_src and "process_order" in core_src
+    )
+    ok &= order_static
+    print(f"  {'PASS' if order_static else 'FAIL'} 静态：NovaDialog 二次确认 / placeOrder"
+          f" / onOrderFinished / QFileSystemWatcher / 原子写盘 + 状态机契约")
+
+    real_dir = STUDIO_DIR.parents[2] / "directives"
+    before = sorted(p.name for p in real_dir.glob("order*.md")) if real_dir.is_dir() else []
+    with tempfile.TemporaryDirectory(prefix="nova_order_") as td:
+        troot = Path(td)
+        fields = {
+            "title": "自检之书", "words": "100000", "author": "小诺（Nova）",
+            "shape": "五卷 · 20 章", "desc": "准确 · 正确 · 极致", "cover_first": True,
+        }
+        opath, oid, payload = order_core.write_order(troot, fields, stamp="20261129192530")
+        naming_ok = (order_core.ORDER_RE.match(opath.name) is not None
+                     and oid.startswith("order") and payload["status"] == "pending")
+        parsed = order_core.parse_order(opath)
+        parse_ok = parsed is not None and parsed["title"] == "自检之书"
+        o2, oid2, _ = order_core.write_order(troot, fields, stamp="20261129192530")
+        collision_ok = o2.name.endswith("_2.md")
+        half = troot / "directives" / "order20261129192531.md"
+        half.write_text("# 半截文件", encoding="utf-8")
+        half_ok = order_core.parse_order(half) is None
+        pending_before = len(order_core.scan_pending(troot)) >= 1
+        entry = order_core.process_order(troot, oid, parsed)
+        state_ok = (entry["status"] == "done"
+                    and entry["chapter_plan"]["chapters"] == 20
+                    and entry["chapter_plan"]["volumes"] == 5
+                    and len(entry["artifact_files"]) == 2
+                    and entry["han_counted"] == 0
+                    and entry["artifact_dir"].startswith("directives/"))
+        artifacts_ok = all(
+            (troot / entry["artifact_dir"] / f).is_file()
+            for f in entry["artifact_files"]
+        )
+        plan_txt = (troot / entry["artifact_dir"] / "00_著作计划.md").read_text(encoding="utf-8")
+        boundary_ok = ("不计入三书账本" in plan_txt
+                       and "零虚报零注水" in plan_txt
+                       and "不写 `books/`" in plan_txt)
+        again = order_core.process_order(troot, oid, parsed)   # 幂等复跑
+        again_pending = [x[0] for x in order_core.scan_pending(troot)]
+        idempotent_ok = (again["status"] == "done"
+                         and again["artifact_files"] == entry["artifact_files"]
+                         and oid not in again_pending)
+        table_ok = ("| 订单号 | 书名 |" in order_core.registry_table_md(troot)
+                    and "订书回执" in order_core.receipt_md(oid, again, troot))
+        core_ok = (naming_ok and parse_ok and collision_ok and half_ok and pending_before
+                   and state_ok and artifacts_ok and boundary_ok and idempotent_ok and table_ok)
+        ok &= core_ok
+        print(f"  {'PASS' if core_ok else 'FAIL'} 纯核心往返：{oid} / 同秒 {oid2}"
+              f" · 半截拒解析 · 状态 {entry['status']} · 产物 {len(entry['artifact_files'])} 份"
+              f" · 章节 {entry['chapter_plan']['volumes']}卷{entry['chapter_plan']['chapters']}章"
+              f" · 幂等不重复著书")
+
+        # ③ Qt 门面真实往返：独立临时根，watcher 挂载 + 下单 → 线程 → QueuedConnection 信号
+        fac2 = studio_main.StudioFacade(order_root=troot / "qt_root")
+        fac2.startWatching()
+        watched_ok = fac2._watch_enabled and len(fac2._watcher.directories()) == 1
+        got: list[tuple] = []
+        fac2.orderFinished.connect(lambda a, b, c: got.append((a, c, b)))
+        fac2.placeOrder("自检之书 · Qt", "100000", "小诺（Nova）",
+                        "五卷 · 20 章", "准确", True)
+        waited = 0
+        while waited < 5000 and not got:
+            lp = QEventLoop()
+            QTimer.singleShot(100, lp.quit)
+            lp.exec()
+            waited += 100
+        signal_ok = bool(got) and got[0][1] is True and "订书回执" in got[0][2]
+        reg2 = order_core.load_registry(troot / "qt_root")
+        qt_state_ok = any(e.get("status") == "done" for e in reg2["orders"].values())
+        fac2._debounce.stop()
+        fac2._watcher.removePaths(fac2._watcher.directories() + fac2._watcher.files())
+    qt_ok = watched_ok and signal_ok and qt_state_ok
+    ok &= qt_ok
+    print(f"  {'PASS' if qt_ok else 'FAIL'} Qt 门面：watcher 1 路径 · 信号 {len(got)} 条"
+          f"（{waited} ms） · registry done 态")
+
+
+    after = sorted(p.name for p in real_dir.glob("order*.md")) if real_dir.is_dir() else []
+    no_pollution = before == after
+    ok &= no_pollution
+    print(f"  {'PASS' if no_pollution else 'FAIL'} 真实 directives/ 零污染"
+          f"（跑前 {len(before)} / 跑后 {len(after)} 张订单）")
 
     # Qt 坏消息
     print("== Qt 消息 ==")

@@ -46,6 +46,22 @@ ApplicationWindow {
     property int navIndex: 0
     property string gateBusy: ""
 
+    // 左侧导航抽屉（CSA 17:47）：像抽屉一样收起，让出水平空间给工作区。
+    // 顶栏最左常驻折叠按钮（对齐 nova-forge「收起配方库」按钮样式），
+    // 收起后侧栏变 48px 图标窄条，仍可逐页切换；展开为 220px 完整导航。
+    // 宽度走普通属性 + Behavior 动画（附加属性 Layout.preferredWidth 不能挂 Behavior）。
+    property bool sidebarCollapsed: false
+    readonly property int sidebarFullWidth: 220
+    readonly property int sidebarMiniWidth: 48
+    property int sidebarWidth: sidebarFullWidth
+    Behavior on sidebarWidth {
+        NumberAnimation { duration: 220; easing.type: Easing.InOutQuad }
+    }
+    function toggleSidebar() {
+        win.sidebarCollapsed = !win.sidebarCollapsed
+        win.sidebarWidth = win.sidebarCollapsed ? win.sidebarMiniWidth : win.sidebarFullWidth
+    }
+
     // 图标唯一法源：全部走库组件 NovaIcon 的 SVG path 通道（零网络、零新增资源、
     // 不经 Image/MultiEffect，规避坑位 49）。语义名 → 24×24 path 数据。
     // 这是「咱们自己优先使用 pyside-nova 库组件」约定的落地：图标不自绘、不引 CDN。
@@ -82,6 +98,10 @@ ApplicationWindow {
             toolbench.loadResult(gateId, md, ok)
             command.loadResult(gateId, md, ok)
         }
+        // 订书单流水线（CSA 19:22）：登记 / 著书完成 → ① 编书行回执报表
+        function onOrderFinished(oid, md, ok) {
+            command.loadOrderResult(oid, md, ok)
+        }
     }
 
     RowLayout {
@@ -90,13 +110,17 @@ ApplicationWindow {
 
         // ── 左侧导航 ──────────────────────────────────────────
         Rectangle {
-            Layout.preferredWidth: 220
+            objectName: "sidebarPanel"
+            Layout.preferredWidth: win.sidebarWidth
             Layout.fillHeight: true
             color: StudioTheme.sidebar
             border.width: 1
             border.color: StudioTheme.outline
 
             ColumnLayout {
+                id: sidebarFull
+                objectName: "sidebarFull"
+                visible: !win.sidebarCollapsed
                 anchors.fill: parent
                 anchors.topMargin: NovaTheme.spacingL
                 anchors.bottomMargin: NovaTheme.spacingM
@@ -187,7 +211,7 @@ ApplicationWindow {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 34
+                    Layout.preferredHeight: 24
                     spacing: NovaTheme.spacingS
                     Text {
                         Layout.fillWidth: true
@@ -204,6 +228,174 @@ ApplicationWindow {
                         color: StudioTheme.textMuted
                     }
                 }
+
+                // 小诺账户入口（T33）：左下角头像 + 名称 + 版本，点击弹出账户菜单。
+                // 头像走 qrc 内存资源（禁磁盘路径）；菜单含版本 / GitHub / PyPI 信息。
+                Rectangle {
+                    objectName: "novaAccountButton"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 54
+                    radius: NovaTheme.radiusS
+                    color: accountMouse.containsMouse
+                        ? Qt.rgba(NovaTheme.primary.r, NovaTheme.primary.g, NovaTheme.primary.b, 0.16)
+                        : Qt.rgba(NovaTheme.primary.r, NovaTheme.primary.g, NovaTheme.primary.b, 0.06)
+                    border.width: accountMouse.containsMouse ? 1 : 0
+                    border.color: NovaTheme.primary
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 7
+                        spacing: NovaTheme.spacingS
+                        Rectangle {
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 38
+                            radius: 19
+                            color: StudioTheme.bg
+                            border.width: 1
+                            border.color: NovaTheme.primary
+                            Image {
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                source: "qrc:/nova_book/studio/images/nova-avatar.svg"
+                                sourceSize.width: 76
+                                sourceSize.height: 76
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                mipmap: true
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+                            Text {
+                                Layout.fillWidth: true
+                                text: "小诺(Nova)"
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontS
+                                font.bold: true
+                                color: StudioTheme.textColor
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: studio.versionInfo.versionLabel + " · 点击查看详情"
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontXS
+                                color: StudioTheme.textMuted
+                                elide: Text.ElideRight
+                            }
+                        }
+                        NovaIcon {
+                            Layout.preferredWidth: 14
+                            Layout.preferredHeight: 14
+                            icon: win.iconPath("info")
+                            size: 14
+                            color: StudioTheme.textMuted
+                            monochrome: true
+                            a11yLabel: "账户菜单"
+                        }
+                    }
+                    MouseArea {
+                        id: accountMouse
+                        objectName: "novaAccountMouseArea"
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: accountMenu.open()
+                    }
+                }
+            }
+
+            // 收起态：48px 图标窄条（库组件 NovaIcon，逐页切换不丢导航）
+            Column {
+                id: sidebarMini
+                objectName: "sidebarMini"
+                visible: win.sidebarCollapsed
+                anchors.fill: parent
+                anchors.topMargin: NovaTheme.spacingL
+                spacing: NovaTheme.spacingS
+
+                Image {
+                    width: 32
+                    height: 32
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    source: StudioTheme.mark
+                    sourceSize.width: 64
+                    sourceSize.height: 64
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                }
+                Item { width: 1; height: NovaTheme.spacingS }
+                Repeater {
+                    model: win.navItems
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        width: 36
+                        height: 36
+                        radius: 8
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        color: index === win.navIndex
+                            ? Qt.rgba(NovaTheme.primary.r, NovaTheme.primary.g, NovaTheme.primary.b, 0.22)
+                            : "transparent"
+                        border.width: index === win.navIndex ? 1 : 0
+                        border.color: NovaTheme.primary
+                        NovaIcon {
+                            anchors.centerIn: parent
+                            icon: win.iconPath(modelData.icon)
+                            size: 20
+                            color: index === win.navIndex ? NovaTheme.primary : StudioTheme.textMuted
+                            monochrome: false
+                            a11yLabel: modelData.name
+                        }
+                        MouseArea {
+                            id: miniNavArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.navIndex = index
+                        }
+                        ToolTip.visible: miniNavArea.containsMouse
+                        ToolTip.text: modelData.name
+                    }
+                }
+            }
+
+            // 收起态账户头像（T33）：sidebarPanel 的直接子项，贴底 anchors。
+            // 不能放进 sidebarMini 的 Column（Qt 禁止 Column 子项设 vertical anchor），
+            // 也不能放到 RowLayout 直属层（布局统一管理、anchors 未定义行为）。
+            Rectangle {
+                objectName: "novaAccountMiniButton"
+                visible: win.sidebarCollapsed
+                width: 36
+                height: 36
+                radius: 18
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: NovaTheme.spacingS
+                color: Qt.rgba(NovaTheme.primary.r, NovaTheme.primary.g, NovaTheme.primary.b, 0.10)
+                border.width: 1
+                border.color: NovaTheme.primary
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 3
+                    source: "qrc:/nova_book/studio/images/nova-avatar.svg"
+                    sourceSize.width: 60
+                    sourceSize.height: 60
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                }
+                MouseArea {
+                    id: accountMiniMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: accountMenu.open()
+                }
+                ToolTip.visible: accountMiniMouse.containsMouse
+                ToolTip.text: "小诺(Nova) · " + studio.versionInfo.versionLabel
             }
         }
 
@@ -225,6 +417,40 @@ ApplicationWindow {
                     anchors.leftMargin: NovaTheme.spacingL
                     anchors.rightMargin: NovaTheme.spacingL
                     spacing: NovaTheme.spacingM
+                    // 左侧导航抽屉折叠按钮（CSA 17:47）：对齐 nova-forge
+                    // 「收起配方库」按钮 —— 30×30 圆角方块 + 实心竖条/空心方框
+                    // 分栏图标 + 悬停 ToolTip，收起/展开同一入口。
+                    Rectangle {
+                        objectName: "sidebarToggle"
+                        Layout.preferredWidth: 30
+                        Layout.preferredHeight: 30
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: 6
+                        color: win.sidebarCollapsed
+                            ? NovaTheme.surfaceAlt
+                            : Qt.rgba(NovaTheme.primary.r, NovaTheme.primary.g, NovaTheme.primary.b, 0.16)
+                        border.width: 1
+                        border.color: win.sidebarCollapsed ? NovaTheme.outline : NovaTheme.primary
+                        Rectangle {
+                            x: 7; y: 8; width: 16; height: 14; radius: 2
+                            color: "transparent"
+                            border.width: 1
+                            border.color: win.sidebarCollapsed ? NovaTheme.textMuted : NovaTheme.primary
+                        }
+                        Rectangle {
+                            x: 7; y: 8; width: 6; height: 14; radius: 2
+                            color: win.sidebarCollapsed ? NovaTheme.textMuted : NovaTheme.primary
+                        }
+                        MouseArea {
+                            id: sidebarToggleArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.toggleSidebar()
+                        }
+                        ToolTip.visible: sidebarToggleArea.containsMouse
+                        ToolTip.text: win.sidebarCollapsed ? "展开导航" : "收起导航"
+                    }
                     Image {
                         Layout.preferredWidth: 34
                         Layout.preferredHeight: 34
@@ -337,13 +563,172 @@ ApplicationWindow {
                         font.pixelSize: NovaTheme.fontXS
                         color: win.gateBusy !== "" ? NovaTheme.warningText : StudioTheme.textMuted
                     }
-                    Text {
-                        text: "小诺一出马，天下无敌"
-                        font.family: NovaTheme.fontFamily
-                        font.pixelSize: NovaTheme.fontXS
-                        color: StudioTheme.brand
+                    // CSA 11-29 16:46：标语改「小诺出马 翰墨生花」，呈现由
+                    // 灰色小字升级为 NovaChip 品牌印鉴（filled + 品牌色 + 印记），凸显。
+                    NovaChip {
+                        objectName: "mottoChip"
+                        Layout.alignment: Qt.AlignVCenter
+                        text: studio.manifest.motto
+                        icon: "◆"
+                        filled: true
+                        outlined: false
+                        tint: StudioTheme.brand
+                        dense: true
+                        a11yLabel: "出版社标语"
                     }
                 }
+            }
+        }
+    }
+
+    // ── 小诺账户菜单（T33 · T34 移除升版按钮）────────────────
+    // 左下角头像触发；版本 / GitHub / PyPI 全部来自 studio.versionInfo
+    //（唯一事实源 pyproject.toml），QML 零硬编码。发布归 CSA；T34 按 CSA
+    // 指令移除「复制升版指令」按钮，菜单只展示版本 / GitHub / PyPI 信息。
+    Popup {
+        id: accountMenu
+        objectName: "novaAccountMenu"
+        width: 336
+        implicitHeight: 268
+        x: 12
+        y: Math.max(12, win.height - implicitHeight - 12)
+        modal: true
+        focus: true
+        padding: NovaTheme.spacingM
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        background: Rectangle {
+            radius: NovaTheme.radiusM
+            color: StudioTheme.sidebar
+            border.width: 1
+            border.color: StudioTheme.outline
+        }
+        contentItem: ColumnLayout {
+            spacing: NovaTheme.spacingS
+
+            // 账户头：头像 + 身份 + 版本徽标
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 52
+                spacing: NovaTheme.spacingS
+                Rectangle {
+                    Layout.preferredWidth: 46
+                    Layout.preferredHeight: 46
+                    radius: 23
+                    color: StudioTheme.bg
+                    border.width: 1
+                    border.color: NovaTheme.primary
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        source: "qrc:/nova_book/studio/images/nova-avatar.svg"
+                        sourceSize.width: 92
+                        sourceSize.height: 92
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                    }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Text {
+                        Layout.fillWidth: true
+                        text: "小诺(Nova)"
+                        font.family: NovaTheme.fontFamily
+                        font.pixelSize: NovaTheme.fontL
+                        font.bold: true
+                        color: StudioTheme.textColor
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: studio.manifest.press + " · 著书者"
+                        font.family: NovaTheme.fontFamily
+                        font.pixelSize: NovaTheme.fontXS
+                        color: StudioTheme.textMuted
+                        elide: Text.ElideRight
+                    }
+                }
+                NovaChip {
+                    objectName: "novaVersionChip"
+                    text: studio.versionInfo.versionLabel
+                    filled: true
+                    dense: true
+                    tint: StudioTheme.brand
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: StudioTheme.outline
+            }
+
+            // GitHub 信息（仓库地址来自 pyproject.toml 的 Repository）
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 26
+                spacing: NovaTheme.spacingS
+                Text {
+                    Layout.preferredWidth: 62
+                    text: "GitHub"
+                    font.family: NovaTheme.fontFamily
+                    font.pixelSize: NovaTheme.fontS
+                    color: StudioTheme.textMuted
+                }
+                Text {
+                    objectName: "novaGithubLabel"
+                    Layout.fillWidth: true
+                    text: studio.versionInfo.githubLabel
+                    font.family: NovaTheme.fontFamily
+                    font.pixelSize: NovaTheme.fontS
+                    color: StudioTheme.textColor
+                    elide: Text.ElideMiddle
+                    horizontalAlignment: Text.AlignRight
+                }
+            }
+
+            // PyPI 信息（包名 + 当前版本）
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 26
+                spacing: NovaTheme.spacingS
+                Text {
+                    Layout.preferredWidth: 62
+                    text: "PyPI"
+                    font.family: NovaTheme.fontFamily
+                    font.pixelSize: NovaTheme.fontS
+                    color: StudioTheme.textMuted
+                }
+                Text {
+                    objectName: "novaPypiLabel"
+                    Layout.fillWidth: true
+                    text: studio.versionInfo.package + " · " + studio.versionInfo.versionLabel
+                    font.family: NovaTheme.fontFamily
+                    font.pixelSize: NovaTheme.fontS
+                    color: StudioTheme.textColor
+                    elide: Text.ElideMiddle
+                    horizontalAlignment: Text.AlignRight
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: StudioTheme.outline
+            }
+
+            // T34：升版指令按钮已移除（CSA 指令）；发布归 CSA，菜单只展示信息。
+
+            Item { Layout.fillHeight: true }
+
+            Text {
+                Layout.fillWidth: true
+                text: studio.versionInfo.boundary
+                font.family: NovaTheme.fontFamily
+                font.pixelSize: NovaTheme.fontXS
+                color: StudioTheme.textMuted
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
             }
         }
     }

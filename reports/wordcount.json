@@ -1,11 +1,23 @@
 {
   "book001": {
     "target": 50000,
-    "source_total": 53858,
-    "source_file_count": 22,
+    "source_total": 53922,
+    "source_file_count": 25,
     "gap": 0,
     "reached": true,
     "files": [
+      {
+        "path": "books/book001/00_卷首/00_封面.md",
+        "han": 13
+      },
+      {
+        "path": "books/book001/00_卷首/01_扉页.md",
+        "han": 51
+      },
+      {
+        "path": "books/book001/00_卷首/02_版权页.md",
+        "han": 0
+      },
       {
         "path": "books/book001/00_卷首/全书纲领.md",
         "han": 379
@@ -97,23 +109,23 @@
     ],
     "merged": {
       "path": "articles/book001_AllInOne.md",
-      "han": 53858
+      "han": 53922
     }
   },
   "book002": {
     "target": 700000,
-    "source_total": 825412,
+    "source_total": 825392,
     "source_file_count": 32,
     "gap": 0,
     "reached": true,
     "files": [
       {
         "path": "books/book002/00-卷首/00_封面.md",
-        "han": 22
+        "han": 6
       },
       {
         "path": "books/book002/00-卷首/01_扉页.md",
-        "han": 22
+        "han": 18
       },
       {
         "path": "books/book002/00-卷首/02_版权页.md",
@@ -238,23 +250,23 @@
     ],
     "merged": {
       "path": "articles/book002_AllInOne.md",
-      "han": 825412
+      "han": 825392
     }
   },
   "book003": {
     "target": 100000,
-    "source_total": 100108,
+    "source_total": 100088,
     "source_file_count": 33,
     "gap": 0,
     "reached": true,
     "files": [
       {
         "path": "books/book003/00-卷首/00_封面.md",
-        "han": 22
+        "han": 6
       },
       {
         "path": "books/book003/00-卷首/01_扉页.md",
-        "han": 22
+        "han": 18
       },
       {
         "path": "books/book003/00-卷首/02_版权页.md",
@@ -383,7 +395,148 @@
     ],
     "merged": {
       "path": "articles/book003_AllInOne.md",
-      "han": 100108
+      "han": 100088
+    }
+  },
+  "book004": {
+    "target": 65000,
+    "source_total": 65965,
+    "source_file_count": 32,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book004/00-卷首/00_封面.md",
+        "han": 5
+      },
+      {
+        "path": "books/book004/00-卷首/01_扉页.md",
+        "han": 15
+      },
+      {
+        "path": "books/book004/00-卷首/02_版权页.md",
+        "han": 333
+      },
+      {
+        "path": "books/book004/00-卷首/全书纲领.md",
+        "han": 587
+      },
+      {
+        "path": "books/book004/00-卷首/卷首语.md",
+        "han": 711
+      },
+      {
+        "path": "books/book004/00-卷首/开篇寄语.md",
+        "han": 613
+      },
+      {
+        "path": "books/book004/01-卷一_点火/第01章_十秒的重量.md",
+        "han": 4652
+      },
+      {
+        "path": "books/book004/01-卷一_点火/第02章_戈壁滩上的第一声惊雷.md",
+        "han": 4000
+      },
+      {
+        "path": "books/book004/01-卷一_点火/第03章_热爱祖国无私奉献.md",
+        "han": 3330
+      },
+      {
+        "path": "books/book004/01-卷一_点火/第04章_自力更生艰苦奋斗.md",
+        "han": 3540
+      },
+      {
+        "path": "books/book004/02-卷二_升空/第05章_大力协同.md",
+        "han": 3476
+      },
+      {
+        "path": "books/book004/02-卷二_升空/第06章_严谨务实.md",
+        "han": 3237
+      },
+      {
+        "path": "books/book004/02-卷二_升空/第07章_勇于登攀.md",
+        "han": 3435
+      },
+      {
+        "path": "books/book004/02-卷二_升空/第08章_又红又专.md",
+        "han": 2899
+      },
+      {
+        "path": "books/book004/03-卷三_入轨/第09章_特别能吃苦.md",
+        "han": 3143
+      },
+      {
+        "path": "books/book004/03-卷三_入轨/第10章_特别能战斗.md",
+        "han": 2452
+      },
+      {
+        "path": "books/book004/03-卷三_入轨/第11章_特别能攻关.md",
+        "han": 2776
+      },
+      {
+        "path": "books/book004/03-卷三_入轨/第12章_特别能奉献.md",
+        "han": 3208
+      },
+      {
+        "path": "books/book004/04-卷四_远航/第13章_飞天那一刻.md",
+        "han": 3020
+      },
+      {
+        "path": "books/book004/04-卷四_远航/第14章_追逐梦想.md",
+        "han": 2413
+      },
+      {
+        "path": "books/book004/04-卷四_远航/第15章_北斗与天宫.md",
+        "han": 2804
+      },
+      {
+        "path": "books/book004/04-卷四_远航/第16章_探火与远方.md",
+        "han": 2443
+      },
+      {
+        "path": "books/book004/05-卷五_传承/第17章_感慰前人.md",
+        "han": 2808
+      },
+      {
+        "path": "books/book004/05-卷五_传承/第18章_激励后人.md",
+        "han": 2334
+      },
+      {
+        "path": "books/book004/05-卷五_传承/第19章_催人奋进.md",
+        "han": 2262
+      },
+      {
+        "path": "books/book004/05-卷五_传承/第20章_尾声十秒之后.md",
+        "han": 2255
+      },
+      {
+        "path": "books/book004/附录/附录A_中国航天精神谱系速查.md",
+        "han": 616
+      },
+      {
+        "path": "books/book004/附录/附录B_重大工程公开时间轴.md",
+        "han": 594
+      },
+      {
+        "path": "books/book004/附录/附录C_术语与缩略词表.md",
+        "han": 515
+      },
+      {
+        "path": "books/book004/附录/附录D_引用边界与史料说明.md",
+        "han": 579
+      },
+      {
+        "path": "books/book004/附录/附录E_共读与讲述指南.md",
+        "han": 494
+      },
+      {
+        "path": "books/book004/附录/附录F_封版验收与共建指南.md",
+        "han": 416
+      }
+    ],
+    "merged": {
+      "path": "articles/book004_AllInOne.md",
+      "han": 65965
     }
   }
 }

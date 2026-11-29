@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""三书汉字数统一机检（唯一事实源，禁止虚报）。
+"""四书汉字数统一机检（唯一事实源，禁止虚报）。
 
 口径（与 books/book002/tools/WRITING_SPEC.md、README.md 既有统计一致）：
   - 汉字 = 正则 [\\u4e00-\\u9fff] 命中数，不含标点、英文、数字与代码。
   - 统计对象为「分卷源 md」；合订本 articles/<book>_AllInOne.md 单列，不重复累加。
   - 纳入目录：目录名首字符为数字、或含「附录」、或名为 inbox 的目录（与
     scripts/build_book.py 的 valid_dirs 及 tools/build.py 的成书统计口径对齐）。
-目标：book001 >= 50,000 汉字；book002 >= 700,000 汉字；book003 >= 100,000 汉字。
+目标：book001 >= 50,000；book002 >= 700,000；book003 >= 100,000；
+      book004《飞天10秒》>= 65,000（100 页 × 650 字/页，CSA 11-29 授权著述）。
 原则：终版以实测为准，不虚报、不注水、不以字符数冒充字数。
 
 用法：
@@ -28,7 +29,7 @@ ARTICLES_DIR = ROOT / "articles"
 REPORT_FILE = ROOT / "reports" / "wordcount.json"
 
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
-TARGETS = {"book001": 50_000, "book002": 700_000, "book003": 100_000}
+TARGETS = {"book001": 50_000, "book002": 700_000, "book003": 100_000, "book004": 65_000}
 
 
 def count_han(text: str) -> int:
@@ -89,7 +90,7 @@ def snapshot() -> dict:
 
 def print_report(data: dict) -> None:
     print("=" * 78)
-    print("三书汉字数实测报告（口径：[\\u4e00-\\u9fff]，不含标点/英文/代码）")
+    print("四书汉字数实测报告（口径：[\\u4e00-\\u9fff]，不含标点/英文/代码）")
     print("=" * 78)
     for book, info in data.items():
         print(f"\n[{book}]  目标 {info['target']:,} 汉字")
@@ -113,7 +114,7 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="落盘 reports/wordcount.json")
     parser.add_argument("--check", action="store_true", help="校验账本与实盘一致")
     parser.add_argument(
-        "--target", choices=["all", "book001", "book002", "book003"],
+        "--target", choices=["all", "book001", "book002", "book003", "book004"],
         help="严格达标门禁，未达标 exit 1",
     )
     args = parser.parse_args()

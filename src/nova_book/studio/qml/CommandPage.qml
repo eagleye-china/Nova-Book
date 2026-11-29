@@ -17,10 +17,25 @@
 // 封皮图片轮播（NovaCarousel）。CSA 16:15 确认封面走 qrc 内存资源：make_covers.py
 // 从 CSA 原图派生缩略图进 resources/images/，运行时只读 qrc:/，零磁盘读取。
 //
+// CSA 11-29 16:46 改判：① 「封皮首创」默认勾选（每部书都由小诺创建主封皮）；
+// ② 封皮收束为「一书一封皮」3 张（cover001/002/003 ↔ book001/002/003），
+//    每张明确对应一部书籍，书名由 studio.covers[].bookTitle 标注；
+// ③ **轮播根因修复**：NovaCarousel 受控（坑位 22）只 emit updateModelValue、
+//    不自写 modelValue，宿主缺写回 → currentIndex 恒 0、strip 永不平移，
+//    表现即「轮播没有实现轮播」。补 onUpdateModelValue 写回 + 上方《书名》标注
+//    + 底部显式 ‹ 页码 › 按钮，切换才真正可见可控（库组件 34px 圆钮遮封面，已关）。
+//
+// CSA 11-29 19:22 改判（订书流水线）：「下达编书指令」不再直接改报表了事，
+// 而是 ① 生成指令单 md → ② 弹 NovaDialog 以 NovaMarkdown 预览（二次确认）→
+// ③ 点「确定并下单」才由 studio.placeOrder 原子写盘 directives/order<ts>.md；
+// 取消 / ESC / 点遮罩一律零落盘 → ④ 小诺监视目录，登记 + 著书骨架 + 台账回报。
+// 原「指令单只在内存呈现、不落盘」口径由本轮 CSA 授权覆盖（史料不回改，另立条目）。
+//
 // 库组件优先（Dogfooding）：NovaCard / NovaCardSection / NovaInput / NovaBtn /
 // NovaCheckbox / NovaCarousel / NovaCarouselSlide / NovaChip / NovaIcon /
-// NovaMarkdown / NovaTheme；竖条是工作室特定展示元素，用 NovaTheme 令牌绘制。
-// 边界：指令单只在内存呈现，不落盘建书；构建只写本地生成物，零发布动作（归 CSA）。
+// NovaMarkdown / NovaRow / NovaCol / NovaDialog / NovaTheme；
+// 竖条是工作室特定展示元素，用 NovaTheme 令牌绘制。
+// 边界：订单产物只写 directives/，不写 books/、不计入三书汉字账本、零发布动作（归 CSA）。
 // qmllint disable unqualified
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -43,14 +58,17 @@ Item {
         + "- 书名：`智慧工厂`　·　目标字数：`100000`\n"
         + "- 著者：`小诺（Nova）`（唯一署名）　·　卷 / 篇结构：`五卷 · 20 章`\n"
         + "- 要求描述：`准确 · 正确 · 极致`\n"
-        + "- 勾选「封皮首创」：指令单标注需设计全新封皮；不勾选则沿用既有封皮。\n\n"
+        + "- 「封皮首创」**默认勾选**：小诺为每部书创建主封皮（cover001/002/003）；\n"
+        + "  不勾选则沿用既有封皮。\n\n"
         + "## 三道工序\n\n"
         + "- **① 编书**：下达编书指令（本行）。\n"
         + "- **② 校书台**：`md_checker.py --all` 巡架 + 编书进度情况，结果以 md 显示。\n"
         + "- **③ 出书**：`build_book.py` 合订成书，结果以 md 显示。\n\n"
         + "## 边界\n\n"
-        + "- 指令单仅在工作室内呈现，不落盘、不建书、不发布。\n"
-        + "- 本地构建只写生成物（合订本），不触 PDF / DOCX；commit / push / tag / PyPI / 站点全部归 CSA。\n"
+        + "- 指令单先在 NovaDialog 里以 Markdown 预览，**点「确定并下单」才落盘**为\n"
+        + "  `directives/orderYYYYMMDDhhmmss.md`；取消 / ESC / 点遮罩一律**零落盘**。\n"
+        + "- 小诺监视 `directives/`，发现新订单即登记、著书（工单骨架），台账 `registry.json`。\n"
+        + "- 订单产物不写 `books/`、不计入三书汉字账本；commit / push / tag / PyPI / 站点全部归 CSA。\n"
     )
     property string auditMd: ""
     property string publishMd: (
@@ -68,7 +86,17 @@ Item {
     property bool buildArmed: false
     property string buildBook: "book001"
     property int directiveCount: 0
-    property bool coverFirst: false   // 封皮首创（CSA 16:12）· 勾选框并入 ① 行按钮行
+    property bool coverFirst: true    // 封皮首创（CSA 16:46 默认勾选）· 每部书都由小诺创建主封皮
+
+    // 订书单二次确认（CSA 19:22）：打开对话框瞬间快照要素，确认时用快照，
+    // 杜绝「对话框期间表单被改」造成的下单内容与预览不一致。
+    property string pendingTitle: ""
+    property string pendingWords: ""
+    property string pendingAuthor: ""
+    property string pendingShape: ""
+    property string pendingDesc: ""
+    property bool pendingCoverFirst: true
+    property string lastOrderId: ""
 
     // 校书台初始报表 = 编书进度情况（账本 reports/wordcount.json 派生，零编造）。
     // Component.onCompleted 里拼 GFM 表格；点「设施巡检」后由 loadResult 换成巡检结果。
@@ -138,7 +166,7 @@ Item {
         fAuthor.modelValue = "小诺（Nova）"
         fShape.modelValue = ""
         fDesc.modelValue = ""
-        root.coverFirst = false
+        root.coverFirst = true       // 复位回默认态：封皮首创默认勾选
     }
 
     function buildDirective() {
@@ -153,6 +181,13 @@ Item {
             return
         }
         root.directiveCount += 1
+        // 对话框打开瞬间快照要素：确认时用快照下单，杜绝预览与落盘内容不一致。
+        root.pendingTitle = title
+        root.pendingWords = words
+        root.pendingAuthor = author
+        root.pendingShape = shape
+        root.pendingDesc = desc
+        root.pendingCoverFirst = root.coverFirst
         var d = "# 编书指令单 · 第 " + root.directiveCount + " 号\n\n"
             + "> 出版社：小诺（Nova）AI 出版社 · 著者唯一署名小诺（Nova）\n\n"
             + "## 一、指令要素\n\n"
@@ -162,18 +197,96 @@ Item {
             + "- **卷 / 篇结构**：" + (shape === "" ? "（未指定）" : shape) + "\n"
             + "- **要求描述**：" + (desc === "" ? "（未指定）" : desc) + "\n"
             + "- **封皮**：" + (root.coverFirst
-                ? "首创封皮（已勾选 · 需设计全新封皮）" : "沿用既有封皮（未勾选）") + "\n\n"
-            + "## 二、建议命令（预演，不自动执行）\n\n"
-            + "- `python scripts/wordcount.py --check` —— 字数账实机检\n"
-            + "- `python scripts/md_checker.py --all` —— ② 校书台巡架\n"
-            + "- `python scripts/build_book.py --book " + root.buildBook + " --fast --no-docx` —— ③ 出书\n\n"
-            + "## 三、边界\n\n"
-            + "- 本指令单**仅在工作室内呈现**，不落盘、不建书、不自动执行。\n"
-            + "- 落盘成书由小诺（Nova）执行；commit / push / tag / PyPI / 站点全部归 CSA。\n"
-            + "- 目标字数为硬门禁口径（`[\\u4e00-\\u9fff]` 汉字），零虚报零注水。\n"
+                ? "首创封皮（默认勾选 · 为本书创建主封皮）" : "沿用既有封皮（未勾选）") + "\n\n"
+            + "## 二、二次确认（NovaDialog）\n\n"
+            + "- 本指令单已在对话框以 Markdown 预览；**点「确定并下单」才写盘**。\n"
+            + "- 取消 / ESC / 点遮罩 → **零落盘**，可继续修改表单。\n"
+            + "- 落盘位置：`directives/orderYYYYMMDDhhmmss.md`（同秒自动加 `_2`，绝不覆盖）。\n\n"
+            + "## 三、订书流水线\n\n"
+            + "1. 小诺监视 `directives/`，发现新订单 → 登记 `registered`。\n"
+            + "2. 著书骨架 → `directives/work/<order_id>/`（`drafted`）。\n"
+            + "3. 台账 `directives/registry.json` 置 `done`，回执回本行报表。\n\n"
+            + "## 四、边界\n\n"
+            + "- 订单产物**不写 `books/`**：三书已封版，汉字计入 **0**，`wordcount.py` 账本零漂移。\n"
+            + "- 著书产物是**著作工单骨架**（著作计划 / 章节规划 / 卷首规划），不是正文；\n"
+            + "  正式正文著述须 CSA 授权（会动 `books/` 与合订本账本）。\n"
+            + "- commit / push / tag / PyPI / 站点全部归 CSA。\n"
         root.draftMd = d
-        root.setChip(draftChip, "指令" + root.directiveCount + "·已下达",
-                     NovaTheme.positive, true)
+        root.setChip(draftChip, "待确认", NovaTheme.warning, false)
+        root.openDirectiveDialog()
+    }
+
+    // 对话框正文用库组件 NovaMarkdown 渲染指令单 md（Dogfooding）。
+    // 固定尺寸避免 Loader 在 Column 里隐式高度塌陷；完整指令单仍在本行右侧报表。
+    Component {
+        id: directivePreview
+        NovaMarkdown {
+            width: 470
+            height: 300
+            markdown: root.draftMd
+            showToc: false
+            outlined: false
+            openLinksExternally: false
+            a11yLabel: "编书指令单预览"
+        }
+    }
+
+    function openDirectiveDialog() {
+        NovaDialog.show({
+            title: "编书指令单 · 二次确认",
+            message: "确认后将写入 directives/order<时间戳>.md；取消 / ESC / 点遮罩均不落盘。",
+            contentDelegate: directivePreview,
+            ok: { label: "确定并下单", variant: "filled" },
+            cancel: "返回修改",
+            focus: "cancel",         // 默认焦点落「返回修改」，防误按 Enter 直接下单
+            persistent: false,
+            onDismiss: function(reason) {
+                if (reason === "ok")
+                    root.submitOrder()
+                else if (reason === "cancel" || reason === "backdrop" || reason === "escape")
+                    root.cancelOrder()
+                // reason === "api"：程序化关闭（如自检 closePopups），不改报表、零落盘
+            }
+        })
+    }
+
+    function submitOrder() {
+        var oid = studio.placeOrder(root.pendingTitle, root.pendingWords,
+                                    root.pendingAuthor, root.pendingShape,
+                                    root.pendingDesc, root.pendingCoverFirst)
+        if (oid === "") {
+            root.draftMd = "# 下单失败\n\n> 订书单未落盘，请检查 `directives/` 目录权限后重试。"
+            root.setChip(draftChip, "下单失败", NovaTheme.negative, true)
+            return
+        }
+        root.lastOrderId = oid
+        root.draftMd = "# 订书单已下达 · " + oid + "\n\n"
+            + "> 二次确认后落盘 `directives/" + oid + ".md`；取消 / ESC / 点遮罩均零落盘。\n\n"
+            + "## 要素（快照）\n\n"
+            + "- **书名**：《" + root.pendingTitle + "》\n"
+            + "- **目标字数**：" + (root.pendingWords === "" ? "（未指定）" : root.pendingWords) + "\n"
+            + "- **著者**：" + root.pendingAuthor + "\n"
+            + "- **封皮**：" + (root.pendingCoverFirst ? "首创封皮" : "沿用既有封皮") + "\n\n"
+            + "## 后续（小诺自动执行）\n\n"
+            + "- 监视 `directives/` → 登记 `registered` → 著书骨架 `drafted` → 台账 `done`。\n"
+            + "- 产物 `directives/work/" + oid + "/`，**不计入三书汉字账本**、不写 `books/`、零发布。\n\n"
+            + studio.orders.table_md
+        root.setChip(draftChip, "已下单 · 待受理", NovaTheme.warning, false)
+    }
+
+    function cancelOrder() {
+        root.draftMd = "# 指令未下达 · 已取消\n\n"
+            + "> 对话框选择「返回修改」/ ESC / 点遮罩：**零落盘**，未生成任何订书单。\n\n"
+            + "可继续修改表单，再点「下达编书指令」重新预览。\n\n"
+            + studio.orders.table_md
+        root.setChip(draftChip, "已取消", NovaTheme.textMuted, false)
+    }
+
+    function loadOrderResult(oid, md, ok) {
+        root.lastOrderId = oid
+        root.draftMd = "# 订书回执 · " + oid + "\n\n" + md
+        root.setChip(draftChip, ok ? "已受理 · 已著书" : "处理中",
+                     ok ? NovaTheme.positive : NovaTheme.warning, true)
     }
 
     function armBuild() {
@@ -247,68 +360,97 @@ Item {
                             Layout.minimumWidth: 300
                             spacing: NovaTheme.spacingS
 
-                            GridLayout {
+                            // 表单网格（CSA 17:47）：改用库组件 NovaRow + NovaCol
+                            // 12 栅格（对标 Quasar Flex Grid 的 row / col / gutter），
+                            // 两列各 cols:6 + gutter:6 作列间距（gutter 是四周内边距，
+                            // 故行高 56 = 输入区 44 + 上下各 6）；第三行 cols:12 整行。
+                            // 5 个 NovaInput 统一 stackLabel:true（NovaField 已有属性，
+                            // label 恒浮起），消除「著者有值浮起 / 其余空值居中」的
+                            // 高低不平 —— 框高 implicitHeight 全部一致、基线对齐。
+                            NovaRow {
                                 Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                columns: 2
-                                columnSpacing: NovaTheme.spacingM
-                                rowSpacing: NovaTheme.spacingS
-
-                                // standout 有底色 + 描边 + 圆角；label 空值时在框内、
-                                // 有值时浮起（缺口已由 NovaField 打磨），不再叠三层文字。
-                                // 逐项 hint 会把按钮挤出可视区（真机实测），示例信息
-                                // 并入右侧初始指令单说明；框内文字的垂直居中与字号
-                                // 由库组件 NovaInput 打磨（15:04 红字批注）。
-                                NovaInput {
-                                    id: fTitle
-                                    objectName: "directiveTitle"
-                                    Layout.fillWidth: true
-                                    a11yLabel: "书名"
-                                    label: "书名（必填）"
-                                    standout: true
-                                    rounded: true
-                                    modelValue: ""
+                                Layout.preferredHeight: 56
+                                spacing: 0
+                                NovaCol {
+                                    cols: 6; height: 56; gutter: 6
+                                    NovaInput {
+                                        id: fTitle
+                                        objectName: "directiveTitle"
+                                        anchors.fill: parent
+                                        a11yLabel: "书名"
+                                        label: "书名（必填）"
+                                        standout: true
+                                        rounded: true
+                                        stackLabel: true
+                                        modelValue: ""
+                                    }
                                 }
-                                NovaInput {
-                                    id: fWords
-                                    Layout.fillWidth: true
-                                    a11yLabel: "目标字数"
-                                    label: "目标字数（汉字）"
-                                    standout: true
-                                    rounded: true
-                                    type: "int"
-                                    modelValue: ""
-                                }
-                                NovaInput {
-                                    id: fAuthor
-                                    Layout.fillWidth: true
-                                    a11yLabel: "著者"
-                                    label: "著者"
-                                    standout: true
-                                    rounded: true
-                                    modelValue: "小诺（Nova）"
-                                }
-                                NovaInput {
-                                    id: fShape
-                                    Layout.fillWidth: true
-                                    a11yLabel: "卷篇结构"
-                                    label: "卷 / 篇结构"
-                                    standout: true
-                                    rounded: true
-                                    modelValue: ""
-                                }
-                                NovaInput {
-                                    id: fDesc
-                                    Layout.fillWidth: true
-                                    Layout.columnSpan: 2
-                                    a11yLabel: "要求描述"
-                                    label: "要求描述（准确 · 正确 · 极致）"
-                                    standout: true
-                                    rounded: true
-                                    type: "textarea"
-                                    modelValue: ""
+                                NovaCol {
+                                    cols: 6; height: 56; gutter: 6
+                                    NovaInput {
+                                        id: fWords
+                                        anchors.fill: parent
+                                        a11yLabel: "目标字数"
+                                        label: "目标字数（汉字）/页数"
+                                        standout: true
+                                        rounded: true
+                                        stackLabel: true
+                                        type: "int"
+                                        modelValue: ""
+                                    }
                                 }
                             }
+                            NovaRow {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 56
+                                spacing: 0
+                                NovaCol {
+                                    cols: 6; height: 56; gutter: 6
+                                    NovaInput {
+                                        id: fAuthor
+                                        anchors.fill: parent
+                                        a11yLabel: "著者"
+                                        label: "著者"
+                                        standout: true
+                                        rounded: true
+                                        stackLabel: true
+                                        modelValue: "小诺（Nova）"
+                                    }
+                                }
+                                NovaCol {
+                                    cols: 6; height: 56; gutter: 6
+                                    NovaInput {
+                                        id: fShape
+                                        anchors.fill: parent
+                                        a11yLabel: "卷篇结构"
+                                        label: "卷 / 篇结构"
+                                        standout: true
+                                        rounded: true
+                                        stackLabel: true
+                                        modelValue: ""
+                                    }
+                                }
+                            }
+                            NovaRow {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 56
+                                spacing: 0
+                                NovaCol {
+                                    cols: 12; height: 56; gutter: 6
+                                    NovaInput {
+                                        id: fDesc
+                                        anchors.fill: parent
+                                        a11yLabel: "要求描述"
+                                        label: "要求描述（准确 · 正确 · 极致）"
+                                        standout: true
+                                        rounded: true
+                                        stackLabel: true
+                                        type: "textarea"
+                                        modelValue: ""
+                                    }
+                                }
+                            }
+                            Item { Layout.fillHeight: true }
 
                             // CSA 16:12：封皮首创勾选框并入「下达编书指令 / 重置」同一行。
                             // NovaCheckbox 只发信号不自写（坑位 22），由宿主写回 root.coverFirst；
@@ -486,41 +628,128 @@ Item {
                                     Item { Layout.fillHeight: true }
                                 }
 
-                                // 封皮轮播：图片由 make_covers.py 从 CSA 原图派生进
-                                // resources/images/，qrc 内存资源，运行时零磁盘读取。
-                                // 竖版封面在窄高条里 PreserveAspectCrop 裁切最小。
-                                NovaCarousel {
-                                    id: coverCarousel
-                                    objectName: "commandCoverCarousel"
-                                    Layout.preferredWidth: 104
-                                    Layout.minimumWidth: 92
-                                    Layout.maximumWidth: 132
+                                // 封皮轮播（CSA 16:46）：3 张主封皮 = 3 部书，
+                                // 每张明确对应一部书籍（bookId / bookTitle）。
+                                // **根因修复**：NovaCarousel 受控（坑位 22）只 emit
+                                // updateModelValue、不自写 modelValue，宿主缺写回 →
+                                // currentIndex 恒 0、strip 永不平移 = 「没实现轮播」。
+                                // 布局：上方《书名》标注 + 中部封面（叠加底部 ‹ 页码 ›
+                                // 控制条，不占封面高度）。关掉库组件 arrows 圆钮：
+                                // 34px 实心圆会遮住封面且与底部按钮重复（真机截图实测）。
+                                Item {
+                                    objectName: "commandCoverBox"
+                                    Layout.preferredWidth: 116
+                                    Layout.minimumWidth: 100
+                                    Layout.maximumWidth: 140
                                     Layout.fillHeight: true
-                                    animated: true
-                                    infinite: true
-                                    swipeable: true
-                                    arrows: false
-                                    navigation: true
-                                    navigationPosition: "bottom"
-                                    autoplay: 4000
-                                    controlTint: root.coverFirst ? NovaTheme.warning : NovaTheme.primary
-                                    a11yLabel: "封皮图片轮播"
 
-                                    NovaCarouselSlide {
-                                        name: "cover01"
-                                        imgSrc: studio.covers.length > 0 ? studio.covers[0].url : ""
-                                    }
-                                    NovaCarouselSlide {
-                                        name: "cover02"
-                                        imgSrc: studio.covers.length > 1 ? studio.covers[1].url : ""
-                                    }
-                                    NovaCarouselSlide {
-                                        name: "cover03"
-                                        imgSrc: studio.covers.length > 2 ? studio.covers[2].url : ""
-                                    }
-                                    NovaCarouselSlide {
-                                        name: "cover04"
-                                        imgSrc: studio.covers.length > 3 ? studio.covers[3].url : ""
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        spacing: 2
+
+                                        // 对应书名：每张图片明确对应一部书籍
+                                        Text {
+                                            objectName: "commandCoverTitle"
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 16
+                                            text: {
+                                                var n = studio.covers.length
+                                                var i = Math.min(Math.max(coverCarousel.currentIndex, 0),
+                                                                 Math.max(0, n - 1))
+                                                return n > 0 ? "《" + studio.covers[i].bookTitle + "》" : ""
+                                            }
+                                            font.family: NovaTheme.fontFamily
+                                            font.pixelSize: NovaTheme.fontXS
+                                            color: root.coverFirst ? NovaTheme.warning : NovaTheme.textColor
+                                            elide: Text.ElideRight
+                                            horizontalAlignment: Text.AlignHCenter
+                                        }
+
+                                        Item {
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
+
+                                            NovaCarousel {
+                                                id: coverCarousel
+                                                objectName: "commandCoverCarousel"
+                                                anchors.fill: parent
+                                                animated: true
+                                                infinite: true
+                                                swipeable: true
+                                                arrows: false
+                                                navigation: false
+                                                autoplay: 4000
+                                                controlTint: NovaTheme.primary
+                                                a11yLabel: "封皮图片轮播"
+
+                                                // 受控写回（坑位 22）：组件只发信号，
+                                                // 宿主写回才能让 currentIndex 变化、strip 平移。
+                                                onUpdateModelValue: function(name) { coverCarousel.modelValue = name }
+
+                                                NovaCarouselSlide {
+                                                    name: studio.covers.length > 0 ? studio.covers[0].bookId : "cover001"
+                                                    imgSrc: studio.covers.length > 0 ? studio.covers[0].url : ""
+                                                }
+                                                NovaCarouselSlide {
+                                                    name: studio.covers.length > 1 ? studio.covers[1].bookId : "cover002"
+                                                    imgSrc: studio.covers.length > 1 ? studio.covers[1].url : ""
+                                                }
+                                                NovaCarouselSlide {
+                                                    name: studio.covers.length > 2 ? studio.covers[2].bookId : "cover003"
+                                                    imgSrc: studio.covers.length > 2 ? studio.covers[2].url : ""
+                                                }
+                                            }
+
+                                            // 底部叠加控制条：‹ 页码 ›（叠加不占封面高度）
+                                            Rectangle {
+                                                objectName: "commandCoverBar"
+                                                anchors.left: parent.left
+                                                anchors.right: parent.right
+                                                anchors.bottom: parent.bottom
+                                                height: 28
+                                                z: 2
+                                                radius: NovaTheme.radiusS
+                                                color: Qt.rgba(0, 0, 0, 0.66)
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.leftMargin: 2
+                                                    anchors.rightMargin: 2
+                                                    spacing: 0
+                                                    NovaBtn {
+                                                        objectName: "commandCoverPrev"
+                                                        Layout.preferredWidth: 30
+                                                        Layout.preferredHeight: 24
+                                                        text: "‹"
+                                                        variant: "outlined"
+                                                        size: "sm"
+                                                        tint: "#FFFFFF"
+                                                        a11yLabel: "上一张封皮"
+                                                        onClicked: coverCarousel.previous()
+                                                    }
+                                                    Text {
+                                                        objectName: "commandCoverLabel"
+                                                        Layout.fillWidth: true
+                                                        text: (coverCarousel.currentIndex + 1) + "/" + coverCarousel.count
+                                                        font.family: NovaTheme.fontFamily
+                                                        font.pixelSize: NovaTheme.fontXS
+                                                        color: "#FFFFFF"
+                                                        horizontalAlignment: Text.AlignHCenter
+                                                    }
+                                                    NovaBtn {
+                                                        objectName: "commandCoverNext"
+                                                        Layout.preferredWidth: 30
+                                                        Layout.preferredHeight: 24
+                                                        text: "›"
+                                                        variant: "outlined"
+                                                        size: "sm"
+                                                        tint: "#FFFFFF"
+                                                        a11yLabel: "下一张封皮"
+                                                        onClicked: coverCarousel.next()
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

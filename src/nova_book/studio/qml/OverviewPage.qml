@@ -66,13 +66,49 @@ Item {
                             color: "#FFFFFF"
                             opacity: 0.94
                         }
-                        Text {
+                        // CSA 11-29 16:46：「翰墨印鉴」——半透明白底 + 加粗大字 +
+                        // 字距，取代原来的小字一行；右侧保留账本口径说明。
+                        RowLayout {
                             Layout.fillWidth: true
-                            text: "小诺一出马，天下无敌 —— 真实账本 · 实测字数 · 零虚报零注水"
-                            font.family: NovaTheme.fontFamily
-                            font.pixelSize: NovaTheme.fontXS
-                            color: "#FFFFFF"
-                            opacity: 0.85
+                            spacing: NovaTheme.spacingS
+                            Rectangle {
+                                objectName: "mottoSeal"
+                                Layout.preferredHeight: 30
+                                Layout.preferredWidth: mottoRow.implicitWidth + 20
+                                radius: NovaTheme.radiusS
+                                color: Qt.rgba(1, 1, 1, 0.16)
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.55)
+                                Row {
+                                    id: mottoRow
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "◆"
+                                        color: "#FFE2A8"
+                                        font.pixelSize: 13
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: studio.manifest.motto
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontM
+                                        font.bold: true
+                                        font.letterSpacing: 2
+                                        color: "#FFFFFF"
+                                    }
+                                }
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: "真实账本 · 实测字数 · 零虚报零注水"
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontXS
+                                color: "#FFFFFF"
+                                opacity: 0.85
+                                elide: Text.ElideRight
+                            }
                         }
                     }
                     NovaChip {

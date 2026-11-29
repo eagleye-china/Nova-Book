@@ -1,0 +1,29 @@
+{
+  "orders": {
+    "order20261129212701": {
+      "artifact_dir": "directives/work/order20261129212701",
+      "artifact_files": [
+        "00_著作计划.md",
+        "01_卷首骨架.md"
+      ],
+      "chapter_plan": {
+        "chapters": 0,
+        "han_per_chapter": 0,
+        "note": "订单未指定章节数，不臆造章节",
+        "target_han": 100,
+        "volumes": 0
+      },
+      "created_at": "2026-11-29 21:27:01",
+      "done_at": "2026-11-29T21:27:01",
+      "drafted_at": "2026-11-29T21:27:01",
+      "han_counted": 0,
+      "note": "著作工单骨架，不计入 wordcount.py 三书账本",
+      "order_id": "order20261129212701",
+      "registered_at": "2026-11-29T21:27:01",
+      "status": "done",
+      "title": "飞天10秒"
+    }
+  },
+  "updated_at": "2026-11-29T21:27:02",
+  "version": 1
+}

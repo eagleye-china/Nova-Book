@@ -43,20 +43,32 @@ def find_root() -> Path:
 NOVABOOK_ROOT = find_root()
 SCRIPTS_DIR = NOVABOOK_ROOT / "scripts"
 
-# 封皮轮播唯一法源（CSA 11-29 16:15 确认走 qrc 内存资源）：
-#   (目标 ASCII 名, 原图名) —— 原图在 <nova-book>/images/，是 CSA 文件，
-#   被 articles/book002|book003_AllInOne.md 与 books/book003/00-卷首/*.md 引用，
-#   史料明写「卷首、封面、合订本、images … 一律未触碰」，故只在
-#   src/nova_book/resources/images/ 派生缩略图副本，原目录零回改。
-# 目标名用 ASCII 规避 qrc 中文路径坑；展示名取原图 stem，零臆造。
-# 由 make_covers.py 派生 480×640 缩略图，resources_rc.qrc 登记后编译进内存。
+# 封皮两层资产（CSA 11-29 17:20 定调 / 17:37 命名归一）——用途不同，禁止混用：
+#   ① 书籍资产 = <nova-book>/images/ 全尺寸原图（1536×2048，未降采样），
+#      供 books/*/00-卷首/00_封面.md、articles/*_AllInOne.md 与出书使用。
+#   ② UI 轮播 = src/nova_book/resources/images/ 480×640 qrc 缩略副本，
+#      仅供 NovaStudio 轮播（窗口约 116×150），运行时从进程内存读。
+#
+# CSA 17:37 改判「不要对应关系了」：images/ 与 resources/images/ **同名**，
+# 文件名即编号（cover00X ↔ book00X），不再维护「中文原图名 ↔ cover00X」映射。
+# 唯一法源 COVER_SOURCES = (文件名, 归属书号) —— 两列，顺序即书号序。
+#   cover001.png 由 make_covers.py 依 BOOK_META 程序化绘制全尺寸母版
+#   （CSA 资产无此书封皮），再由母版派生 qrc 缩略图，两份同源、零臆造。
+# 备用图（未被任何封面引用）见 COVER_BACKUPS：命名 = 主封皮名 + "1"，留在
+# images/ 待用；4 张 CSA 原图仅改名（git mv / IDE rename），字节零改动。
 COVER_SOURCES = [
-    ("cover01.png", "大国铝基.png"),
-    ("cover02.png", "大国铝基1.png"),
-    ("cover03.png", "智慧工厂.png"),
-    ("cover04.png", "智慧工厂1.png"),
+    ("cover001.png", "book001"),
+    ("cover002.png", "book002"),
+    ("cover003.png", "book003"),
 ]
 COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
+
+# 书籍资产目录（相对 NOVABOOK_ROOT）；卷首 00_封面.md 用 ../../../images/<name> 引用。
+COVER_ASSET_REL = "images"
+# 程序化生成的全尺寸母版名（落 COVER_ASSET_REL 下，1536×2048 未降采样）
+COVER_GENERATED_FULL = "cover001.png"
+# 备用封皮（未使用，命名 = 主封皮名 + "1"），零引用、留作后备
+COVER_BACKUPS = ("cover0021.png", "cover0031.png")
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
@@ -199,11 +211,13 @@ FACILITIES = [
     {"name": "合订本幂等", "path": "scripts/build_anthology.py", "role": "--check 零漂移", "icon": "book"},
     {"name": "报表查看器", "path": "scripts/build_book_viewer", "role": "NovaCard + NovaMarkdown", "icon": "info"},
     {"name": "工作室资源", "path": "src/nova_book/resources", "role": "qrc 内存资源 · 徽标/图标/封皮轮播", "icon": "target"},
+    {"name": "订书台", "path": "directives", "role": "订书单落盘 · registry 台账 · 著书骨架", "icon": "directive"},
     {"name": "三部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
 ]
 
 # 工作树变更历史（来自当日日志史实，非实时 git 状态；发布归 CSA）。
 HISTORY = [
+    {"tag": "11-29", "text": "CSA 19:22 编撰书籍指令逻辑落地：下达编书指令 → NovaDialog（NovaMarkdown 预览 md）二次确认 → 点「确定并下单」才原子写盘 directives/order<时间戳>.md；QFileSystemWatcher 监视目录，registry.json 状态机（pending→registered→drafted→done）幂等登记、著书骨架产物到 directives/work/，回执回 ① 行报表。订单产物不写 books/、不计入三书汉字账本、零发布动作（归 CSA）。"},
     {"tag": "11-29", "text": "CSA 16:12 逐处打磨：① 编书行按钮行并入「封皮首创」NovaCheckbox（指令单新增封皮要素）；② 校书台三书信息改「书名在上、字数/进度条/达标在下」并收窄，腾出空间加封皮图片轮播（NovaCarousel）。CSA 16:15 追加确认封面走 qrc 内存资源 → resources/images/ 派生 480×640 缩略图（原 nova-book/images/ 是 CSA 文件、被 5 处卷首/合订本引用，只读不移动），make_covers.py 固化派生关系、qrc 登记重编译，运行时零磁盘读取。"},
     {"tag": "11-29", "text": "CSA 15:04 逐处打磨（真机截图批注）：① 三个状态标签（待下达 / 巡检·PASS / 待构建）从卡片右上角横条改为右边缘细长竖排，删掉每行 26px 标题行让出约 100px 垂直空间还给表单/报表；② md_checker 伪表格在 bridge.run_gate 里转成规范 GFM 表格、回打磨 NovaMarkdown 表格单元格垂直居中，修「表格丑陋对不齐」；③ 回库组件打磨 NovaInput（TextInput 垂直居中 + 字号 14→15）落实红字批注「垂直居中，字大些」。"},
     {"tag": "11-29", "text": "CSA 定调 Dogfooding 与品质阶梯：自己的组件自己先用；每个组件都不封版、常驻打磨期，要「能用 → 好(hǎo)用 → 好(hào)用/喜欢用」，即 CARF 循环回到 C 把标准顶到天花板（辨析：包版本发布如 1.11.0 是发行节奏，组件品质永不宣布完工，两者不冲突）。"},
@@ -320,24 +334,34 @@ class StudioBridge:
             })
         return out
 
-    # ── 封皮轮播（qrc 内存资源）────────────────────────────────
+    # ── 封皮轮播（qrc 内存资源 · 一书一封皮）──────────────────
     def _build_covers(self) -> list[dict]:
-        """磁盘实判 resources/images/ 缩略图 → qrc URL 列表，零编造。
+        """磁盘实判两层封皮资产 → 轮播数据（零编造）。
 
-        展示名取原图 stem（如「大国铝基」），源路径如实登记 CSA 原图，
-        资源路径登记派生副本；URL 走 ``qrc:/``，运行时从进程内存读，
-        不触碰 nova-book/images/。缺图则跳过（不臆造占位），自检会兜底。
+        CSA 11-29 16:46：每张图片明确对应一部书籍（bookId / bookTitle），
+        书名取自 ``BOOK_META``（卷首磁盘事实）。
+        CSA 11-29 17:20 两层分工：``src`` 如实登记 **书籍资产全尺寸原图**
+        （``images/``，供卷首 / 合订本 / 出书），``asset`` + ``url`` 登记
+        **UI 轮播 qrc 缩略图**（``resources/images/``，运行时从进程内存读）。
+        CSA 11-29 17:37 命名归一：两处**同名**，不再维护中文名对应关系；
+        ``origin`` 如实区分 ``generated``（cover001 程序化母版）/ ``csa``。
+        缺图则跳过（不臆造占位），自检兜底。
         """
         res_dir = STUDIO_DIR.parent / "resources" / "images"
         out: list[dict] = []
-        for dst_name, src_name in COVER_SOURCES:
-            if not (res_dir / dst_name).is_file():
+        for name, book_id in COVER_SOURCES:
+            if not (res_dir / name).is_file():
                 continue
+            meta = BOOK_META[book_id]
             out.append({
-                "name": Path(src_name).stem,
-                "src": f"images/{src_name}",
-                "asset": f"resources/images/{dst_name}",
-                "url": COVER_QRC_PREFIX + dst_name,
+                "name": meta["title"],
+                "bookId": book_id,
+                "bookTitle": meta["title"],
+                "bookIndex": f"{len(out) + 1}/{len(COVER_SOURCES)}",
+                "src": f"{COVER_ASSET_REL}/{name}",
+                "origin": "generated" if name == COVER_GENERATED_FULL else "csa",
+                "asset": f"resources/images/{name}",
+                "url": COVER_QRC_PREFIX + name,
             })
         return out
 
@@ -469,13 +493,56 @@ def _md_escape(line: str) -> str:
     # 返回值的 ANSI 已在调用处剥离
 
 
+def _project_meta() -> dict:
+    """发布元数据唯一事实源 = pyproject.toml（开发态读盘、安装态回退默认值）。
+
+    不在 QML 硬编码版本号 / 仓库地址：升版只改 pyproject.toml，账户菜单自动跟随。
+    """
+    meta = {
+        "name": "nova-book", "version": "0.1.0",
+        "homepage": "", "repository": "", "issues": "",
+    }
+    try:
+        if sys.version_info >= (3, 11):
+            import tomllib
+        else:
+            import tomli as tomllib
+        with (find_root() / "pyproject.toml").open("rb") as f:
+            project = tomllib.load(f).get("project", {})
+        meta["name"] = project.get("name", meta["name"])
+        meta["version"] = project.get("version", meta["version"])
+        urls = project.get("urls", {})
+        for key in ("Homepage", "Repository", "Issues"):
+            meta[key.lower()] = urls.get(key, "")
+    except (OSError, ValueError, TypeError):
+        pass  # 安装态无 pyproject.toml：用包元数据默认值，不崩 UI
+    return meta
+
+
+def version_info() -> dict:
+    """账户菜单展示的版本 / GitHub / PyPI 信息（只读，零发布动作）。"""
+    meta = _project_meta()
+    repo = meta["repository"] or meta["homepage"]
+    slug = repo.rstrip("/").split("/")[-2:] if repo else []
+    return {
+        "version": meta["version"],
+        "versionLabel": "v" + meta["version"],
+        "package": meta["name"],
+        "github": repo,
+        "githubLabel": "/".join(slug) if len(slug) == 2 else "未配置",
+        "pypi": "https://pypi.org/project/" + meta["name"] + "/",
+        "issues": meta["issues"],
+        "boundary": "发布归 CSA · 工作室只展示信息，不生成升版指令、不执行",
+    }
+
+
 def press_manifest() -> dict:
     """出版社身份与发布边界（与 PUBLISHER.md / docs/PUBLISH.md 同源）。"""
     return {
         "press": "小诺（Nova）AI 出版社",
         "author": "小诺（Nova）",
         "editorial": "CSA（方向 / 标准 / 验收 / 发布）",
-        "motto": "小诺一出马，天下无敌",
+        "motto": "小诺出马 翰墨生花",
         "boundary": "commit / push / tag / PyPI / 站点上线 —— 全部归 CSA；工作室只做本地事实核对、门禁运行与呈现。",
         "method": "构想 · 实现 · 打磨 · 封版（CARF） · 六维：功能 / 质量 / 观感 / 友好度 / 四性",
         "dogfooding": "吃自己的狗粮：自家应用优先使用自家 pyside-nova 库组件，在真实使用中验收、发现问题、反哺打磨。",

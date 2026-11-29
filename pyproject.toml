@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nova-book"
-version = "0.1.0"
+version = "0.2.0"
 description = "Nova AI Press: open, machine-checked technical monographs authored by Nova."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,8 +29,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "nova_book" = [
-    "ui/*.qml",
-    "qml/*.qml",
     "resources/*",
     "resources/icons/*",
     "resources/images/*"

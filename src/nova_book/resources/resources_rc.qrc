@@ -1,25 +1,26 @@
 <RCC>
   <!-- 小诺工作室 Qt 资源清单。
        源：resources/icons/（矢量 SVG 为唯一法源；PNG / ICO 由 make_icons.py 派生）
-            resources/images/（封皮轮播缩略图，由 make_covers.py 从
-            <nova-book>/images/ 的 CSA 原图派生 480×640；原图是 CSA 文件、
+            resources/images/（一书一封皮主封皮，由 make_covers.py 派生 480×640；
+            cover002/003 从 <nova-book>/images/ 的 CSA 原图缩略，cover001 因
+            book001 无 CSA 原图由脚本依 BOOK_META 程序化绘制；原图是 CSA 文件、
             被卷首/合订本引用，只读不移动，磁盘仅派生期使用）
        编译：cd src/nova_book/resources && pyside6-rcc resources_rc.qrc -o ../studio/resources_rc.py
        引用：qrc:/nova_book/studio/icons/<name> 或 :/nova_book/studio/icons/<name>
              qrc:/nova_book/studio/images/<name>（封皮轮播）
        运行时：字节由 studio/resources_rc.py 注册进 Qt 资源系统，走内存、不读磁盘。
        包内只保留 studio/resources_rc.py 一份编译产物（禁手改）。
-       注：4 张原图共 11.8MB，rcc 编进 Python 实测膨胀 3.11× → 约 37MB；
-           缩略图约 1.4MB → 产物约 4.4MB，轮播窗口远小于 480×640，零画质损失。 -->
+       注：CSA 11-29 16:46 由 4 张图收束为 3 张主封皮，编号对齐书号
+           cover001=book001 / cover002=book002 / cover003=book003，零臆造。 -->
   <qresource prefix="/nova_book/studio">
     <file alias="icons/nova-studio.svg">icons/nova-studio.svg</file>
     <file alias="icons/nova-studio-mark.svg">icons/nova-studio-mark.svg</file>
     <file alias="icons/nova-studio.png">icons/nova-studio.png</file>
     <file alias="icons/nova-studio-mark.png">icons/nova-studio-mark.png</file>
     <file alias="icons/nova-studio.ico">icons/nova-studio.ico</file>
-    <file alias="images/cover01.png">images/cover01.png</file>
-    <file alias="images/cover02.png">images/cover02.png</file>
-    <file alias="images/cover03.png">images/cover03.png</file>
-    <file alias="images/cover04.png">images/cover04.png</file>
+    <file alias="images/cover001.png">images/cover001.png</file>
+    <file alias="images/cover002.png">images/cover002.png</file>
+    <file alias="images/cover003.png">images/cover003.png</file>
+    <file alias="images/nova-avatar.svg">images/nova-avatar.svg</file>
   </qresource>
 </RCC>

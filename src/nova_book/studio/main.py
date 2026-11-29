@@ -6,7 +6,7 @@
     python -m nova_book.studio.main                 # 包模式（PYTHONPATH=src）
     python src/nova_book/studio/main.py             # 脚本模式
     nova-studio                                     # 安装后的 console script
-    python -m nova_book.studio.main --verify        # 离屏自检 + 三张截图
+    python -m nova_book.studio.main --verify        # 离屏自检 + 七张截图
     python -m nova_book.studio.main --dump-data     # 只打印注入 QML 的数据快照
 
 架构：纯 Python 数据桥（bridge.py）+ QML 视图（qml/Main.qml）+ qrc 资源
@@ -67,17 +67,22 @@ if not __package__ and str(STUDIO_DIR) not in sys.path:
 # qrc 资源编译产物：模块级 qInitResources()，import 即注册（禁手改）。
 if __package__:
     from . import bridge as studio_bridge
+    from . import directives as order_core
     from . import resources_rc  # noqa: F401
 else:
     import bridge as studio_bridge
     import resources_rc  # noqa: F401
 
+    import directives as order_core
+
 from PySide6.QtCore import (  # noqa: E402
     Q_ARG,
     Property,
+    QFileSystemWatcher,
     QMetaObject,
     QObject,
     Qt,
+    QTimer,
     Signal,
     Slot,
 )
@@ -121,18 +126,30 @@ def set_titlebar_dark(root, is_dark: bool) -> bool:
 
 
 class StudioFacade(QObject):
-    """QML 门面：只读属性 + 异步门禁执行信号 + 系统标题栏同步。"""
+    """QML 门面：只读属性 + 异步门禁 / 订书单信号 + 目录监视 + 标题栏同步。"""
 
     # 信号名是 QML Connections 的 onGateStarted / onGateFinished 契约，禁改 snake_case。
     gateStarted = Signal(str)  # noqa: N815
     gateFinished = Signal(str, str, bool)  # noqa: N815
+    orderStarted = Signal(str)  # noqa: N815 - 订书单已落盘（二次确认后）
+    orderFinished = Signal(str, str, bool)  # noqa: N815 - 登记/著书完成，md 回报表
+    ordersChanged = Signal()  # noqa: N815 - orders Property 刷新通知
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(self, parent: QObject | None = None,
+                 order_root: Path | None = None) -> None:
         super().__init__(parent)
         self._data = studio_bridge.StudioBridge()
         self._manifest = studio_bridge.press_manifest()
         self._running: set[str] = set()
         self._window = None
+        # 订书流水线：root 可注入（自检用临时目录，零污染真实 directives/）。
+        self._order_root = order_root or order_core.NOVABOOK_ROOT
+        self._watcher = None
+        self._debounce = None
+        self._pending: set[str] = set()
+        self._order_running: set[str] = set()
+        self._retries: dict[str, int] = {}
+        self._watch_enabled = False
 
     def bind_window(self, root) -> None:
         """load 后绑定顶层窗口，供 setDark 同步系统标题栏（Python 强引用，坑位 77）。"""
@@ -174,9 +191,19 @@ class StudioFacade(QObject):
     def manifest(self) -> dict:
         return self._manifest
 
+    @Property("QVariantMap", constant=True)
+    def versionInfo(self) -> dict:
+        """账户菜单的版本 / GitHub / PyPI 信息（唯一事实源 pyproject.toml）。"""
+        return studio_bridge.version_info()
+
     @Property(bool, constant=True)
     def ledgerReady(self) -> bool:
         return bool(self._data.books)
+
+    @Property("QVariantMap", notify=ordersChanged)
+    def orders(self) -> dict:
+        """订书台快照（台账 GFM + 计数），deliverOrder 里 emit ordersChanged 刷新。"""
+        return order_core.orders_summary(self._order_root)
 
     # ── 槽 ────────────────────────────────────────────────────
     @Slot(str, result=str)
@@ -217,6 +244,124 @@ class StudioFacade(QObject):
 
         threading.Thread(target=worker, name=f"gate-{gate_id}", daemon=True).start()
 
+    # ── 订书单流水线：二次确认落盘 → 目录监视 → 登记 → 著书 ──────
+    # 纪律：① 只有 QML 对话框「确定并下单」才调 placeOrder，取消 / ESC /
+    # 遮罩零落盘；② watcher 由 startWatching() 显式启动，--verify 不启动，
+    # 自检改用独立临时 facade，真实 directives/ 零污染；③ 后台线程算完
+    # 经 QueuedConnection 回主线程 emit（与门禁同一条纪律，坑位 77）。
+    @Slot(str, str, str, str, str, bool, result=str)
+    def placeOrder(self, title: str, words: str, author: str, shape: str,
+                   desc: str, cover_first: bool) -> str:
+        """原子落盘订书单，返回 order_id（失败返回空串）。"""
+        fields = {
+            "title": str(title), "words": str(words), "author": str(author),
+            "shape": str(shape), "desc": str(desc), "cover_first": bool(cover_first),
+        }
+        try:
+            _path, oid, _payload = order_core.write_order(self._order_root, fields)
+        except (OSError, ValueError, TypeError) as exc:
+            self.orderStarted.emit("")
+            self.orderFinished.emit(
+                "", f"> 订书单落盘失败：{type(exc).__name__}: {exc}\n", False)
+            return ""
+        self.orderStarted.emit(oid)
+        self._enqueue_scan()  # 真机等 watcher 触发；自检模式同步排队保证闭环
+        return oid
+
+    @Slot()
+    def startWatching(self) -> None:
+        """显式启动目录监视（真机 main() 调用；--verify 不调用，零污染）。"""
+        if self._watch_enabled:
+            return
+        d = order_core.directives_dir(self._order_root)
+        d.mkdir(parents=True, exist_ok=True)
+        self._watcher = QFileSystemWatcher(self)
+        self._watcher.addPath(str(d))
+        self._watcher.directoryChanged.connect(self._on_dir_changed)
+        self._watcher.fileChanged.connect(self._on_file_changed)
+        self._debounce = QTimer(self)
+        self._debounce.setSingleShot(True)
+        self._debounce.setInterval(220)  # 去抖：等原子写 / 写入稳定再读
+        self._debounce.timeout.connect(self._flush_pending)
+        self._watch_enabled = True
+        self._enqueue_scan()  # 启动补齐：重启后未处理订单不丢
+
+    def _on_dir_changed(self, _path: str) -> None:
+        self._enqueue_scan()
+
+    def _on_file_changed(self, path: str) -> None:
+        name = Path(path).name
+        if order_core.ORDER_RE.match(name):
+            self._pending.add(Path(path).stem)
+        self._enqueue_scan()
+
+    def _enqueue_scan(self) -> None:
+        """扫描未处理订单并去抖排队（幂等，重复触发合并成一次）。"""
+        try:
+            for oid, _data in order_core.scan_pending(self._order_root):
+                self._pending.add(oid)
+            # 目录变更在部分 Windows 场景不够灵敏：把订单文件也纳入 fileChanged。
+            if self._watcher is not None:
+                for p in order_core.directives_dir(self._order_root).glob("order*.md"):
+                    self._watcher.addPath(str(p))
+        except (OSError, ValueError):
+            return
+        if not self._pending:
+            return
+        if self._debounce is not None:
+            self._debounce.start()
+        else:
+            self._flush_pending()  # 未启动 watcher（自检）：同步跑一遍闭环
+
+    def _flush_pending(self) -> None:
+        if not self._pending:
+            return
+        oids = sorted(self._pending)
+        self._pending.clear()
+        for oid in oids:
+            self._run_order(oid)
+
+    def _run_order(self, oid: str) -> None:
+        if oid in self._order_running:
+            return
+        self._order_running.add(oid)
+
+        def worker() -> None:
+            try:
+                p = order_core.directives_dir(self._order_root) / f"{oid}.md"
+                data = order_core.parse_order(p)
+                if data is None:
+                    md = (f"> 订单 `{oid}` 尚未写完（缺结束标记 / 契约块），"
+                          "等待下一次变更…\n")
+                    ok = False
+                else:
+                    entry = order_core.process_order(self._order_root, oid, data)
+                    md = order_core.receipt_md(oid, entry, self._order_root)
+                    ok = True
+            except Exception as exc:  # noqa: BLE001 - 订单线程不让异常崩 UI
+                md, ok = f"> 订单处理异常：{type(exc).__name__}: {exc}\n", False
+            QMetaObject.invokeMethod(
+                self, "deliverOrder", Qt.QueuedConnection,
+                Q_ARG(str, oid), Q_ARG(str, md), Q_ARG(bool, ok),
+            )
+
+        threading.Thread(target=worker, name=f"order-{oid}", daemon=True).start()
+
+    @Slot(str, str, bool)
+    def deliverOrder(self, oid: str, md: str, ok: bool) -> None:
+        """主线程槽：登记/著书结果排回主线程后 emit。"""
+        self._order_running.discard(oid)
+        self.ordersChanged.emit()
+        self.orderFinished.emit(oid, md, ok)
+        # 半截文件：仅在真机 watcher 下等下一次变更重试（上限 5 次），
+        # 自检未启动 watcher 时不重排，避免同步递归。
+        if not ok and self._watch_enabled and self._debounce is not None:
+            n = self._retries.get(oid, 0) + 1
+            self._retries[oid] = n
+            if n <= 5:
+                self._pending.add(oid)
+                self._debounce.start()
+
 
 def snapshot() -> dict:
     data = studio_bridge.StudioBridge()
@@ -228,6 +373,7 @@ def snapshot() -> dict:
         "covers": data.covers,
         "history": data.history,
         "manifest": studio_bridge.press_manifest(),
+        "orders": order_core.orders_summary(),
     }
 
 
@@ -309,6 +455,7 @@ def main(argv: list[str] | None = None) -> int:
     root = engine.rootObjects()[0]
     _apply_app_icon(app, root)
     facade.bind_window(root)
+    facade.startWatching()  # 订书台目录监视（真机专用；--verify 不启动，零污染）
     set_titlebar_dark(root, True)  # 启动即暗色：系统标题栏同步（坑位 86）
     server.newConnection.connect(lambda: (
         root.show(), root.raise_(), root.requestActivate()

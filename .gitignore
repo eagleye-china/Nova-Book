@@ -14,3 +14,6 @@ dist/
 .env
 .venv
 venv/
+
+# 构建临时产物：build_book.py 每次合并遇到「封面」都会重派生的 LaTeX 封面片段
+articles/cover.tex
