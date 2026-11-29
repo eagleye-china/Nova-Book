@@ -1,0 +1,244 @@
+{
+  "book001": {
+    "target": 50000,
+    "source_total": 53858,
+    "source_file_count": 22,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book001/00_卷首/全书纲领.md",
+        "han": 379
+      },
+      {
+        "path": "books/book001/00_卷首/版权页.md",
+        "han": 113
+      },
+      {
+        "path": "books/book001/00_卷首/著书宣言.md",
+        "han": 354
+      },
+      {
+        "path": "books/book001/01_卷一_构想_预构之道/第01章_失控的前端.md",
+        "han": 2282
+      },
+      {
+        "path": "books/book001/01_卷一_构想_预构之道/第02章_CARF宣言与预构范式.md",
+        "han": 1998
+      },
+      {
+        "path": "books/book001/01_卷一_构想_预构之道/第03章_壳与槽的魔法.md",
+        "han": 1401
+      },
+      {
+        "path": "books/book001/01_卷一_构想_预构之道/第04章_单向数据流与契约.md",
+        "han": 2181
+      },
+      {
+        "path": "books/book001/02_卷二_实现_旗舰基石/第05章_多线程与MVVM.md",
+        "han": 1535
+      },
+      {
+        "path": "books/book001/02_卷二_实现_旗舰基石/第06章_QML性能深潜与百万级数据渲染.md",
+        "han": 1477
+      },
+      {
+        "path": "books/book001/02_卷二_实现_旗舰基石/第07章_四性标准与防崩溃设计.md",
+        "han": 1592
+      },
+      {
+        "path": "books/book001/02_卷二_实现_旗舰基石/第08章_工程化与API冻结.md",
+        "han": 1407
+      },
+      {
+        "path": "books/book001/03_卷三_打磨_应用孵化/第09章_NovaIncubator与七槽契约.md",
+        "han": 1350
+      },
+      {
+        "path": "books/book001/03_卷三_打磨_应用孵化/第10章_一键孵化十类旗舰应用.md",
+        "han": 1163
+      },
+      {
+        "path": "books/book001/04_卷四_封版_终极门禁/第11章_终极门禁与CI_CD集成.md",
+        "han": 1223
+      },
+      {
+        "path": "books/book001/04_卷四_封版_终极门禁/第12章_尾声_人机共生的造物时代.md",
+        "han": 689
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第13章_147类型全景与五张qmldir.md",
+        "han": 2711
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第14章_坑位谱系_85条红线的治理闭环.md",
+        "han": 4669
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第15章_21组合根与十配方.md",
+        "han": 3183
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第16章_Parity对标_从156条到三层覆盖率.md",
+        "han": 2361
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第17章_门禁全景与六处账本.md",
+        "han": 3491
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第18章_三库协同与全生态补齐实录.md",
+        "han": 2476
+      },
+      {
+        "path": "books/book001/05_卷五_工程实录/第19章_当日流水_原始记录选编.md",
+        "han": 15823
+      }
+    ],
+    "merged": {
+      "path": "articles/book001_AllInOne.md",
+      "han": 53858
+    }
+  },
+  "book002": {
+    "target": 700000,
+    "source_total": 825404,
+    "source_file_count": 32,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book002/00-卷首/00_封面.md",
+        "han": 18
+      },
+      {
+        "path": "books/book002/00-卷首/01_扉页.md",
+        "han": 18
+      },
+      {
+        "path": "books/book002/00-卷首/02_版权页.md",
+        "han": 0
+      },
+      {
+        "path": "books/book002/00-卷首/卷首语.md",
+        "han": 840
+      },
+      {
+        "path": "books/book002/00-卷首/开篇寄语.md",
+        "han": 615
+      },
+      {
+        "path": "books/book002/01-大势与破局/第01章_大国重器.md",
+        "han": 31258
+      },
+      {
+        "path": "books/book002/01-大势与破局/第02章_五大顽疾.md",
+        "han": 29401
+      },
+      {
+        "path": "books/book002/01-大势与破局/第03章_铁三角法则.md",
+        "han": 29286
+      },
+      {
+        "path": "books/book002/01-大势与破局/第04章_战略图鉴.md",
+        "han": 35626
+      },
+      {
+        "path": "books/book002/02-基石与机理/第05章_物理化学底层代码.md",
+        "han": 48051
+      },
+      {
+        "path": "books/book002/02-基石与机理/第06章_数据清道夫.md",
+        "han": 44261
+      },
+      {
+        "path": "books/book002/02-基石与机理/第07章_数字孪生.md",
+        "han": 44077
+      },
+      {
+        "path": "books/book002/02-基石与机理/第08章_算法算力边界.md",
+        "han": 44787
+      },
+      {
+        "path": "books/book002/03-铸剑与超脑/第09章_平台总体架构.md",
+        "han": 51527
+      },
+      {
+        "path": "books/book002/03-铸剑与超脑/第10章_感知边缘网络.md",
+        "han": 46487
+      },
+      {
+        "path": "books/book002/03-铸剑与超脑/第11章_上位机可视化QML.md",
+        "han": 42961
+      },
+      {
+        "path": "books/book002/03-铸剑与超脑/第12章_AI决策引擎.md",
+        "han": 53570
+      },
+      {
+        "path": "books/book002/03-铸剑与超脑/第13章_车间数字孪生.md",
+        "han": 45206
+      },
+      {
+        "path": "books/book002/04-淬火与实战/第14章_现场改造双轨并行.md",
+        "han": 36797
+      },
+      {
+        "path": "books/book002/04-淬火与实战/第15章_极限调参.md",
+        "han": 37501
+      },
+      {
+        "path": "books/book002/04-淬火与实战/第16章_流程重塑.md",
+        "han": 35815
+      },
+      {
+        "path": "books/book002/04-淬火与实战/第17章_安全防线.md",
+        "han": 36335
+      },
+      {
+        "path": "books/book002/05-丰碑与普惠/第18章_价值证明.md",
+        "han": 36347
+      },
+      {
+        "path": "books/book002/05-丰碑与普惠/第19章_对标与开源倡议.md",
+        "han": 36950
+      },
+      {
+        "path": "books/book002/05-丰碑与普惠/第20章_终极跨越.md",
+        "han": 35754
+      },
+      {
+        "path": "books/book002/inbox/Inbox.md",
+        "han": 550
+      },
+      {
+        "path": "books/book002/附录/附录A_工艺公式源码包.md",
+        "han": 5125
+      },
+      {
+        "path": "books/book002/附录/附录B_术语对照与标准索引.md",
+        "han": 4098
+      },
+      {
+        "path": "books/book002/附录/附录C_部署清单与跑通指南.md",
+        "han": 3545
+      },
+      {
+        "path": "books/book002/附录/附录D_缩写词表.md",
+        "han": 1673
+      },
+      {
+        "path": "books/book002/附录/附录E_参考文献与白皮书.md",
+        "han": 3278
+      },
+      {
+        "path": "books/book002/附录/附录F_封版验收与共建指南.md",
+        "han": 3647
+      }
+    ],
+    "merged": {
+      "path": "articles/book002_AllInOne.md",
+      "han": 825404
+    }
+  }
+}

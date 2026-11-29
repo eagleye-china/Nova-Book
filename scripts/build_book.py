@@ -1,8 +1,15 @@
 # scripts/build_book.py
 import argparse
+import re
 import subprocess
 import sys
+import time
 from pathlib import Path
+
+if sys.stdout.encoding != "utf-8":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if sys.stderr.encoding != "utf-8":
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = PROJECT_ROOT / "books"
@@ -12,23 +19,35 @@ C_GREEN = "\033[92m"
 C_CYAN = "\033[96m"
 C_YELLOW = "\033[93m"
 C_RED = "\033[91m"
+C_MAGENTA = "\033[95m"
 C_RESET = "\033[0m"
+
+# merge_markdown 的实际耗时（秒），供报表打印；先前 time_merge 未定义致 NameError。
+LAST_MERGE_SECONDS = 0.0
 
 
 def merge_markdown(book_id):
-    print(f"{C_CYAN}📦 正在合并 [{book_id}] 全书文档...{C_RESET}")
+    global LAST_MERGE_SECONDS
+    t_start = time.perf_counter()
+    print(f"{C_CYAN}[合并] 正在合并 [{book_id}] ...{C_RESET}")
     target_dir = BOOKS_DIR / book_id
 
     if not target_dir.exists():
-        print(f"{C_RED}❌ 找不到书籍目录: {target_dir}{C_RESET}")
-        sys.exit(1)
+        print(f"{C_RED}[错误] 找不到书籍目录: {target_dir}{C_RESET}")
+        return None, 0
 
     all_content = []
-
-    # 智能过滤：只抓取数字开头（如 00_、01_）或包含"附录"的目录，自动忽略 code、inbox 等
+    total_words = 0
+    # 目录口径与 scripts/wordcount.py::_in_scope 对齐：数字开头 / 含「附录」/ inbox。
+    # 先前排除 inbox 导致合订本落后分卷源 550 汉字（book002 inbox/Inbox.md）。
     valid_dirs = [
-        d for d in target_dir.iterdir() if d.is_dir() and (d.name[0].isdigit() or "附录" in d.name)
+        d for d in target_dir.iterdir()
+        if d.is_dir() and (d.name[0].isdigit() or "附录" in d.name or d.name.lower() == "inbox")
     ]
+
+    cover_tex_path = ARTICLES_DIR / "cover.tex"
+    if cover_tex_path.exists():
+        cover_tex_path.unlink()
 
     for path in sorted(valid_dirs):
         md_files = sorted(path.glob("*.md"))
@@ -36,8 +55,46 @@ def merge_markdown(book_id):
             continue
 
         for md_file in md_files:
-            print(f"  + 纳入: {md_file.relative_to(PROJECT_ROOT)}")
             content = md_file.read_text(encoding="utf-8")
+
+            if "封面" in md_file.name or "cover" in md_file.name.lower():
+                match = re.search(r"!\[.*?\]\((.*?)\)", content)
+                if match:
+                    img_path = match.group(1)
+                    try:
+                        abs_path = (md_file.parent / img_path).resolve()
+                        rel_path = abs_path.relative_to(PROJECT_ROOT).as_posix()
+                        tex_content = (
+                            "\\begin{titlepage}\n"
+                            "\\thispagestyle{empty}\n"
+                            "\\centering\n"
+                            f"\\includegraphics[width=\\textwidth,height=\\textheight,keepaspectratio]{{{rel_path}}}\n"
+                            "\\end{titlepage}\n"
+                            "\\newpage\n"
+                        )
+                        ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
+                        cover_tex_path.write_text(tex_content, encoding="utf-8")
+                        print(f"  + [封面] 已生成 LaTeX 封面: {rel_path}")
+                    except Exception as e:
+                        print(f"{C_RED}  [警告] 封面提取失败: {e}{C_RESET}")
+                # 与 wordcount.py 口径对齐：封面正文（含图片 alt 文字）也计入合订本，
+                # 先前 continue 跳过使合订本落后分卷源 18 汉字。LaTeX 封面照常生成。
+
+            total_words += len(content.replace(" ", "").replace("\n", "").replace("\t", ""))
+
+            def fix_img_path(match):
+                alt_text = match.group(1)
+                img_path = match.group(2)
+                if img_path.startswith(("http://", "https://", "data:")):
+                    return match.group(0)
+                try:
+                    abs_path = (md_file.parent / img_path).resolve()
+                    rel_path = abs_path.relative_to(PROJECT_ROOT).as_posix()
+                    return f"![{alt_text}]({rel_path})"
+                except ValueError:
+                    return match.group(0)
+
+            content = re.sub(r"!\[(.*?)\]\((.*?)\)", fix_img_path, content)
             all_content.append(content)
             all_content.append("\n\n---\n\n")
 
@@ -45,73 +102,186 @@ def merge_markdown(book_id):
     merged_file = ARTICLES_DIR / f"{book_id}_AllInOne.md"
     merged_file.write_text("".join(all_content), encoding="utf-8")
 
-    print(f"{C_GREEN}✅ 合并完成，已生成临时文件: {merged_file.relative_to(PROJECT_ROOT)}{C_RESET}")
-    return merged_file
+    LAST_MERGE_SECONDS = time.perf_counter() - t_start
+    print(f"{C_GREEN}[成功] 文本合并完毕 (包含 {total_words} 字)。{C_RESET}")
+    return merged_file, total_words
 
 
-def build_formats(merged_file, book_id):
-    print(f"\n{C_CYAN}🔨 开始调用 Pandoc 编译...{C_RESET}")
+def build_formats(merged_file, book_id, total_words, is_fast=False, no_docx=False):
+    if not merged_file:
+        return 0.0, 0.0, 0
 
     docx_out = ARTICLES_DIR / f"{book_id}_v1.0.docx"
     pdf_out = ARTICLES_DIR / f"{book_id}_v1.0.pdf"
 
-    # 1. 生成 Word
-    try:
-        print(f"{C_YELLOW}⏳ 正在生成 DOCX...{C_RESET}")
-        subprocess.run(
-            [
-                "pandoc",
-                str(merged_file),
-                "-o",
-                str(docx_out),
-                "--toc",
-                "--toc-depth=2",
-                "--resource-path=.",
-                "--quiet",
-            ],
-            check=True,
-        )
-        print(f"{C_GREEN}✅ DOCX 生成成功: {docx_out.relative_to(PROJECT_ROOT)}{C_RESET}")
-    except FileNotFoundError:
-        print(f"{C_RED}❌ 找不到 pandoc 命令。{C_RESET}")
-        return
-    except subprocess.CalledProcessError:
-        print(f"{C_RED}❌ DOCX 生成失败。{C_RESET}")
+    time_docx = 0.0
+    time_pdf = 0.0
+    est_pages = max(1, round(total_words / 650))
 
-    # 2. 生成 PDF (加入代码高亮参数)
+    if not no_docx:
+        print(f"{C_YELLOW}[生成] 正在编译 DOCX...{C_RESET}")
+        t_start = time.perf_counter()
+        try:
+            subprocess.run(
+                [
+                    "pandoc",
+                    str(merged_file),
+                    "-o",
+                    str(docx_out),
+                    "--toc",
+                    "--toc-depth=2",
+                    "--resource-path=.",
+                    "--quiet",
+                ],
+                check=True,
+            )
+            time_docx = time.perf_counter() - t_start
+            print(f"{C_GREEN}[成功] DOCX 已输出。{C_RESET}")
+        except Exception as e:
+            print(f"{C_RED}[错误] DOCX 生成失败: {e}{C_RESET}")
+    else:
+        print(f"{C_CYAN}[跳过] 已跳过 DOCX 生成。{C_RESET}")
+
+    if is_fast:
+        print(f"{C_CYAN}[跳过] 快速模式，已跳过 PDF 生成。{C_RESET}")
+        return time_docx, time_pdf, est_pages
+
+    print(f"{C_YELLOW}[生成] 正在调用 LaTeX 编译 PDF，请稍候...{C_RESET}")
+    t_start = time.perf_counter()
     try:
-        print(f"\n{C_YELLOW}⏳ 正在生成 PDF...{C_RESET}")
-        subprocess.run(
-            [
-                "pandoc",
-                str(merged_file),
-                "-o",
-                str(pdf_out),
-                "--pdf-engine=xelatex",
-                "--quiet",
-                "--toc",
-                "--toc-depth=2",
-                "--syntax-highlighting=idiomatic",  # 使用更现代的语法高亮引擎
-                "-V",
-                "CJKmainfont=Microsoft YaHei",
-                "-V",
-                "geometry:margin=1in",
-            ],
-            check=True,
-        )
-        print(f"{C_GREEN}✅ PDF 生成成功: {pdf_out.relative_to(PROJECT_ROOT)}{C_RESET}")
+        pdf_cmd = [
+            "pandoc",
+            str(merged_file),
+            "-o",
+            str(pdf_out),
+            "--pdf-engine=xelatex",
+            "--quiet",
+            "--toc",
+            "--toc-depth=2",
+            "--syntax-highlighting=idiomatic",
+            "-V",
+            "CJKmainfont=Microsoft YaHei",
+            "-V",
+            "geometry:margin=1in",
+            "-V",
+            "header-includes=\\usepackage{graphicx}",
+            "-V",
+            "lang=zh-CN",
+            "-V",
+            "toc-title=目录",
+        ]
+
+        cover_tex_path = ARTICLES_DIR / "cover.tex"
+        if cover_tex_path.exists():
+            pdf_cmd.extend(["--include-before-body", str(cover_tex_path)])
+
+        subprocess.run(pdf_cmd, check=True)
+        time_pdf = time.perf_counter() - t_start
+        print(f"{C_GREEN}[成功] PDF 已输出: {pdf_out.name}{C_RESET}")
     except subprocess.CalledProcessError:
-        print(f"{C_RED}❌ PDF 生成失败！请检查 LaTeX 环境。{C_RESET}")
+        print(f"{C_RED}[错误] PDF 生成失败！请检查 LaTeX 环境。{C_RESET}")
+
+    return time_docx, time_pdf, est_pages
+
+
+def interactive_build(is_fast, no_docx):
+    print(f"{C_CYAN}🔍 正在扫描 books 仓库...{C_RESET}\n")
+    books = sorted(
+        [d.name for d in BOOKS_DIR.iterdir() if d.is_dir() and d.name.startswith("book")]
+    )
+
+    if not books:
+        print(f"{C_RED}未找到任何书籍。{C_RESET}")
+        return
+
+    for i, b in enumerate(books):
+        print(f"  [{i + 1}] {C_MAGENTA}{b}{C_RESET}")
+
+    print(f"\n{C_YELLOW}👉 请输入要构建的书籍序号 (输入 0 构建全部，回车退出): {C_RESET}", end="")
+    try:
+        choice = input().strip()
+        if not choice:
+            return
+
+        idx = int(choice)
+        targets = []
+        if idx == 0:
+            targets = books
+        elif 1 <= idx <= len(books):
+            targets = [books[idx - 1]]
+        else:
+            print(f"{C_RED}无效的序号。{C_RESET}")
+            return
+
+        for target in targets:
+            print(f"\n{C_CYAN}========== 🚀 开始构建: {target} =========={C_RESET}")
+            total_start = time.perf_counter()
+            merged_file, total_words = merge_markdown(target)
+
+            if merged_file:
+                time_docx, time_pdf, est_pages = build_formats(
+                    merged_file, target, total_words, is_fast, no_docx
+                )
+                total_time = time.perf_counter() - total_start
+
+                print(f"\n{C_MAGENTA}========================================{C_RESET}")
+                print(
+                    f"  📚 总字数 : {C_YELLOW}{total_words / 10000:.1f} 万字{C_RESET} | 📖 约 {est_pages} 页"
+                )
+                print(
+                    f"  ⏱️  耗 时 : 合并 {LAST_MERGE_SECONDS:.2f}s | DOCX {time_docx:.2f}s | PDF {time_pdf:.2f}s"
+                )
+                print(f"  🏆 总耗时 : {C_GREEN}{total_time:.2f} 秒{C_RESET}")
+                print(f"{C_MAGENTA}========================================{C_RESET}")
+
+    except ValueError:
+        print(f"{C_RED}请输入数字。{C_RESET}")
+    except KeyboardInterrupt:
+        print()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="构建书籍 PDF 与 DOCX")
-    parser.add_argument(
-        "--book", type=str, default="book001", help="指定要构建的书名目录 (如 book001, book002)"
-    )
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--book", type=str, default=None, help="书名目录")
+    parser.add_argument("--fast", action="store_true", help="快速模式")
+    parser.add_argument("--no-docx", action="store_true", help="跳过 Word 生成")
     args = parser.parse_args()
 
-    print(f"{C_CYAN}🚀 开始构建书籍: {args.book} ...{C_RESET}\n")
-    merged = merge_markdown(args.book)
-    build_formats(merged, args.book)
-    print(f"\n{C_GREEN}🎉 [{args.book}] 构建流程结束！所有文件已输出至 articles 目录。{C_RESET}")
+    book_id = args.book
+
+    if not book_id:
+        interactive_build(args.fast, args.no_docx)
+    else:
+        book_id = Path(book_id).name
+        print(f"\n{C_CYAN}========== 🚀 开始构建: {book_id} =========={C_RESET}")
+        total_start = time.perf_counter()
+        merged_file, total_words = merge_markdown(book_id)
+        if merged_file:
+            time_docx, time_pdf, est_pages = build_formats(
+                merged_file, book_id, total_words, args.fast, args.no_docx
+            )
+            total_time = time.perf_counter() - total_start
+            print(f"\n{C_MAGENTA}========================================{C_RESET}")
+            print(f"{C_MAGENTA}📊 构建产物与耗时报表{C_RESET}")
+            print(f"{C_CYAN}----------------------------------------{C_RESET}")
+            print(f"  📚 全书总字数 : {C_YELLOW}{total_words / 10000:.1f} 万字{C_RESET}")
+            print(f"  📖 预估页数   : {C_YELLOW}约 {est_pages} 页{C_RESET} (按650字/页计)")
+            print(f"{C_CYAN}----------------------------------------{C_RESET}")
+            print(f"  📄 文本合并 : {LAST_MERGE_SECONDS:>6.2f} 秒")
+            if args.no_docx:
+                print(f"  📝 生成 DOCX: {C_YELLOW}  跳过{C_RESET}")
+            else:
+                print(f"  📝 生成 DOCX: {time_docx:>6.2f} 秒")
+            if args.fast:
+                print(f"  📕 生成 PDF : {C_YELLOW}  跳过{C_RESET}")
+            else:
+                print(f"  📕 生成 PDF : {time_pdf:>6.2f} 秒")
+            print(f"{C_CYAN}----------------------------------------{C_RESET}")
+            if total_time > 60:
+                min_val = int(total_time // 60)
+                sec_val = total_time % 60
+                total_str = f"{min_val} 分 {sec_val:.2f} 秒"
+            else:
+                total_str = f"{total_time:.2f} 秒"
+            print(f"{C_GREEN}  🏆 总 耗 时 : {total_str}{C_RESET}")
+            print(f"{C_MAGENTA}========================================{C_RESET}\n")

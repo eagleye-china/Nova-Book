@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""两书汉字数统一机检（唯一事实源，禁止虚报）。
+
+口径（与 books/book002/tools/WRITING_SPEC.md、README.md 既有统计一致）：
+  - 汉字 = 正则 [\\u4e00-\\u9fff] 命中数，不含标点、英文、数字与代码。
+  - 统计对象为「分卷源 md」；合订本 articles/<book>_AllInOne.md 单列，不重复累加。
+  - 纳入目录：目录名首字符为数字、或含「附录」、或名为 inbox 的目录（与
+    scripts/build_book.py 的 valid_dirs 及 tools/build.py 的成书统计口径对齐）。
+目标：book001 >= 50,000 汉字；book002 >= 700,000 汉字。
+原则：终版以实测为准，不虚报、不注水、不以字符数冒充字数。
+
+用法：
+  python scripts/wordcount.py                 # 打印实测报告
+  python scripts/wordcount.py --write        # 落盘 reports/wordcount.json
+  python scripts/wordcount.py --check        # 校验账本与实盘一致（防虚报）
+  python scripts/wordcount.py --target all   # 严格达标门禁（未达标 exit 1）
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BOOKS_DIR = ROOT / "books"
+ARTICLES_DIR = ROOT / "articles"
+REPORT_FILE = ROOT / "reports" / "wordcount.json"
+
+HAN_RE = re.compile(r"[\u4e00-\u9fff]")
+TARGETS = {"book001": 50_000, "book002": 700_000}
+
+
+def count_han(text: str) -> int:
+    return len(HAN_RE.findall(text))
+
+
+def _in_scope(d: Path) -> bool:
+    name = d.name
+    return bool(name) and (
+        name[0].isdigit() or "附录" in name or name.lower() == "inbox"
+    )
+
+
+def source_files(book: str) -> list[Path]:
+    root = BOOKS_DIR / book
+    if not root.is_dir():
+        return []
+    out: list[Path] = []
+    for d in sorted(p for p in root.iterdir() if p.is_dir() and _in_scope(p)):
+        out.extend(sorted(d.glob("*.md")))
+    return out
+
+
+def merged_path(book: str) -> Path | None:
+    p = ARTICLES_DIR / f"{book}_AllInOne.md"
+    return p if p.exists() else None
+
+
+def snapshot() -> dict:
+    data: dict = {}
+    for book, target in TARGETS.items():
+        files = []
+        for p in source_files(book):
+            files.append({
+                "path": p.relative_to(ROOT).as_posix(),
+                "han": count_han(p.read_text(encoding="utf-8")),
+            })
+        total = sum(f["han"] for f in files)
+        merged = merged_path(book)
+        data[book] = {
+            "target": target,
+            "source_total": total,
+            "source_file_count": len(files),
+            "gap": max(0, target - total),
+            "reached": total >= target,
+            "files": files,
+            "merged": (
+                {
+                    "path": merged.relative_to(ROOT).as_posix(),
+                    "han": count_han(merged.read_text(encoding="utf-8")),
+                }
+                if merged
+                else None
+            ),
+        }
+    return data
+
+
+def print_report(data: dict) -> None:
+    print("=" * 78)
+    print("两书汉字数实测报告（口径：[\\u4e00-\\u9fff]，不含标点/英文/代码）")
+    print("=" * 78)
+    for book, info in data.items():
+        print(f"\n[{book}]  目标 {info['target']:,} 汉字")
+        print("-" * 78)
+        for f in info["files"]:
+            print(f"  {f['han']:>8,}  {f['path']}")
+        print("-" * 78)
+        merged = info["merged"]
+        merged_txt = (
+            f"{merged['han']:,} 汉字（{merged['path']}）" if merged else "无"
+        )
+        print(f"  分卷源合计 : {info['source_total']:,} 汉字 / {info['source_file_count']} 篇")
+        print(f"  合订本     : {merged_txt}")
+        print(f"  距目标缺口 : {info['gap']:,} 汉字")
+        print(f"  达标状态   : {'PASS' if info['reached'] else 'IN PROGRESS'}")
+    print("\n" + "=" * 78)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="两书汉字数机检（唯一事实源）")
+    parser.add_argument("--write", action="store_true", help="落盘 reports/wordcount.json")
+    parser.add_argument("--check", action="store_true", help="校验账本与实盘一致")
+    parser.add_argument(
+        "--target", choices=["all", "book001", "book002"],
+        help="严格达标门禁，未达标 exit 1",
+    )
+    args = parser.parse_args()
+
+    data = snapshot()
+
+    if args.write:
+        REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_FILE.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"已写入 {REPORT_FILE.relative_to(ROOT).as_posix()}")
+
+    if args.check:
+        if not REPORT_FILE.exists():
+            print(f"❌ 缺少账本 {REPORT_FILE}，请先执行 --write", file=sys.stderr)
+            return 1
+        recorded = json.loads(REPORT_FILE.read_text(encoding="utf-8"))
+        if recorded != data:
+            print("❌ 账本与实盘不一致（疑似虚报或漏统计），逐项差异：", file=sys.stderr)
+            for book in TARGETS:
+                if recorded.get(book) != data.get(book):
+                    r = recorded.get(book, {})
+                    a = data.get(book, {})
+                    print(
+                        f"  {book}: 账本 source_total={r.get('source_total')} "
+                        f"实盘={a.get('source_total')}；"
+                        f"账本 merged={r.get('merged')} 实盘={a.get('merged')}；"
+                        f"文件清单一致={r.get('files') == a.get('files')}",
+                        file=sys.stderr,
+                    )
+            return 1
+        print("✅ 账本与实盘逐项一致（零虚报）")
+        return 0
+
+    print_report(data)
+
+    if args.target:
+        books = list(TARGETS) if args.target == "all" else [args.target]
+        failed = [b for b in books if not data[b]["reached"]]
+        if failed:
+            for b in failed:
+                print(
+                    f"❌ {b} 未达标：{data[b]['source_total']:,} / "
+                    f"{data[b]['target']:,}，缺 {data[b]['gap']:,} 汉字",
+                    file=sys.stderr,
+                )
+            return 1
+        print(f"✅ {args.target} 达标")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

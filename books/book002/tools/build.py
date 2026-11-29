@@ -9,6 +9,7 @@
 import os
 import re
 import glob
+import copy
 import importlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,11 +49,17 @@ def render_chapter(ch: dict) -> str:
             parts.append(f"- **{title}**：{desc}")
         parts.append("")
 
-    # 公式推导
+    # 公式推导。body 兼容两种形状：
+    #   - 主稿历史契约：(title, body_str)，单段字符串，原样渲染（95 个既有条目零变化）；
+    #   - 增量扩展包：(title, [段落...])，与 sections/cases/debates 的长文形状一致，
+    #     按「来源 → 假设条件 → 适用边界 → 量纲」分段，拼接为多段正文。
+    # 统一形状避免后续批次反复踩字段契约不一致的坑，且对字符串形态完全向后兼容。
     if ch.get("derivations"):
         parts.append("## 公式推导\n")
         for title, body in ch["derivations"]:
             parts.append(f"### {title}\n")
+            if isinstance(body, (list, tuple)):
+                body = "\n\n".join(body)
             parts.append(body + "\n")
 
     # 现场案例
@@ -121,7 +128,9 @@ def write_chapter(ch: dict) -> str:
     os.makedirs(out_dir, exist_ok=True)
     fname = f"第{ch['no']:02d}章_{ch['slug']}.md"
     path = os.path.join(out_dir, fname)
-    with open(path, "w", encoding="utf-8") as f:
+    # 固定 LF：Windows 上 open(..., "w") 默认会把 \n 转成 CRLF，
+    # 与仓库既有 LF 产物不一致，导致内容零变化却整章标 M（退场留残影）。
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(render_chapter(ch))
     return path
 
@@ -129,7 +138,8 @@ def write_chapter(ch: dict) -> str:
 def load_chapters() -> list:
     chapters = []
 
-    # 1) 旗舰版独立章节文件（优先）
+    # 1) 旗舰版独立章节文件（优先）。深拷贝以保证 load_chapters() 可重复调用，
+    #    扩展包合并不会因模块缓存而重复追加（生成器幂等）。
     chap_dir = os.path.join(TOOLS, "chapters")
     new_by_no = {}
     if os.path.isdir(chap_dir):
@@ -137,7 +147,7 @@ def load_chapters() -> list:
             mod_name = os.path.splitext(os.path.basename(fp))[0]
             mod = importlib.import_module(f"chapters.{mod_name}")
             if hasattr(mod, "CHAPTER"):
-                new_by_no[mod.CHAPTER["no"]] = mod.CHAPTER
+                new_by_no[mod.CHAPTER["no"]] = copy.deepcopy(mod.CHAPTER)
 
     # 2) 回退：初稿 content_pN，补齐 chapters 目录尚未覆盖的章号
     fallback = []
@@ -153,7 +163,28 @@ def load_chapters() -> list:
 
     for ch in fallback:
         if ch["no"] not in new_by_no:
-            new_by_no[ch["no"]] = ch
+            new_by_no[ch["no"]] = copy.deepcopy(ch)
+
+    # 3) 增量纵深扩展包（tools/expansion/ex_chXX.py 导出 EXTRA）。
+    #    每章可分批累积：新增一个小节集就加一个扩展包，渲染器自动按章号合并。
+    #    仅合并列表型字段；标量字段（lead / practice / artifact / code）由章节
+    #    主文件持有，扩展包不覆盖，避免多包冲突。
+    exp_dir = os.path.join(TOOLS, "expansion")
+    list_keys = (
+        "concepts", "sections", "figures", "derivations", "cases", "debates",
+        "notes", "pits", "checklist", "exercises",
+    )
+    if os.path.isdir(exp_dir):
+        for fp in sorted(glob.glob(os.path.join(exp_dir, "ex_ch*.py"))):
+            mod_name = os.path.splitext(os.path.basename(fp))[0]
+            mod = importlib.import_module(f"expansion.{mod_name}")
+            extra = getattr(mod, "EXTRA", None)
+            if not extra or extra.get("no") not in new_by_no:
+                continue
+            ch = new_by_no[extra["no"]]
+            for key in list_keys:
+                if extra.get(key):
+                    ch[key] = list(ch.get(key) or []) + list(extra[key])
 
     chapters = sorted(new_by_no.values(), key=lambda c: c["no"])
     return chapters
@@ -212,12 +243,16 @@ def build_readme(chapters: list) -> str:
     for _sub in ["附录", "00-卷首", "inbox"]:
         for _f in glob.glob(os.path.join(ROOT, _sub, "*.md")):
             _other += len(_han.findall(open(_f, encoding="utf-8").read()))
+    _all = _body + _other
     lines += [
-        "## 成书统计（v3.0 封版包）",
+        "## 成书统计（实测口径）",
         "",
-        f"- 正文 20 章 + 附录 6 篇 + 卷首/Inbox；汉字按 `[\\u4e00-\\u9fff]` 正则统计，不含标点、英文与代码。",
-        f"- 本阶段实测：正文约 {_body/10000:.2f} 万汉字，全书约 {(_body+_other)/10000:.2f} 万汉字；公式库自检 5 passed，语义层 9 参数，README 内链 28 条全通。",
-        "- 目标终版 70 万汉字，当前为第二十九轮成套字段加密封版成果（P1 ch01–04、P2 ch05–08、P3 ch09–13、P4 ch14–17、P5 ch18–20 全 20 章已完成推导/案例/思辨/图表/坑位/练习成套加厚，20 章均 ≥7.7k 字级，附录 A–F 合计约 0.74 万汉字）；当前实测字数距 70 万目标仍有差距，后续继续按篇章纵深扩写，终版以实测汉字数为准，不虚报。",
+        "- 正文 20 章 + 附录 6 篇 + 卷首/Inbox；汉字按 `[\\u4e00-\\u9fff]` 正则统计，不含标点、英文与代码。",
+        f"- 本阶段实测：正文约 {_body/10000:.2f} 万汉字，全书约 {_all/10000:.2f} 万汉字；公式库自检 5 passed，语义层 9 参数。",
+        f"- 目标终版 70 万汉字，当前距目标约 {max(0, 700000 - _all)/10000:.2f} 万汉字。",
+        "- 扩写机制：`tools/chapters/chXX.py` 为章节主稿，`tools/expansion/ex_chXX.py` 为分批增量纵深包，"
+        "渲染器按章号自动合并（幂等）；每批落盘后以 `scripts/wordcount.py --check` 复核实测字数，"
+        "终版以实测汉字数为准，不虚报、不注水。",
         "",
     ]
     return "\n".join(lines)
@@ -227,7 +262,7 @@ def main() -> None:
     chapters = load_chapters()
     written = [write_chapter(ch) for ch in chapters]
     readme = os.path.join(ROOT, "README.md")
-    with open(readme, "w", encoding="utf-8") as f:
+    with open(readme, "w", encoding="utf-8", newline="\n") as f:
         f.write(build_readme(chapters))
     print(f"已生成 {len(written)} 章 + README.md")
     for p in written:
