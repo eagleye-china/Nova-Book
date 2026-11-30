@@ -37,3 +37,5 @@ python scripts/md_checker.py --all
 ## License
 
 MIT. Author attribution and content licensing are independent — see [LICENSE](LICENSE) and [PUBLISHER.md](PUBLISHER.md).
+
+<p align="center"><sub>If this project helps you, you can <a href="https://ifdian.net/a/eagleye168600">buy me a coffee</a> ☕ — entirely optional, no strings attached.</sub></p>

@@ -41,6 +41,11 @@ cover20261129_02 备用），字节零改动；脚本只读，
 
     python -m nova_book.studio.make_covers
     python src/nova_book/studio/make_covers.py
+
+> T52（11-30 深夜）现行：``COVER_SOURCES`` 已扩至 **6 张**（新增
+> ``cover20261130_03.png`` = ``book20261130_03``《夜里生花》首创书皮）。
+> 本段上方「4 张 / 4 张 CSA 原图」等为 11-29 及 11-30 04:xx 时点史料，逐字不回改；
+> 脚本逻辑始终以 ``bridge.py::COVER_SOURCES`` 为唯一法源，派生张数随书数增长。
 """
 from __future__ import annotations
 

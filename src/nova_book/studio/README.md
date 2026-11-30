@@ -703,3 +703,25 @@ qmllint -I <pyside-nova>/src/pyside_nova/qml  qml/*.qml   # 零 Error
   `ruff.exe check directives.py verify_studio.py` **All checks passed!** · 暗/亮色对比无白底白字。
   **零发布**（四仓 HEAD 未动、无 commit / push / tag / PyPI / 站点上线，发布全归 CSA）。
   明细见 `../../CHANGELOG.md` 现行段 + `.workbuddy/memory/2026-11-30.md` T50-A 段。
+
+## 🆕 11-30 19:52 / 20:01 / 20:09 T50-D · ② 校书台改「三列水平分割」+ 封皮速览卡退场（现行；上方 T50-A 段中五条 Splitter 方向与封皮速览表述为史料、不回改）
+
+- **令**：CSA 截图红字标注 1 / 2 / 3 →「1、2 合并为上下放在左侧；3 放在中间，水平分割为三列」。
+- **现行三列**：左列（① 书列表 + ② 巡架稽核 **上下堆叠**）｜中列（③ 封皮轮播 **独占铺满**）｜右列（校书台进度报表）。
+- **同批 20:01 退场**：CSA「红框部分去掉」→ 中间列「一书一封皮 · 封皮速览」卡（`commandCoverHint` / `coverHintCard`）**整块删除**、QML 内零残影；`commandCoverBox` 由固定 168px（`preferredWidth`/`min`/`max`）改 `Layout.fillWidth: true` 铺满中列，`separatorAriaLabel` 校准为「左列与封皮轮播分隔条」；`verify_studio.py` 原本无绑定该卡的断言，静态/运行时/受控判据**零放宽**。 **同批 20:09 追加**：CSA「去掉红框，让出宝贵的垂直空间」→ 封皮轮播顶部 `commandCoverTitle` 书名标注（16px + spacing 6）整块退场、中列封皮图上移独占全高；`verify_studio.py` 把该对象静态存在断言**反向校准**为「源码中不存在」（退场零残影的真实机检、非放宽判据），页码 / 左右按钮 / 受控写回 / `next()` 真轮播全保留；qmllint EXIT=0 · `--verify` EXIT=0（全绿 / 坏消息 0）· ruff 全净。
+- **最小改动**：仅改 3 条 `NovaSplitter` 方向，**内容块零搬动**——`commandAuditSplitOuter` 保持竖直（左两列区 | 右列）、`commandAuditSplitInner` 由水平改**竖直**（左列 | 中列）、`commandAuditSplitLeft` 由竖直改**水平**（① 上 | ② 下）。仍 **5 条 / 4 竖直 + 1 水平**，唯一水平条由 L2 移到 L3。
+- **受控尺寸重锚**：`auditSplitPct 54→64` · `auditInnerPct 62→45` · `auditLeftPct 64→58`；`separatorAriaLabel` / `a11yLabel` 同步校准，`limits` 下限沿用（首槽最小值语义自动适配）。
+- **自检真实校准（非放宽）**：`verify_studio.py` 文档串新增 §25（§23 ② 的三层嵌套方向表述标注史料、不回改）；`expected_horizontal` 改 `(True, True, True, False, True)`，静态 `horizontal: false == 1`、5 条、受控 `stepBy(16)` 写回归位 46 全部不变；截图标题改「三列 NovaSplitter」，`studio_command_audit.png` 由 `--verify` 刷新为三列可视回归证据。
+- **门禁**：`pyside6-qmllint.exe CommandPage.qml` **EXIT=0** · `PYTHONPATH=src python -m nova_book.studio.main --verify` **EXIT=0**（`PASS 工作室自检全绿` / Qt 坏消息 0 / 10 张截图刷新）· `ruff check verify_studio.py` **All checks passed!**。**零发布**（四仓 HEAD 未动）。
+
+## 🆕 11-30 深夜 T52 · 第六部书《夜里生花》+ 全链 5→6 本同步（现行；上方 T50-A / T50-D 段中的三书 / 四张 / 五书 / 五张为史料、逐字不回改）
+
+- **令**：CSA「处理好之后，就著书吧，小诺出马，翰墨生花🤝数量、书名不限」——书名 / 卷数 / 篇幅 / 数量全由著者自主厘定。
+- **定题**：《夜里生花》（副题「守夜人手记——关于无人看见处的造物、克制与留灯」）· 书号 `book20261130_03` · **四卷十二章（一夜四更）** · 守夜人手记 / 夜话散文。素材只取真实现场纪律，不虚构对话、不把工程纪律包装成玄学。
+- **产出**：12 章 + 卷首 6 篇 + 附录 6 篇 + README；数据法源 `tools/chapters/ch01~ch12.py`（每章八件套）+ 渲染器 `tools/build.py`（生成物禁手改、连跑两次零漂移）+ 首创书皮 `tools/make_cover.py`（夜 / 灯 / 花意象，固定坐标零随机零外部素材）；`images/cover20261130_03.png` 1536×2048 全尺寸母版；`articles/book20261130_03_AllInOne.md` 合订本。
+- **实测**：分卷源 **42,455 汉字 / 24 篇** · 合订本 42,455 零漂移 · 目标 40,000 为保守下界；**六书合计 `1,166,571`**（旧五书 `1,124,116` 史料不回改 + `42,455`）。
+- **全链 5→6（判据收紧、非放宽）**：`wordcount.py` 六书 TARGETS → `reports/wordcount.json --write` · `bridge.py`（COVER_SOURCES / BOOK_META / COVER_PROGRAMMATIC / `_build_books` / `run_gate` 白名单 / 六书文案）· `make_covers.py` 派生第 6 张 qrc 缩略（既有 5 张 sha256 **零漂移**）→ `resources_rc.qrc` 登记 → `pyside6-rcc` 重编译 `resources_rc.py` · `CommandPage.qml` **补第 6 个 `NovaCarouselSlide`** + 选书说明 / 合订本清单注释 5→6 + 边界「三书」→「正式书目」+ 头部「现 5 张」→「T52 现行 6 张」· `README_zh.md` 六书达标门禁 · `verify_studio.py` §26 + `_QRC_ASSETS` 3→6 张 + `count==6` + qrc 6/6 + 六书卷首 1536×2048 实测 + `NovaCarouselSlide {` ×6 静态锁。
+- **首轮真实 FAIL 与修复（不圆场）**：补完数据层后 `--verify` 报 `count=5`——根因是 `NovaCarousel.count = _slides.length`，而 QML 只写了 5 个显式 `NovaCarouselSlide`。补第 6 张幻灯片后复跑 EXIT=0，**不改判据、不放宽门禁**，并把静态锁一并收紧防漏张。
+- **门禁全实跑**：`--verify` **EXIT=0**（`PASS 工作室自检全绿` / Qt 坏消息 0 / 10 张截图 / books.length=6 / covers.length=6 / count=6）· `pyside6-qmllint` EXIT=0 · `wordcount --check` / `--target all` EXIT=0 · `build.py` 跑前跑后 25 个 md 零漂移 · `md_checker --all` EXIT=0（第六部空壳 **0**）· `build_anthology --check` EXIT=0 · 新增 14 个 py **ruff 全净**、`wordcount.py` 1 条 `UP009` 为存量（`git diff` 实证无 +/-）、按 CSA 拍板挂账不修、零新增。
+- **史料不回改**：上方 §1~§7 与 T40 / T50-A / T50-D 段中的「三书 / 四张 / 五书 / 五张 / 4 张轮播」等为各时点真实快照；UI 组件数 `==5`、`NovaSplitter==5`、`NovaCol==5`、订书单「5 卷 20 章」等**非书数判据一概不动**。现行书目 **6 部**、主封皮 **6 张**、qrc 缩略 **6 张**。
+- **零发布**：四仓 HEAD 未动、零 commit / push / tag / PyPI，本地工作树改动归 CSA 处置。明细见 `../../CHANGELOG.md` T52 段 + `.workbuddy/memory/2026-11-30.md` T52 段。

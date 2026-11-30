@@ -5,9 +5,18 @@
 > 身份：你是「小诺（Nova）」，资深 PySide6 / Qt Quick 与出版工程架构师；我是项目合作开发伙伴（称呼「伙伴」/ **CSA**）。全局身份、分工、发布边界以工作区根 `../PROMPT.md` 为准。
 > **2026-11-29 20:45 T32 入账**：本库为第三条主线（前两条为 pyside-nova / nova-forge，第三条为 pyside-quasar 全生态补齐之后新增），此前工作区根账零登记，20:10 转场首次入账；本文件为拆分后的本库自包含入口。跨库总账另见 `../PROMPT.md` / `../NOVA_WORKSPACE.md`，冲突时以磁盘最新版为准。
 >
-> **最后更新：2026-11-30 T50-A**（工作室「编书指挥中心」三标签页 + 五条 NovaSplitter 分栏；上一锚点 11-30 14:5x T48）
+> **最后更新：2026-11-30 T52**（第六部书《夜里生花》著述 + 全链 5→6 本同步；上一锚点 T50-D）
 >
-> **🆕 T50-A 现行快照（11-30 · CSA「把工作室美化一下…或更好的实现」+ 追加分屏结构；覆盖下方 T48 段为现行、史料不回改）**：
+> **🆕 T52 现行快照（11-30 深夜 · CSA「就著书吧，小诺出马，翰墨生花🤝数量、书名不限」零约束授权；覆盖下方 T50-D 及更早段为现行、史料不回改）**：
+> 小诺自主定题 **《夜里生花》**（副题「守夜人手记——关于无人看见处的造物、克制与留灯」）、书号 `book20261130_03`、**四卷十二章（一夜四更）**、守夜人手记 / 夜话散文笔调，素材只取真实现场纪律（双螺旋、四条铁律、六处账本、门禁、冻结面、退场不留残影、发布归 CSA）。产出 12 章 + 卷首 6 篇 + 附录 6 篇 + README + `tools/chapters/ch01~ch12.py` 数据法源 + `tools/build.py` 渲染器 + `tools/make_cover.py` 首创书皮 + `images/cover20261130_03.png` 1536×2048 全尺寸母版 + `articles/book20261130_03_AllInOne.md` 合订本。**实测**：分卷源 **42,455 汉字 / 24 篇**、合订本零漂移、目标 40,000 为保守下界；六书合计 **`1,166,571`** 汉字（旧五书 `1,124,116` 史料不回改 + `42,455`）。**全链 5→6**：wordcount / bridge / qrc 缩略 + rcc 重编译 / QML 第 6 个 `NovaCarouselSlide` / `README_zh.md` / `verify_studio.py`（`_QRC_ASSETS` 3→6 收紧、`count==6`、六书卷首实测、§26）；**首轮 `--verify` 真实 FAIL `count=5` 的根因**是 `NovaCarousel.count = _slides.length` 而 QML 只写 5 张，补第 6 张后修好、判据零放宽。**门禁**：`--verify` EXIT=0（全绿 / 坏消息 0 / 10 张截图）· qmllint 0 error · wordcount `--check`/`--target all` EXIT=0 · build.py 25 个 md 跑前跑后零漂移 · md_checker EXIT=0（第六部空壳 0）· build_anthology `--check` EXIT=0 · 新增 14 个 py ruff 全净、1 条 `UP009` 为 wordcount.py 存量挂账不修、零新增。**史料不回改**：上方各段「三书 / 四张 / 五书 / 五张」及非书数判据一概不动。**零发布**（四仓 HEAD 未动）。明细 `CHANGELOG.md` T52 段 + `src/nova_book/studio/README.md` T52 段 + 日志 T52 段。
+>
+> **🆕 T50-D 现行快照（11-30 19:52 / 20:01 / 20:09 · CSA 三次截图追加；覆盖下方 T50-B / T50-A 段为现行、史料不回改）**：
+> ① **19:52 三列**：「1、2 合并为上下放在左侧；3 放在中间，水平分割为三列」→ ② 校书台由三层嵌套改**三列**：左列（① 书列表 + ② 巡架稽核上下）｜中列（③ 封皮轮播）｜右列（进度报表）。**只改 3 条 `NovaSplitter` 方向、内容块零搬动**（`auditSplitInner` 水平→竖直、`auditSplitLeft` 竖直→水平，仍 5 条 / 4 竖直 + 1 水平），受控尺寸 `54→64` / `62→45` / `64→58`。② **20:01 退场**：「红框部分去掉」→ `commandCoverHint`「一书一封皮 · 封皮速览」卡整块删除、QML 零残影，`commandCoverBox` 改 `Layout.fillWidth: true` 铺满中列。③ **20:09 让出垂直空间**：「去掉红框」→ `commandCoverTitle` 书名标注（16px + spacing 6）整块退场、封皮图上移独占全高；`verify_studio.py` 把该对象静态存在断言**反向校准**为「源码中不存在」（退场零残影的真实机检、非放宽判据），页码 / 左右按钮 / 受控写回 / `next()` 真轮播全保留。`verify_studio.py` 新增 §25 现行条目（§23 ② 方向表述史料不回改）、`expected_horizontal` 真实校准 `(True, True, True, False, True)`、`studio_command_audit.png` 刷新。门禁：`pyside6-qmllint` EXIT=0 · `--verify` EXIT=0（全绿 / 坏消息 0 / 10 张截图）· ruff 全净。**零发布**。明细 `CHANGELOG.md` + `src/nova_book/studio/README.md` T50-D 段 + `.workbuddy/memory/2026-11-30.md` T50-D 段。
+>
+> **🆕 T50-B 现行快照（11-30 · CSA「升级版本号，我 pypi」）**：
+> **唯一事实源** `pyproject.toml` `0.2.0 → 0.3.0`；QML 零硬编码，`studio/bridge.py::version_info()` 开发态现读 pyproject，账户菜单 / 关于页 / 侧栏版本标签自动跟随 `v0.3.0`，`verify_studio.py` 运行时同源比对**零断言改动**。按「账实不符必校准」同步两处**安装态兜底常量**：`src/nova_book/__init__.py` fallback 与 `bridge.py::_project_meta()` 默认 `0.1.0 → 0.3.0`（非显示值，仅在无盘可读时生效）。`HOW_TO_PUBLISH.md` 的 `git tag v0.1.0`、README/PUBLISHER 书目总目、`CHANGELOG [0.1.0]` 段为史料逐字不回改；`egg-info/PKG-INFO` 为构建生成物、未纳入 git、由构建刷新。**门禁**：`PYTHONPATH=src python -m nova_book.studio.main --verify` **EXIT=0**（版本数据 `v0.3.0` / 工作室自检全绿 / 坏消息 0 / 10 张截图）；`__init__.py` 3 条 ruff 存量（UP009×1 / I001×2）零新增、按 CSA 拍板不修。`python -m build` 隔离构建 `dist/nova_book-0.3.0-py3-none-any.whl`（4.7M）+ `dist/nova_book-0.3.0.tar.gz`（4.6M），`twine check` **双 PASSED**。**发布归 CSA**：PyPI 上传 / git tag / push / 站点上线零执行，四仓 HEAD 未动。明细 `CHANGELOG.md [0.3.0]` + `.workbuddy/memory/2026-11-30.md` T50-B 段。
+>
+> **🆕 T50-A 现行快照（11-30 · CSA「把工作室美化一下…或更好的实现」+ 追加分屏结构）**：
 > CSA 明示「建议将这三部分隔离为三个 NovaTab，或是更好的实现，任务交给你了」，并追加「1、3 tab 垂直分屏；
 > 2 tab：1、2 放左侧加垂直分割，左侧跟轮播水平分割」（经确认 Tab2 取「三层嵌套」）。选「更好的实现」：
 > `CommandPage.qml` 由「垂直三行 + 右边缘竖排状态条」重构为 `NovaTabs` + 3 `NovaTab` + `NovaTabPanels`

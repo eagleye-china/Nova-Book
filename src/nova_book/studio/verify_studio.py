@@ -125,6 +125,58 @@
     信号判据由「第一条即成功」校准为「至少一条成功回执」（流水线本就允许
     watcher 去抖重排，上限 5 次），并在结果行逐项公示三子项真值与信号明细。
     连跑 5 次全绿，零失败信号。
+25. 〔CSA 11-30 19:52 追加 · ② 校书台改三列水平分割；§23 ② 的三层嵌套方向表述为史料、不回改〕
+    ① 令：CSA 截图红字标注 1/2/3 →「1、2 合并为上下放在左侧；3 放在中间；
+       水平分割为三列」；同批 20:01 追加「红框部分去掉」→ 中间列的
+       「一书一封皮 · 封皮速览」卡退场。现行三列 = 左列（① 书列表 +
+       ② 巡架稽核 上下堆叠）、中列（③ 封皮轮播独占铺满）、右列（进度报表）。
+    ② 实现只改 3 条 NovaSplitter 方向、**内容块零搬动**：
+       L1 `commandAuditSplitOuter` 竖直条（左两列区 | 右列），
+       L2 `commandAuditSplitInner` 由水平改竖直（左列 | 中列），
+       L3 `commandAuditSplitLeft` 由竖直改水平（① 上 | ② 下）。
+       仍为 5 条 NovaSplitter / 4 竖直 + 1 水平（唯一水平条由 L2 移到 L3）。
+    ③ 受控尺寸按三列重锚：`auditSplitPct` 54→64、`auditInnerPct` 62→45、
+       `auditLeftPct` 64→58；a11y 标签与 separatorAriaLabel 同步校准。
+    ④ 自检按新方向**真实校准** `expected_horizontal` =
+       (True, True, True, False, True)，静态 `horizontal: false == 1` 不变；
+       运行时逐条 count=2 / 尺寸非 0 / 方向一致 / `stepBy(16)` 写回归位 46。
+       `studio_command_audit.png` 由 `--verify` 刷新为三列可视回归证据。
+    ⑤ 20:01 同批退场：`commandCoverHint` 速览卡整块删除（QML 内零残影），
+       `commandCoverBox` 由固定 168px（`preferredWidth`/`min`/`max`）
+       改 `Layout.fillWidth: true` 铺满中列；`separatorAriaLabel` 同步校准为
+       「左列与封皮轮播分隔条」。自检原本无绑定该卡的断言，静态 5 条 /
+       受控写回 / 运行时方向判据**零放宽**，`--verify` EXIT=0。
+    ⑥ 20:09 同批追加：CSA「去掉红框，让出宝贵的垂直空间」→ 封皮轮播顶部
+       `commandCoverTitle` 书名标注（16px + spacing 6）整块退场，中列封皮图
+       上移独占全高。自检把该对象的静态存在断言**反向校准**为
+       「源码中不存在」（退场彻底 / 零残影的真实机检，非放宽判据），
+       页码 / 左右按钮 / 受控写回 / `next()` 真轮播判据全部保留。
+26. 〔CSA 11-30 深夜 T52 · 第六部书《夜里生花》著述 + 书数 5→6 全链真实校准〕
+    CSA「处理好之后，就著书吧，小诺出马，翰墨生花，数量、书名不限」零约束授权，
+    小诺自主定题《夜里生花》（守夜人手记）/ 四卷十二章 / 书号 book20261130_03。
+    书数 5→6 全链同步，判据逐项真实校准并**收紧**（非放宽）：
+      ① 数据层 bridge.py（COVER_SOURCES / BOOK_META / COVER_PROGRAMMATIC /
+         _build_books / run_gate 白名单 / TOOLS·TOOL_DOCS·FACILITIES 文案）；
+         wordcount.py 六书 TARGETS（第六部 40,000 为保守下界、实测 42,455）。
+      ② 资产层 make_cover.py 首创书皮 → make_covers.py 派生第 6 张 qrc 缩略
+         （既有 5 张 sha256 零漂移）→ resources_rc.qrc 登记 → pyside6-rcc 重编译。
+      ③ QML 层 CommandPage.qml 补第 6 个 NovaCarouselSlide（**首轮 --verify 真实
+         FAIL 的根因**：count = _slides.length，只写 5 张时运行时 count=5）、
+         选书说明与合订本清单注释 5→6、订单边界「三书」→「正式书目」。
+      ④ 自检层 _QRC_ASSETS 由 3 张扩到 6 张（收紧）、carousel count==6、
+         qrc 6/6 可读、covers/src/origin/asset 六值精确机检、六书卷首三件套
+         1536×2048 实测、carousel_static 新增 `NovaCarouselSlide {` ×6 静态锁。
+      ⑤ 账本层 wordcount.json --write 六书合计 1,166,571（旧五书 1,124,116
+         史料不回改 + 42,455）、合订本 articles/book20261130_03_AllInOne.md
+         与分卷源零漂移。
+    门禁：--verify EXIT=0（全绿 / 坏消息 0 / 10 张截图）· qmllint 0 error ·
+    wordcount --check / --target all EXIT=0 · build.py 跑前跑后 25 个 md 零漂移 ·
+    md_checker --all EXIT=0（第六部空壳 0）· build_anthology --check EXIT=0 ·
+    本轮新增 14 个 py ruff 全净、1 条 UP009 为 wordcount.py 存量（git diff 实证
+    无 +/-）、按 CSA 拍板挂账不修、零新增。
+    **史料不回改**：§11/§14/§16/§17/§22 等段中的「三书 / 四张 / 五书 / 五张」
+    均为各时点真实快照，另立本条为现行口径；UI 组件数 ==5 / 订书单 5卷20章
+    等非书数判据一概不动。**零发布**（四仓 HEAD 未动）。
 """
 from __future__ import annotations
 
@@ -159,10 +211,13 @@ _QRC_ASSETS = (
     ":/nova_book/studio/icons/nova-studio.png",
     ":/nova_book/studio/icons/nova-studio-mark.png",
     ":/nova_book/studio/icons/nova-studio.ico",
-    # 一书一封皮：make_covers.py 派生 / 程序化绘制的主封皮（现 5 张），qrc 内存资源
+    # 一书一封皮：make_covers.py 派生 / 程序化绘制的主封皮（T52 现行 6 张），qrc 内存资源
     ":/nova_book/studio/images/cover20261127_01.png",
     ":/nova_book/studio/images/cover20261128_01.png",
     ":/nova_book/studio/images/cover20261129_01.png",
+    ":/nova_book/studio/images/cover20261130_01.png",
+    ":/nova_book/studio/images/cover20261130_02.png",
+    ":/nova_book/studio/images/cover20261130_03.png",
     # T33 小诺头像（账户入口 + 账户菜单，qrc 内存资源）
     ":/nova_book/studio/images/nova-avatar.svg",
 )
@@ -499,7 +554,7 @@ def run() -> int:
                    "commandAuditSplitInner", "commandAuditSplitLeft",
                    "commandPublishSplit")
     splits = [root.findChild(QObject, n) for n in split_names]
-    expected_horizontal = (True, True, False, True, True)
+    expected_horizontal = (True, True, True, False, True)
     split_static = (
         cmd_src.count("NovaSplitter {") == 5
         and cmd_src.count('unit: "percent"') == 5
@@ -507,7 +562,7 @@ def run() -> int:
         and cmd_src.count("before: Item {") == 5
         and cmd_src.count("after: Item {") == 5
         and all(n in cmd_src for n in split_names)
-        and cmd_src.count("horizontal: false") == 1     # 仅 L2 水平条
+        and cmd_src.count("horizontal: false") == 1     # 仅 L3 水平条（左列内部上下）
     )
     split_runtime = all(o is not None for o in splits) and all(
         int(o.property("count") or 0) == 2
@@ -574,47 +629,52 @@ def run() -> int:
     print(f"  {'PASS' if narrow_ok else 'FAIL'} ② 三书信息在书名下方 · 容器在位"
           f" · 进度条固定 96px 收窄 · delegate 结构源码机检")
 
-    # ③ 一书一封皮：5 张 qrc 内存资源 + 受控写回 + 左右按钮 + 书名标注
+    # ③ 一书一封皮：6 张 qrc 内存资源 + 受控写回 + 左右按钮 + 书名标注
+    #    T52（11-30 深夜著第六部《夜里生花》）书数由 5 → 6，判据逐项真实校准、
+    #    并补全第六部全链校验（更严格，非放宽）。UI 组件数 / 订书单规格的 == 5 不动。
     carousel = root.findChild(QObject, "commandCoverCarousel")
     covers = facade.covers
     qrc_urls = [c["url"].replace("qrc:", ":") for c in covers]
-    qrc_readable = len(qrc_urls) == 5 and all(QFile(u).exists() for u in qrc_urls)
+    qrc_readable = len(qrc_urls) == 6 and all(QFile(u).exists() for u in qrc_urls)
     carousel_runtime = (
         carousel is not None
-        and int(carousel.property("count") or 0) == 5
+        and int(carousel.property("count") or 0) == 6
         and bool(carousel.property("autoRunning"))
         and float(carousel.property("width") or 0) < float(carousel.property("height") or 0)
     )
     cover_data_ok = (
-        len(covers) == 5
+        len(covers) == 6
         and all(c["url"].startswith("qrc:/nova_book/studio/images/") for c in covers)
-        and [c["bookId"] for c in covers] == ["book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02"]
+        and [c["bookId"] for c in covers] == ["book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03"]
         and all(c["bookTitle"] for c in covers)
         # T40 命名归一：src 精确等于 ASCII 主封皮名，书目录与封皮同名对应；
-        # origin 区分程序化（3 张）/ CSA（2 张），两处目录同名、零臆造。
+        # origin 区分程序化（4 张）/ CSA（2 张），两处目录同名、零臆造。
+        # 第六部 cover20261130_03 为程序化首创书皮，origin=generated。
         and [c["src"] for c in covers] == [
             "images/cover20261127_01.png", "images/cover20261128_01.png",
             "images/cover20261129_01.png", "images/cover20261130_01.png",
-            "images/cover20261130_02.png"]
-        and [c["origin"] for c in covers] == ["generated", "csa", "csa", "generated", "generated"]
+            "images/cover20261130_02.png", "images/cover20261130_03.png"]
+        and [c["origin"] for c in covers] == ["generated", "csa", "csa", "generated", "generated", "generated"]
         and [c["asset"] for c in covers] == [
             "resources/images/cover20261127_01.png",
             "resources/images/cover20261128_01.png",
             "resources/images/cover20261129_01.png",
             "resources/images/cover20261130_01.png",
-            "resources/images/cover20261130_02.png"]
+            "resources/images/cover20261130_02.png",
+            "resources/images/cover20261130_03.png"]
         and "COVER_BACKUPS" in bridge_src
         and "COVER_PROGRAMMATIC" in bridge_src
-        and "NovaCarousel {" in cmd_src and "NovaCarouselSlide {" in cmd_src
+        and "NovaCarousel {" in cmd_src
+        and cmd_src.count("NovaCarouselSlide {") == 6   # T52：5→6 真实校准，收紧判据防漏张
         and "COVER_SOURCES" in bridge_src
     )
-    # 轮播「真正实现」：受控写回 + 显式左右按钮 + 页码/书名标注（源码机检）
+    # 轮播「真正实现」：受控写回 + 显式左右按钮 + 页码（书名标注 CSA 20:09 退场）
     carousel_static = (
         "onUpdateModelValue: function(name)" in cmd_src
         and 'objectName: "commandCoverPrev"' in cmd_src
         and 'objectName: "commandCoverNext"' in cmd_src
         and 'objectName: "commandCoverLabel"' in cmd_src   # 页码
-        and 'objectName: "commandCoverTitle"' in cmd_src   # 对应书名
+        and 'objectName: "commandCoverTitle"' not in cmd_src  # 20:09 书名标注退场，让出垂直空间
         and 'objectName: "commandCoverBar"' in cmd_src     # 底部叠加控制条
         and "coverCarousel.previous()" in cmd_src
         and "coverCarousel.next()" in cmd_src
@@ -634,8 +694,8 @@ def run() -> int:
     cnt = int(carousel.property("count") or 0) if carousel is not None else -1
     auto = bool(carousel.property("autoRunning")) if carousel is not None else False
     print(f"  {'PASS' if cover_ok else 'FAIL'} ③ 一书一封皮 {len(covers)} 张 · qrc"
-          f" {sum(1 for u in qrc_urls if QFile(u).exists())}/5 可读 · count={cnt}"
-          f" · autoRunning={auto} · 左右按钮/页码 + 书名标注"
+          f" {sum(1 for u in qrc_urls if QFile(u).exists())}/6 可读 · count={cnt}"
+          f" · autoRunning={auto} · 左右按钮/页码 + 书名标注已退场（20:09）"
           f" · 受控写回后 currentIndex {idx0}→{idx1} 真轮播")
 
     # ④ 卷首三件套 + 00_封面.md 引用 images/ 全尺寸原图（17:20 分工 / 17:37 归一）
@@ -653,6 +713,7 @@ def run() -> int:
         "book20261129_01": nb_root / "books" / "book20261129_01" / "00-卷首",
         "book20261130_01": nb_root / "books" / "book20261130_01" / "00-卷首",
         "book20261130_02": nb_root / "books" / "book20261130_02" / "00-卷首",
+        "book20261130_03": nb_root / "books" / "book20261130_03" / "00-卷首",
     }
     trio = ("00_封面.md", "01_扉页.md", "02_版权页.md")
     trio_ok = all((d / n).is_file() for d in vol.values() for n in trio)
@@ -662,6 +723,7 @@ def run() -> int:
         "book20261129_01": "images/cover20261129_01.png",
         "book20261130_01": "images/cover20261130_01.png",
         "book20261130_02": "images/cover20261130_02.png",
+        "book20261130_03": "images/cover20261130_03.png",
     }
     cover_ref_ok = True
     full_ok = True
@@ -701,7 +763,7 @@ def run() -> int:
         for f in (nb_root / "images").iterdir() for ch in f.name
     )
     quartet_ok = trio_ok and cover_ref_ok and full_ok and backup_ok and no_cjk
-    print(f"  {'PASS' if quartet_ok else 'FAIL'} ④ 五书卷首三件套齐备"
+    print(f"  {'PASS' if quartet_ok else 'FAIL'} ④ 六书卷首三件套齐备"
           f" · 00_封面.md 引用 cover<日期>_<序号>.png 全尺寸原图（纯 ASCII）"
           f" · 实测 {' / '.join(dims)}"
           f" · 备用 2 张零引用 · images/ 零中文名")
@@ -978,7 +1040,7 @@ def run() -> int:
     qeval(root, 'command.activeStep = "audit"')
     spin(220)
     _grab(root, SHOT_COMMAND_AUDIT)
-    print(f"== 截图（② 校书台 · 三层 NovaSplitter）：{SHOT_COMMAND_AUDIT.name} ==")
+    print(f"== 截图（② 校书台 · 三列 NovaSplitter：1+2 左 / 3 中 / 报表右）：{SHOT_COMMAND_AUDIT.name} ==")
     qeval(root, 'command.activeStep = "publish"')
     spin(220)
     _grab(root, SHOT_COMMAND_PUBLISH)

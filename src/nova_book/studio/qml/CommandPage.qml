@@ -19,7 +19,7 @@
 // 从 CSA 原图派生缩略图进 resources/images/，运行时只读 qrc:/，零磁盘读取。
 //
 // CSA 11-29 16:46 改判：① 「封皮首创」默认勾选（每部书都由小诺创建主封皮）；
-// ② 封皮收束为「一书一封皮」（现 5 张，随书数增长）（book2026XXXX_XX ↔ cover2026XXXX_XX 同名对应，见 COVER_SOURCES），
+// ② 封皮收束为「一书一封皮」（T52 现行 6 张，随书数增长）（book2026XXXX_XX ↔ cover2026XXXX_XX 同名对应，见 COVER_SOURCES），
 //    每张明确对应一部书籍，书名由 studio.covers[].bookTitle 标注；
 // ③ **轮播根因修复**：NovaCarousel 受控（坑位 22）只 emit updateModelValue、
 //    不自写 modelValue，宿主缺写回 → currentIndex 恒 0、strip 永不平移，
@@ -53,7 +53,7 @@
 //      draftMd / auditMd / publishMd 与按 gateId 分流逻辑零改动。
 //   ③ 顺带美化：表单行高 56→64、按钮行 32→40、封皮轮播 116→168、
 //      进度条 64→96、出书选书由 5 钮挤一行改竖排列表、③ 初始报表补
-//      五书合订本清单；每面板新增「工序标题 + 副题 + 状态胶囊」头部，
+//      六书合订本清单（T52 由 5→6 校准）；每面板新增「工序标题 + 副题 + 状态胶囊」头部，
 //      工序名不再只靠报表内 Markdown 大标题承重。
 //   ④ 全部 objectName / 函数名 / 属性名保持兼容，自检口径按新结构真实
 //      重写（verify_studio.py §22），禁以放宽断言圆场。
@@ -90,14 +90,14 @@ Item {
         + "- 指令单先在 NovaDialog 里以 Markdown 预览，**点「确定并下单」才落盘**为\n"
         + "  `directives/orderYYYYMMDDhhmmss.md`；取消 / ESC / 点遮罩一律**零落盘**。\n"
         + "- 小诺监视 `directives/`，发现新订单即登记、著书（工单骨架），台账 `registry.json`。\n"
-        + "- 订单产物不写 `books/`、不计入三书汉字账本；commit / push / tag / PyPI / 站点全部归 CSA。\n"
+        + "- 订单产物不写 `books/`、不计入正式书目汉字账本；commit / push / tag / PyPI / 站点全部归 CSA。\n"
     )
     property string auditMd: ""
     property string publishMd: (
         "# ③ 出书 · 合订成书\n\n"
         + "> 对应 `scripts/build_book.py`，结果在本页右侧以 Markdown 呈现。\n\n"
         + "## 操作\n\n"
-        + "1. 左侧选书（book20261127_01 / book20261128_01 / book20261129_01 / book20261130_01 / book20261130_02）。\n"
+        + "1. 左侧选书（book20261127_01 / book20261128_01 / book20261129_01 / book20261130_01 / book20261130_02 / book20261130_03）。\n"
         + "2. 点「合订本构建 · 预演」查看将执行的命令与边界。\n"
         + "3. **二次确认**「确认执行」后才会真正运行 `build_book.py --fast --no-docx`。\n\n"
         + "## 边界\n\n"
@@ -114,9 +114,9 @@ Item {
     property string activeStep: "draft"   // "draft" | "audit" | "publish"
     // 五条 NovaSplitter 的受控尺寸（percent；组件只 emit updateModelValue，宿主写回）
     property real draftSplitPct: 46     // ① 编书：表单 | 指令单报表
-    property real auditSplitPct: 54     // ② 校书台：左侧区 | 进度报表
-    property real auditInnerPct: 62     // ② 左侧区：上(书列表+巡检) | 下(封皮轮播)
-    property real auditLeftPct: 64      // ② 上区：书列表 | 巡架稽核
+    property real auditSplitPct: 64     // ② 校书台 L1：左两列区 | 右列(进度报表)
+    property real auditInnerPct: 45     // ② 校书台 L2：左列(1+2 上下) | 中列(3 封皮)
+    property real auditLeftPct: 58      // ② 校书台 L3：① 书列表(上) | ② 巡架稽核(下)
     property real publishSplitPct: 46   // ③ 出书：选书+确认 | 构建报表
 
     // 订书单二次确认（CSA 19:22）：打开对话框瞬间快照要素，确认时用快照，
@@ -154,7 +154,7 @@ Item {
         lines.push("- 巡检只读，不改账本、不发布；结果**就在本页**以 Markdown 呈现。\n")
         root.auditMd = lines.join("")
 
-        // ③ 出书初始报表补五书合订本清单（本轮美化：面板全高，初始信息不空；
+        // ③ 出书初始报表补六书合订本清单（T52 由 5→6 校准，清单由账本动态派生；本轮美化：面板全高，初始信息不空；
         // 全部由 reports/wordcount.json 派生，零编造、零虚报）。
         var pub = [
             "\n## 合订本清单（账本现读）\n\n",
@@ -865,11 +865,11 @@ Item {
                                     objectName: "commandAuditSplitOuter"
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    horizontal: true                 // L1 竖直条：左侧区 | 进度报表
+                                    horizontal: true                 // L1 竖直条：左两列区 | 右列(进度报表)
                                     unit: "percent"
                                     modelValue: root.auditSplitPct
                                     limits: [320, 0]
-                                    separatorAriaLabel: "校书台左侧区与进度报表分隔条"
+                                    separatorAriaLabel: "校书台左两列区与进度报表分隔条"
                                     a11yLabel: "校书台主分栏"
                                     onUpdateModelValue: function(v) { root.auditSplitPct = v }
 
@@ -879,12 +879,12 @@ Item {
                                             id: auditSplitInner
                                             objectName: "commandAuditSplitInner"
                                             anchors.fill: parent
-                                            horizontal: false            // L2 水平条：上(1+2) | 下(封皮轮播)
+                                            horizontal: true            // L2 竖直条：左列(1+2 上下) | 中列(3 封皮)
                                             unit: "percent"
                                             modelValue: root.auditInnerPct
                                             limits: [150, 0]
-                                            separatorAriaLabel: "书列表与封皮轮播分隔条"
-                                            a11yLabel: "校书台上下分栏"
+                                            separatorAriaLabel: "左列与封皮轮播分隔条"
+                                            a11yLabel: "校书台三列内分栏"
                                             onUpdateModelValue: function(v) { root.auditInnerPct = v }
 
                                             before: Item {
@@ -893,12 +893,12 @@ Item {
                                                     id: auditSplitLeft
                                                     objectName: "commandAuditSplitLeft"
                                                     anchors.fill: parent
-                                                    horizontal: true     // L3 竖直条：书列表(1) | 巡架稽核(2)
+                                                    horizontal: false    // L3 水平条：① 书列表(上) | ② 巡架稽核(下)
                                                     unit: "percent"
                                                     modelValue: root.auditLeftPct
                                                     limits: [170, 0]
-                                                    separatorAriaLabel: "编书进度与巡架稽核分隔条"
-                                                    a11yLabel: "校书台上区分栏"
+                                                    separatorAriaLabel: "书列表与巡架稽核分隔条"
+                                                    a11yLabel: "校书台左列上下分栏"
                                                     onUpdateModelValue: function(v) { root.auditLeftPct = v }
 
                                                     before: Item {
@@ -1006,32 +1006,12 @@ Item {
                                                     spacing: NovaTheme.spacingM
                                                     Item {
                                                         objectName: "commandCoverBox"
-                                                        Layout.preferredWidth: 168
-                                                        Layout.minimumWidth: 140
-                                                        Layout.maximumWidth: 210
+                                                        Layout.fillWidth: true
                                                         Layout.fillHeight: true
 
                                                         ColumnLayout {
                                                             anchors.fill: parent
                                                             spacing: 6
-
-                                                            // 对应书名：每张图片明确对应一部书籍
-                                                            Text {
-                                                                objectName: "commandCoverTitle"
-                                                                Layout.fillWidth: true
-                                                                Layout.preferredHeight: 16
-                                                                text: {
-                                                                    var n = studio.covers.length
-                                                                    var i = Math.min(Math.max(coverCarousel.currentIndex, 0),
-                                                                                     Math.max(0, n - 1))
-                                                                    return n > 0 ? "《" + studio.covers[i].bookTitle + "》" : ""
-                                                                }
-                                                                font.family: NovaTheme.fontFamily
-                                                                font.pixelSize: NovaTheme.fontXS
-                                                                color: root.coverFirst ? NovaTheme.warning : NovaTheme.textColor
-                                                                elide: Text.ElideRight
-                                                                horizontalAlignment: Text.AlignHCenter
-                                                            }
 
                                                             Item {
                                                                 Layout.fillWidth: true
@@ -1073,6 +1053,10 @@ Item {
                                                                     NovaCarouselSlide {
                                                                         name: studio.covers.length > 4 ? studio.covers[4].bookId : "cover20261130_02"
                                                                         imgSrc: studio.covers.length > 4 ? studio.covers[4].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 5 ? studio.covers[5].bookId : "cover20261130_03"
+                                                                        imgSrc: studio.covers.length > 5 ? studio.covers[5].url : ""
                                                                     }
                                                                 }
 
@@ -1125,46 +1109,6 @@ Item {
                                                                         }
                                                                     }
                                                                 }
-                                                            }
-                                                        }
-                                                    }
-                                                    // 封皮速览：一书一封皮，书号 ↔ 主封皮同名对应（账本现读）
-                                                    NovaCard {
-                                                        id: coverHintCard
-                                                        objectName: "commandCoverHint"
-                                                        Layout.fillWidth: true
-                                                        Layout.fillHeight: true
-                                                        flat: true
-                                                        elevated: false
-                                                        bordered: true
-                                                        NovaCardSection {
-                                                            width: coverHintCard.width
-                                                            height: coverHintCard.height
-                                                            padding: NovaTheme.spacingM
-                                                            ColumnLayout {
-                                                                width: parent.width
-                                                                height: parent.height
-                                                                spacing: NovaTheme.spacingS
-                                                                Text {
-                                                                    text: "一书一封皮 · 封皮速览"
-                                                                    font.family: NovaTheme.fontFamily
-                                                                    font.pixelSize: NovaTheme.fontM
-                                                                    font.weight: Font.DemiBold
-                                                                    color: NovaTheme.textColor
-                                                                }
-                                                                Repeater {
-                                                                    model: studio.covers
-                                                                    delegate: Text {
-                                                                        required property var modelData
-                                                                        Layout.fillWidth: true
-                                                                        text: "《" + modelData.bookTitle + "》 · " + modelData.bookId
-                                                                        font.family: NovaTheme.fontFamily
-                                                                        font.pixelSize: NovaTheme.fontS
-                                                                        color: NovaTheme.textMuted
-                                                                        elide: Text.ElideRight
-                                                                    }
-                                                                }
-                                                                Item { Layout.fillHeight: true }
                                                             }
                                                         }
                                                     }

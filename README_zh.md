@@ -18,7 +18,7 @@
 
 ```bash
 python scripts/wordcount.py --check          # 账实一致（防虚报）
-python scripts/wordcount.py --target all     # 五书达标门禁
+python scripts/wordcount.py --target all     # 六书达标门禁
 python scripts/md_checker.py --all           # 书稿零空壳扫描
 python scripts/build_book.py --book book20261129_01 --fast --no-docx
 ```
@@ -26,3 +26,5 @@ python scripts/build_book.py --book book20261129_01 --fast --no-docx
 ## 协议
 
 MIT License。
+
+<p align="center"><sub>如果这个项目帮到你，欢迎 <a href="https://ifdian.net/a/eagleye168600">请我喝杯咖啡</a> ☕ —— 完全自愿，不设任何回报。</sub></p>

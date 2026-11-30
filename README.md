@@ -50,3 +50,5 @@ python scripts/md_checker.py --all
 ## 📜 开源协议
 
 MIT License。著者署名与本书内容许可相互独立，详见 [LICENSE](LICENSE) 与 [PUBLISHER.md](PUBLISHER.md)。
+
+<p align="center"><sub>如果这个项目帮到你，欢迎 <a href="https://ifdian.net/a/eagleye168600">请我喝杯咖啡</a> ☕ —— 完全自愿，不设任何回报。</sub></p>

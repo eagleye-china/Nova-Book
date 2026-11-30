@@ -65,6 +65,7 @@ COVER_SOURCES = [
     ("cover20261129_01.png", "book20261129_01"),
     ("cover20261130_01.png", "book20261130_01"),
     ("cover20261130_02.png", "book20261130_02"),
+    ("cover20261130_03.png", "book20261130_03"),
 ]
 COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
 
@@ -75,7 +76,7 @@ COVER_ASSET_REL = "images"
 COVER_GENERATED_FULL = "cover20261127_01.png"
 # 非 CSA 资产（程序化生成）的封皮：供 covers() 的 origin 如实登记，零臆造。
 # 与上面单值不同——cover20261130_01 由 book20261130_01/tools/make_cover.py 首创，不需本脚本重绘。
-COVER_PROGRAMMATIC = ("cover20261127_01.png", "cover20261130_01.png", "cover20261130_02.png")
+COVER_PROGRAMMATIC = ("cover20261127_01.png", "cover20261130_01.png", "cover20261130_02.png", "cover20261130_03.png")
 # 备用封皮（未使用，命名 = 同日 _02），零引用、留作后备
 COVER_BACKUPS = ("cover20261128_02.png", "cover20261129_02.png")
 
@@ -113,6 +114,12 @@ BOOK_META = {
         "volumes": "五卷 · 20 章",
         "accent": "#3FB8AF",
     },
+    "book20261130_03": {
+        "title": "夜里生花",
+        "subtitle": "守夜人手记——关于无人看见处的造物、克制与留灯",
+        "volumes": "四卷 · 12 章",
+        "accent": "#D9A441",
+    },
 }
 
 # 工具台清单：只登记磁盘上真实存在的脚本，命令只读/幂等，零发布动作。
@@ -121,14 +128,14 @@ TOOLS = [
         "id": "wordcheck",
         "name": "字数账实机检",
         "icon": "count",
-        "desc": "五书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
+        "desc": "六书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
         "cmd": "wordcount.py --check",
     },
     {
         "id": "target",
         "name": "达标门禁",
         "icon": "target",
-        "desc": "五书目标字数硬门禁（--target all），未达标 exit 1。",
+        "desc": "六书目标字数硬门禁（--target all），未达标 exit 1。",
         "cmd": "wordcount.py --target all",
     },
     {
@@ -164,7 +171,7 @@ TOOL_DOCS = {
     ),
     "target": (
         "## 达标门禁\n\n"
-        "对五本书分别执行目标字数硬门禁：book20261127_01 ≥ 50,000、book20261128_01 ≥ 700,000、book20261129_01 ≥ 100,000、book20261130_01 ≥ 65,000、book20261130_02 ≥ 65,000。\n\n"
+        "对六本书分别执行目标字数硬门禁：book20261127_01 ≥ 50,000、book20261128_01 ≥ 700,000、book20261129_01 ≥ 100,000、book20261130_01 ≥ 65,000、book20261130_02 ≥ 65,000、book20261130_03 ≥ 40,000（篇幅由著者自主厘定、以实测为准）。\n\n"
         "- 未达标 EXIT=1，达标 EXIT=0\n"
         "- 绝不虚报、不注水、不以字符数冒充字数\n"
     ),
@@ -172,7 +179,7 @@ TOOL_DOCS = {
         "## 空壳扫描\n\n"
         "`md_checker.py --all` 扫描全库 Markdown：空壳文件、标题层级、表格合法性。\n\n"
         "- 通过：零空壳、EXIT=0\n"
-        "- 覆盖范围：五本书 + articles/ + docs/\n"
+        "- 覆盖范围：六本书 + articles/ + docs/\n"
     ),
     "anthology": (
         "## 合订本幂等\n\n"
@@ -211,7 +218,7 @@ COMMAND_GATES = {
         "script": SCRIPTS_DIR / "md_checker.py",
         "args": ["--all"],
         "readonly": True,
-        "doc": "扫描全库 Markdown（五书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
+        "doc": "扫描全库 Markdown（六书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
     },
     "buildbook": {
         "name": "合订本构建",
@@ -233,7 +240,7 @@ FACILITIES = [
     {"name": "报表查看器", "path": "scripts/build_book_viewer", "role": "NovaCard + NovaMarkdown", "icon": "info"},
     {"name": "工作室资源", "path": "src/nova_book/resources", "role": "qrc 内存资源 · 徽标/图标/封皮轮播", "icon": "target"},
     {"name": "订书台", "path": "directives", "role": "订书单落盘 · registry 台账 · 著书骨架", "icon": "directive"},
-    {"name": "五部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
+    {"name": "六部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
 ]
 
 # 工作树变更历史（来自当日日志史实，非实时 git 状态；发布归 CSA）。
@@ -286,7 +293,7 @@ class StudioBridge:
 
     def _build_books(self) -> list[dict]:
         out: list[dict] = []
-        for book_id in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02"):
+        for book_id in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03"):
             row = self._ledger.get(book_id)
             if not isinstance(row, dict):
                 continue
@@ -403,7 +410,7 @@ class StudioBridge:
         if gate_id in COMMAND_GATES:
             g = COMMAND_GATES[gate_id]
             script = g["script"]
-            book = arg if arg in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02") else "book20261127_01"
+            book = arg if arg in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03") else "book20261127_01"
             args = [a.replace("{book}", book) for a in g["args"]]
             name = g["name"]
             cmd_text = g["cmd"].replace("{book}", book)
