@@ -1,10 +1,11 @@
 // src/nova_book/studio/qml/CommandPage.qml
-// 编书指挥中心（工作室默认首页）· 垂直三行三道工序（CSA 11-29 14:32 拍板）：
+// 编书指挥中心（工作室默认首页）· 三道工序（CSA 11-29 14:32 拍板）：
 //   ① 编书 —— 下达编书指令，指令单以 Markdown 呈现
 //   ② 校书台 —— 巡架稽核：md_checker 设施巡检 + 编书进度情况，结果以 Markdown 呈现
 //   ③ 出书 —— build_book 合订成书，结果以 Markdown 呈现
-// 每行 = 一张 NovaCard（整行宽），行内「左操作面板 + 右 NovaMarkdown 报表」。
-// 三行各自独立报表（draftMd / auditMd / publishMd）与状态条，loadResult 按 gateId 分流。
+// 〔史料 11-29：每行 = 一张 NovaCard（整行宽），行内「左操作面板 + 右 NovaMarkdown
+//   报表」，三行垂直堆叠、行间 spacingM。11-30 17:28 已改为三标签页（见下条），不回改。〕
+// 三页各自独立报表（draftMd / auditMd / publishMd）与状态胶囊，loadResult 按 gateId 分流。
 //
 // CSA 11-29 15:04 打磨（本轮）：三个状态标签从「卡片右上角横条」改为
 // 「右边缘细长竖排状态条」，并删掉每行顶部 26px 标题行，让出约 100px 垂直空间
@@ -18,7 +19,7 @@
 // 从 CSA 原图派生缩略图进 resources/images/，运行时只读 qrc:/，零磁盘读取。
 //
 // CSA 11-29 16:46 改判：① 「封皮首创」默认勾选（每部书都由小诺创建主封皮）；
-// ② 封皮收束为「一书一封皮」3 张（cover001/002/003 ↔ book001/002/003），
+// ② 封皮收束为「一书一封皮」（现 5 张，随书数增长）（book2026XXXX_XX ↔ cover2026XXXX_XX 同名对应，见 COVER_SOURCES），
 //    每张明确对应一部书籍，书名由 studio.covers[].bookTitle 标注；
 // ③ **轮播根因修复**：NovaCarousel 受控（坑位 22）只 emit updateModelValue、
 //    不自写 modelValue，宿主缺写回 → currentIndex 恒 0、strip 永不平移，
@@ -33,9 +34,30 @@
 //
 // 库组件优先（Dogfooding）：NovaCard / NovaCardSection / NovaInput / NovaBtn /
 // NovaCheckbox / NovaCarousel / NovaCarouselSlide / NovaChip / NovaIcon /
-// NovaMarkdown / NovaRow / NovaCol / NovaDialog / NovaTheme；
-// 竖条是工作室特定展示元素，用 NovaTheme 令牌绘制。
+// NovaMarkdown / NovaRow / NovaCol / NovaDialog / NovaTheme / NovaTabs /
+// NovaTab / NovaTabPanels / NovaTabPanel；
+// 〔史料 11-29 15:04：竖条曾是工作室特定展示元素，用 NovaTheme 令牌绘制。
+//   11-30 17:28 三标签页改造后已退场，见下条，史料不回改。〕
 // 边界：订单产物只写 directives/，不写 books/、不计入三书汉字账本、零发布动作（归 CSA）。
+//
+// ══ CSA 11-30 17:28 授权覆盖（「把咱们的工作室美化一下，建议将这三部分
+//    隔离为三个 NovaTab，或是更好的实现，任务交给你了」）════════════════
+// 旧「垂直三行三工序」（11-29 14:32 拍板）与「右边缘细长竖排状态条」
+// （11-29 15:04 拍板）由本轮 CSA 明示授权覆盖，**史料不回改、另立本条**：
+//   ① 三道工序隔离为三个标签页 —— 库组件 NovaTabs（3 × NovaTab）+
+//      NovaTabPanels（3 × NovaTabPanel 条带平移），同一受控键
+//      root.activeStep 双向同步；任一时刻只呈现一道工序，面板全高
+//      （旧三行各约 150~230px → 现约 560~640px，表单 / 报表不再互相挤）。
+//   ② 三根右边缘竖条退场，状态改为每面板头部的横向 NovaChip 胶囊；
+//      setChip 的 filled / outlined 恒互斥判据原样保留；三份独立报表
+//      draftMd / auditMd / publishMd 与按 gateId 分流逻辑零改动。
+//   ③ 顺带美化：表单行高 56→64、按钮行 32→40、封皮轮播 116→168、
+//      进度条 64→96、出书选书由 5 钮挤一行改竖排列表、③ 初始报表补
+//      五书合订本清单；每面板新增「工序标题 + 副题 + 状态胶囊」头部，
+//      工序名不再只靠报表内 Markdown 大标题承重。
+//   ④ 全部 objectName / 函数名 / 属性名保持兼容，自检口径按新结构真实
+//      重写（verify_studio.py §22），禁以放宽断言圆场。
+//   ⑤ 账实校准：所有「本行右侧 / 对应行」文案改「本页右侧 / 对应页」。
 // qmllint disable unqualified
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -48,20 +70,20 @@ Item {
     id: root
     clip: true
 
-    // ── 三行各自独立的 Markdown 报表（结果就近以 md 显示）────────
+    // ── 三页各自独立的 Markdown 报表（结果就近以 md 显示）────────
     property string draftMd: (
         "# 编书指挥中心 · ① 编书\n\n"
         + "> 小诺（Nova）AI 出版社 · 著者唯一署名小诺（Nova）\n\n"
         + "在左侧填写书名 / 目标字数 / 著者 / 卷篇结构 / 要求描述，点「下达编书指令」，\n"
-        + "生成的**指令单**即在本行右侧以 Markdown 呈现。\n\n"
+        + "生成的**指令单**即在本页右侧以 Markdown 呈现。\n\n"
         + "## 填写示例\n\n"
         + "- 书名：`智慧工厂`　·　目标字数：`100000`\n"
         + "- 著者：`小诺（Nova）`（唯一署名）　·　卷 / 篇结构：`五卷 · 20 章`\n"
         + "- 要求描述：`准确 · 正确 · 极致`\n"
-        + "- 「封皮首创」**默认勾选**：小诺为每部书创建主封皮（cover001/002/003）；\n"
+        + "- 「封皮首创」**默认勾选**：小诺为每部书创建主封皮（著书日期_序号）；\n"
         + "  不勾选则沿用既有封皮。\n\n"
         + "## 三道工序\n\n"
-        + "- **① 编书**：下达编书指令（本行）。\n"
+        + "- **① 编书**：下达编书指令（本页）。\n"
         + "- **② 校书台**：`md_checker.py --all` 巡架 + 编书进度情况，结果以 md 显示。\n"
         + "- **③ 出书**：`build_book.py` 合订成书，结果以 md 显示。\n\n"
         + "## 边界\n\n"
@@ -73,9 +95,9 @@ Item {
     property string auditMd: ""
     property string publishMd: (
         "# ③ 出书 · 合订成书\n\n"
-        + "> 对应 `scripts/build_book.py`，结果在本行右侧以 Markdown 呈现。\n\n"
+        + "> 对应 `scripts/build_book.py`，结果在本页右侧以 Markdown 呈现。\n\n"
         + "## 操作\n\n"
-        + "1. 左侧选书（book001 / book002 / book003）。\n"
+        + "1. 左侧选书（book20261127_01 / book20261128_01 / book20261129_01 / book20261130_01 / book20261130_02）。\n"
         + "2. 点「合订本构建 · 预演」查看将执行的命令与边界。\n"
         + "3. **二次确认**「确认执行」后才会真正运行 `build_book.py --fast --no-docx`。\n\n"
         + "## 边界\n\n"
@@ -84,9 +106,18 @@ Item {
     )
     property string activeGate: ""
     property bool buildArmed: false
-    property string buildBook: "book001"
+    property string buildBook: "book20261127_01"
     property int directiveCount: 0
     property bool coverFirst: true    // 封皮首创（CSA 16:46 默认勾选）· 每部书都由小诺创建主封皮
+    // 三标签页受控键（CSA 11-30 17:28）：NovaTabs 与 NovaTabPanels 共用，
+    // 两库组件都只 emit updateModelValue（坑位 22），由宿主写回本属性。
+    property string activeStep: "draft"   // "draft" | "audit" | "publish"
+    // 五条 NovaSplitter 的受控尺寸（percent；组件只 emit updateModelValue，宿主写回）
+    property real draftSplitPct: 46     // ① 编书：表单 | 指令单报表
+    property real auditSplitPct: 54     // ② 校书台：左侧区 | 进度报表
+    property real auditInnerPct: 62     // ② 左侧区：上(书列表+巡检) | 下(封皮轮播)
+    property real auditLeftPct: 64      // ② 上区：书列表 | 巡架稽核
+    property real publishSplitPct: 46   // ③ 出书：选书+确认 | 构建报表
 
     // 订书单二次确认（CSA 19:22）：打开对话框瞬间快照要素，确认时用快照，
     // 杜绝「对话框期间表单被改」造成的下单内容与预览不一致。
@@ -120,8 +151,24 @@ Item {
                    + " · 账本缺口 **" + studio.metrics.gap + "**。\n\n")
         lines.push("## 巡架稽核\n\n")
         lines.push("- 点左侧「设施巡检」执行 `md_checker.py --all`：空壳 / 标题层级 / 表格合法性。\n")
-        lines.push("- 巡检只读，不改账本、不发布；结果**就在本行**以 Markdown 呈现。\n")
+        lines.push("- 巡检只读，不改账本、不发布；结果**就在本页**以 Markdown 呈现。\n")
         root.auditMd = lines.join("")
+
+        // ③ 出书初始报表补五书合订本清单（本轮美化：面板全高，初始信息不空；
+        // 全部由 reports/wordcount.json 派生，零编造、零虚报）。
+        var pub = [
+            "\n## 合订本清单（账本现读）\n\n",
+            "| 书号 | 书名 | 实测汉字 | 合订本 | 状态 |\n",
+            "| --- | --- | ---: | ---: | :---: |\n"
+        ]
+        for (var j = 0; j < studio.books.length; ++j) {
+            var bk = studio.books[j]
+            pub.push("| `" + bk.id + "` | 《" + bk.title + "》 | "
+                     + bk.han.toLocaleString() + " | "
+                     + (bk.mergedHan === bk.han ? "一致" : "待校准") + " | "
+                     + (bk.reached ? "达标" : "未达标") + " |\n")
+        }
+        root.publishMd = root.publishMd + pub.join("")
     }
 
     // 状态竖条：filled / outlined 两态恒互斥。竖条自绘同样遵守 NovaChip 的
@@ -135,7 +182,7 @@ Item {
     }
 
     // 供 Main.qml 的 Connections 回调（与 toolbench 共用同一条 gateFinished 信号链）。
-    // 按 gateId 分流到对应行的报表，避免三行结果互相污染、也避免工具台门禁串页。
+    // 按 gateId 分流到对应页的报表，避免三页结果互相污染、也避免工具台门禁串页。
     function loadResult(gateId, md, ok) {
         if (gateId === "facility") {
             root.activeGate = gateId
@@ -176,7 +223,7 @@ Item {
         var shape = root.esc(fShape.modelValue)
         var desc = root.esc(fDesc.modelValue)
         if (title === "") {
-            root.draftMd = "# 指令未下达\n\n> 书名为必填项，请先在① 编书行填写书名后再下达。"
+            root.draftMd = "# 指令未下达\n\n> 书名为必填项，请先在 ① 编书页填写书名后再下达。"
             root.setChip(draftChip, "待填写", NovaTheme.warning, false)
             return
         }
@@ -205,7 +252,7 @@ Item {
             + "## 三、订书流水线\n\n"
             + "1. 小诺监视 `directives/`，发现新订单 → 登记 `registered`。\n"
             + "2. 著书骨架 → `directives/work/<order_id>/`（`drafted`）。\n"
-            + "3. 台账 `directives/registry.json` 置 `done`，回执回本行报表。\n\n"
+            + "3. 台账 `directives/registry.json` 置 `done`，回执回本页报表。\n\n"
             + "## 四、边界\n\n"
             + "- 订单产物**不写 `books/`**：三书已封版，汉字计入 **0**，`wordcount.py` 账本零漂移。\n"
             + "- 著书产物是**著作工单骨架**（著作计划 / 章节规划 / 卷首规划），不是正文；\n"
@@ -217,7 +264,7 @@ Item {
     }
 
     // 对话框正文用库组件 NovaMarkdown 渲染指令单 md（Dogfooding）。
-    // 固定尺寸避免 Loader 在 Column 里隐式高度塌陷；完整指令单仍在本行右侧报表。
+    // 固定尺寸避免 Loader 在 Column 里隐式高度塌陷；完整指令单仍在本页右侧报表。
     Component {
         id: directivePreview
         NovaMarkdown {
@@ -301,769 +348,1096 @@ Item {
             + "> 将执行 `build_book.py --book " + root.buildBook + " --fast --no-docx`。\n\n"
             + "- 重生成指定书的合订本（**本地生成物**，零漂移即无变更）\n"
             + "- 不触 PDF / DOCX；**零发布动作**（commit / push / tag / PyPI / 站点归 CSA）\n\n"
-            + "再次点击「确认执行」后才会真正运行，结果在本行右侧以 Markdown 呈现。\n"
+            + "再次点击「确认执行」后才会真正运行，结果在本页右侧以 Markdown 呈现。\n"
         )
         root.setChip(publishChip, "构建·待确认", NovaTheme.warning, false)
     }
 
-    // ── 垂直三行：高度显式分配。三行都是 NovaCard 直接子项，用
-    // cmdCol.rowH（父高由 StackLayout 页给定，不依赖内容 implicitHeight）
-    // 显式给 Layout.preferredHeight，三行之和 + 2 处 spacing 正好等于页面高。
-    // 这样彻底绕开「RowLayout / 定位器 implicitHeight 恒为 0 导致按隐式高度
-    // 比例分配时报表吃掉全部高度、其余行塌成 0」的坑（上一轮实测复现过）。
-    // 权重 1.5 : 1 : 1 —— ① 编书表单内容最多给最高行；15:04 删除顶部标题行后，
-    // 每行多出 26px + spacingS 的内容空间，全数还给表单 / 报表（让出垂直空间）。
+    // ── 三标签页（CSA 11-30 17:28 授权覆盖）────────────────────
+    // 旧「垂直三行 + 高度显式分配（unit / rowH / rowS）」与「右侧竖排状态条
+    // 占位 railGap」见文件头史料条目，不回改。
+    // 现结构：顶部 NovaTabs（3 × NovaTab）+ 下方 NovaTabPanels
+    //（3 × NovaTabPanel，条带平移）。同一受控键 root.activeStep 双向同步；
+    // 三个面板常驻不销毁，故三份报表 / 三个状态胶囊 / 全部 objectName 在
+    // 离屏 findChild 中始终可寻址 —— 切页只改可见工序，零状态丢失。
     ColumnLayout {
         id: cmdCol
         anchors.fill: parent
         anchors.margins: NovaTheme.spacingL
         spacing: NovaTheme.spacingM
 
-        readonly property int unit: Math.max(140,
-            Math.floor((cmdCol.height - NovaTheme.spacingM * 2) / 3.5))
-        readonly property int rowH: Math.floor(cmdCol.unit * 1.5)
-        readonly property int rowS: cmdCol.unit
-        // 右侧竖排状态条占位：条宽 30 + 右外边距 10 + 与主分区间隙 4
-        readonly property int railGap: 44
-
-        // ═══════════════ ① 编书 ═══════════════
+        // ── 工序标签条（NovaTabs 库组件；激活态由宿主写回 activeStep）──
         NovaCard {
-            id: row1
-            objectName: "commandRow1"
+            id: tabCard
+            objectName: "commandTabCard"
             Layout.fillWidth: true
-            Layout.preferredHeight: cmdCol.rowH
-            flat: false
-            elevated: true
-            elevation: 1
+            Layout.preferredHeight: 62
+            flat: true
+            elevated: false
             bordered: true
 
             NovaCardSection {
-                width: row1.width - cmdCol.railGap
-                height: row1.height
-                padding: NovaTheme.spacingM
+                width: tabCard.width
+                height: tabCard.height
+                padding: 6
 
-                ColumnLayout {
+                RowLayout {
                     width: parent.width
                     height: parent.height
-                    spacing: NovaTheme.spacingS
+                    spacing: NovaTheme.spacingM
 
-                    RowLayout {
+                    NovaTabs {
+                        id: stepTabs
+                        objectName: "commandStepTabs"
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: NovaTheme.spacingM
+                        Layout.preferredHeight: 48
+                        align: "justify"
+                        narrowIndicator: true
+                        activeColor: NovaTheme.primary
+                        indicatorColor: NovaTheme.primary
+                        activeBgColor: Qt.rgba(NovaTheme.primary.r, NovaTheme.primary.g,
+                                               NovaTheme.primary.b, 0.10)
+                        a11yLabel: "编书三道工序"
+                        modelValue: root.activeStep
+                        onUpdateModelValue: function(name) { root.activeStep = String(name) }
 
-                        // 左：指令表单（2 列 3 行网格）
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: 46
-                            Layout.minimumWidth: 300
-                            spacing: NovaTheme.spacingS
+                        NovaTab {
+                            name: "draft"
+                            label: "① 编书 · 下达指令"
+                            icon: win.iconPath("directive")
+                            noCaps: true
+                            a11yLabel: "编书工序"
+                        }
+                        NovaTab {
+                            name: "audit"
+                            label: "② 校书台 · 巡架稽核"
+                            icon: win.iconPath("scan")
+                            noCaps: true
+                            a11yLabel: "校书台工序"
+                        }
+                        NovaTab {
+                            name: "publish"
+                            label: "③ 出书 · 合订成书"
+                            icon: win.iconPath("book")
+                            noCaps: true
+                            a11yLabel: "出书工序"
+                        }
+                    }
 
-                            // 表单网格（CSA 17:47）：改用库组件 NovaRow + NovaCol
-                            // 12 栅格（对标 Quasar Flex Grid 的 row / col / gutter），
-                            // 两列各 cols:6 + gutter:6 作列间距（gutter 是四周内边距，
-                            // 故行高 56 = 输入区 44 + 上下各 6）；第三行 cols:12 整行。
-                            // 5 个 NovaInput 统一 stackLabel:true（NovaField 已有属性，
-                            // label 恒浮起），消除「著者有值浮起 / 其余空值居中」的
-                            // 高低不平 —— 框高 implicitHeight 全部一致、基线对齐。
-                            NovaRow {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 56
-                                spacing: 0
-                                NovaCol {
-                                    cols: 6; height: 56; gutter: 6
-                                    NovaInput {
-                                        id: fTitle
-                                        objectName: "directiveTitle"
-                                        anchors.fill: parent
-                                        a11yLabel: "书名"
-                                        label: "书名（必填）"
-                                        standout: true
-                                        rounded: true
-                                        stackLabel: true
-                                        modelValue: ""
-                                    }
-                                }
-                                NovaCol {
-                                    cols: 6; height: 56; gutter: 6
-                                    NovaInput {
-                                        id: fWords
-                                        anchors.fill: parent
-                                        a11yLabel: "目标字数"
-                                        label: "目标字数（汉字）/页数"
-                                        standout: true
-                                        rounded: true
-                                        stackLabel: true
-                                        type: "int"
-                                        modelValue: ""
-                                    }
-                                }
-                            }
-                            NovaRow {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 56
-                                spacing: 0
-                                NovaCol {
-                                    cols: 6; height: 56; gutter: 6
-                                    NovaInput {
-                                        id: fAuthor
-                                        anchors.fill: parent
-                                        a11yLabel: "著者"
-                                        label: "著者"
-                                        standout: true
-                                        rounded: true
-                                        stackLabel: true
-                                        modelValue: "小诺（Nova）"
-                                    }
-                                }
-                                NovaCol {
-                                    cols: 6; height: 56; gutter: 6
-                                    NovaInput {
-                                        id: fShape
-                                        anchors.fill: parent
-                                        a11yLabel: "卷篇结构"
-                                        label: "卷 / 篇结构"
-                                        standout: true
-                                        rounded: true
-                                        stackLabel: true
-                                        modelValue: ""
-                                    }
-                                }
-                            }
-                            NovaRow {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 56
-                                spacing: 0
-                                NovaCol {
-                                    cols: 12; height: 56; gutter: 6
-                                    NovaInput {
-                                        id: fDesc
-                                        anchors.fill: parent
-                                        a11yLabel: "要求描述"
-                                        label: "要求描述（准确 · 正确 · 极致）"
-                                        standout: true
-                                        rounded: true
-                                        stackLabel: true
-                                        type: "textarea"
-                                        modelValue: ""
-                                    }
-                                }
-                            }
-                            Item { Layout.fillHeight: true }
-
-                            // CSA 16:12：封皮首创勾选框并入「下达编书指令 / 重置」同一行。
-                            // NovaCheckbox 只发信号不自写（坑位 22），由宿主写回 root.coverFirst；
-                            // modelValue 绑定 root.coverFirst，resetForm 一并复位。
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 32
-                                spacing: NovaTheme.spacingS
-                                NovaBtn {
-                                    Layout.fillWidth: true
-                                    text: "下达编书指令"
-                                    variant: "filled"
-                                    size: "sm"
-                                    onClicked: root.buildDirective()
-                                }
-                                NovaBtn {
-                                    text: "重置"
-                                    variant: "outlined"
-                                    size: "sm"
-                                    onClicked: root.resetForm()
-                                }
-                                NovaCheckbox {
-                                    id: coverFirstBox
-                                    objectName: "commandCoverFirst"
-                                    Layout.alignment: Qt.AlignVCenter
-                                    label: "封皮首创"
-                                    a11yLabel: "封皮首创"
-                                    dense: true
-                                    tint: NovaTheme.primary
-                                    modelValue: root.coverFirst
-                                    onValueChanged: function(v) { root.coverFirst = Boolean(v) }
-                                }
+                    // 工序推进指示：三段圆点，当前工序高亮（与标签同源，零编造）
+                    Row {
+                        spacing: 6
+                        Layout.alignment: Qt.AlignVCenter
+                        Repeater {
+                            model: ["draft", "audit", "publish"]
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: root.activeStep === modelData
+                                       ? NovaTheme.primary : NovaTheme.outline
                             }
                         }
-
-                        // 右：指令单 Markdown 报表（本行独立）
-                        NovaCard {
-                            id: report1
-                            objectName: "commandDraftReport"
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: 54
-                            Layout.minimumWidth: 280
-                            flat: true
-                            elevated: false
-                            bordered: true
-
-                            NovaCardSection {
-                                width: report1.width
-                                height: report1.height
-                                padding: 8
-                                Item {
-                                    width: parent.width
-                                    height: parent.height
-                                    clip: true
-                                    NovaMarkdown {
-                                        anchors.fill: parent
-                                        anchors.margins: -8
-                                        markdown: root.draftMd
-                                        showToc: false
-                                        outlined: false
-                                        openLinksExternally: false
-                                        a11yLabel: "编书指令单报表"
-                                    }
-                                }
-                            }
-                        }
+                    }
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: "编 → 校 → 出 · 各自独立报表"
+                        font.family: NovaTheme.fontFamily
+                        font.pixelSize: NovaTheme.fontXS
+                        color: NovaTheme.textMuted
                     }
                 }
             }
         }
 
-        // ═══════════════ ② 校书台（巡架 · 稽核 · 编书进度）═══════════════
-        NovaCard {
-            id: row2
-            objectName: "commandRow2"
+        // ── 三工序面板（条带平移；面板常驻，切页不销毁）──
+        // 外层 clip 为双保险：NovaTabPanels 自身 clip 在 Qt 6.12 下对带
+        // shader effect 的 NovaIcon 不生效，条带右侧会露出下一面板头部图标
+        // 约 20px（真机截图实测）。实测外层 Item 的 clip 同样拦不住该
+        // shader 子项 → 最终由各 NovaTabPanel 的 opacity 绑定（非激活面板
+        // 不绘制，但仍参与布局、几何不塌成 0）彻底消除残影；库组件零改动，面板对象仍常驻不销毁。
+        Item {
+            id: panelsClip
+            objectName: "commandPanelsClip"
             Layout.fillWidth: true
-            Layout.preferredHeight: cmdCol.rowS
-            flat: false
-            elevated: true
-            elevation: 1
-            bordered: true
+            Layout.fillHeight: true
+            clip: true
 
-            NovaCardSection {
-                width: row2.width - cmdCol.railGap
-                height: row2.height
-                padding: NovaTheme.spacingM
+            NovaTabPanels {
+                id: stepPanels
+                objectName: "commandStepPanels"
+                anchors.fill: parent
+                animated: false   // 条带不做平移：非激活面板 opacity=0，切换即呈现
+                modelValue: root.activeStep
+                onUpdateModelValue: function(name) { root.activeStep = String(name) }
 
-                ColumnLayout {
-                    width: parent.width
-                    height: parent.height
-                    spacing: NovaTheme.spacingS
+                NovaTabPanel {
+                    name: "draft"
+                    opacity: root.activeStep === "draft" ? 1 : 0
+                    objectName: "commandPanelDraft"
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: NovaTheme.spacingM
+                    // ═══════════════ ① 编书 ═══════════════
+                    NovaCard {
+                        id: row1
+                        objectName: "commandRow1"
+                        anchors.fill: parent
+                        flat: false
+                        elevated: true
+                        elevation: 1
+                        bordered: true
 
-                        // 左：三书进度（书名在上、三信息在下，整栏收窄）+ 封皮轮播 + 巡检
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: 46
-                            Layout.minimumWidth: 300
-                            spacing: NovaTheme.spacingS
+                        NovaCardSection {
+                            width: row1.width
+                            height: row1.height
+                            padding: NovaTheme.spacingM
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
+                            ColumnLayout {
+                                width: parent.width
+                                height: parent.height
                                 spacing: NovaTheme.spacingM
 
-                                // CSA 16:12：「字数 / 进度条 / 达标」三个信息从书名右侧
-                                // 移到书名下方，整栏收窄，腾出横向空间给封皮轮播。
-                                ColumnLayout {
-                                    objectName: "commandBookList"
+                                // 工序头部：标题 + 副题 + 状态胶囊（原右侧竖排状态条退场）
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 38
+                                    spacing: NovaTheme.spacingS
+                                    NovaIcon {
+                                        icon: win.iconPath("directive")
+                                        size: 22
+                                        color: NovaTheme.primary
+                                        monochrome: false
+                                        a11yLabel: "编书工序图标"
+                                    }
+                                    Text {
+                                        text: "① 编书 · 编书指挥中心"
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontL
+                                        font.weight: Font.DemiBold
+                                        color: NovaTheme.textColor
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: NovaTheme.spacingM
+                                        text: "填写书名 / 目标字数 / 著者 / 卷篇结构 / 要求描述，下达指令单"
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontXS
+                                        color: NovaTheme.textMuted
+                                        elide: Text.ElideRight
+                                    }
+                                    NovaChip {
+                                        id: draftChip
+                                        objectName: "commandDraftChip"
+                                        text: "待下达"
+                                        tint: NovaTheme.primary
+                                        filled: false
+                                        outlined: true
+                                        a11yLabel: "编书状态"
+                                    }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 1
+                                    color: NovaTheme.outline
+                                }
+
+                                NovaSplitter {
+                                    id: draftSplit
+                                    objectName: "commandDraftSplit"
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    Layout.minimumWidth: 180
-                                    spacing: 2
+                                    horizontal: true                 // 竖直分隔条：左操作 | 右报表
+                                    unit: "percent"
+                                    modelValue: root.draftSplitPct
+                                    limits: [280, 0]
+                                    separatorAriaLabel: "编书表单与指令单报表分隔条"
+                                    a11yLabel: "编书分栏"
+                                    onUpdateModelValue: function(v) { root.draftSplitPct = v }
 
-                                    Repeater {
-                                        model: studio.books
-                                        delegate: ColumnLayout {
-                                            required property var modelData
-                                            Layout.fillWidth: true
-                                            spacing: 2
-                                            Text {
-                                                objectName: "bookTitle" + modelData.id
+                                    before: Item {
+                                        anchors.fill: parent
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            spacing: NovaTheme.spacingS
+
+                                            // 表单网格（CSA 17:47）：改用库组件 NovaRow + NovaCol
+                                            // 12 栅格（对标 Quasar Flex Grid 的 row / col / gutter），
+                                            // 两列各 cols:6 + gutter:6 作列间距（gutter 是四周内边距，
+                                            // 故行高 64 = 输入区 52 + 上下各 6，面板全高后放大一级）；第三行 cols:12 整行。
+                                            // 5 个 NovaInput 统一 stackLabel:true（NovaField 已有属性，
+                                            // label 恒浮起），消除「著者有值浮起 / 其余空值居中」的
+                                            // 高低不平 —— 框高 implicitHeight 全部一致、基线对齐。
+                                            NovaRow {
                                                 Layout.fillWidth: true
-                                                text: "《" + modelData.title + "》"
-                                                font.family: NovaTheme.fontFamily
-                                                font.pixelSize: NovaTheme.fontS
-                                                color: NovaTheme.textColor
-                                                elide: Text.ElideRight
+                                                Layout.preferredHeight: 64
+                                                spacing: 0
+                                                NovaCol {
+                                                    cols: 6; height: 64; gutter: 6
+                                                    NovaInput {
+                                                        id: fTitle
+                                                        objectName: "directiveTitle"
+                                                        anchors.fill: parent
+                                                        a11yLabel: "书名"
+                                                        label: "书名（必填）"
+                                                        standout: true
+                                                        rounded: true
+                                                        stackLabel: true
+                                                        modelValue: ""
+                                                    }
+                                                }
+                                                NovaCol {
+                                                    cols: 6; height: 64; gutter: 6
+                                                    NovaInput {
+                                                        id: fWords
+                                                        anchors.fill: parent
+                                                        a11yLabel: "目标字数"
+                                                        label: "目标字数（汉字）/页数"
+                                                        standout: true
+                                                        rounded: true
+                                                        stackLabel: true
+                                                        type: "int"
+                                                        modelValue: ""
+                                                    }
+                                                }
                                             }
+                                            NovaRow {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 64
+                                                spacing: 0
+                                                NovaCol {
+                                                    cols: 6; height: 64; gutter: 6
+                                                    NovaInput {
+                                                        id: fAuthor
+                                                        anchors.fill: parent
+                                                        a11yLabel: "著者"
+                                                        label: "著者"
+                                                        standout: true
+                                                        rounded: true
+                                                        stackLabel: true
+                                                        modelValue: "小诺（Nova）"
+                                                    }
+                                                }
+                                                NovaCol {
+                                                    cols: 6; height: 64; gutter: 6
+                                                    NovaInput {
+                                                        id: fShape
+                                                        anchors.fill: parent
+                                                        a11yLabel: "卷篇结构"
+                                                        label: "卷 / 篇结构"
+                                                        standout: true
+                                                        rounded: true
+                                                        stackLabel: true
+                                                        modelValue: ""
+                                                    }
+                                                }
+                                            }
+                                            NovaRow {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 64
+                                                spacing: 0
+                                                NovaCol {
+                                                    cols: 12; height: 64; gutter: 6
+                                                    NovaInput {
+                                                        id: fDesc
+                                                        anchors.fill: parent
+                                                        a11yLabel: "要求描述"
+                                                        label: "要求描述（准确 · 正确 · 极致）"
+                                                        standout: true
+                                                        rounded: true
+                                                        stackLabel: true
+                                                        type: "textarea"
+                                                        modelValue: ""
+                                                    }
+                                                }
+                                            }
+                                            // 面板全高后，表单与按钮之间的留白改「工序速览」卡
+                                            //（与右侧 draftMd 同源，零编造），消除大片空白观感。
+                                            NovaCard {
+                                                id: hintCard
+                                                objectName: "commandFormHint"
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                flat: true
+                                                elevated: false
+                                                bordered: true
+
+                                                NovaCardSection {
+                                                    width: hintCard.width
+                                                    height: hintCard.height
+                                                    padding: NovaTheme.spacingM
+                                                    ColumnLayout {
+                                                        width: parent.width
+                                                        height: parent.height
+                                                        spacing: NovaTheme.spacingS
+                                                        Text {
+                                                            text: "工序速览"
+                                                            font.family: NovaTheme.fontFamily
+                                                            font.pixelSize: NovaTheme.fontM
+                                                            font.weight: Font.DemiBold
+                                                            color: NovaTheme.textColor
+                                                        }
+                                                        Text {
+                                                            Layout.fillWidth: true
+                                                            text: "① 编书 · 指令单经 NovaDialog 二次确认后落盘"
+                                                            font.family: NovaTheme.fontFamily
+                                                            font.pixelSize: NovaTheme.fontS
+                                                            color: NovaTheme.textColor
+                                                            wrapMode: Text.Wrap
+                                                        }
+                                                        Text {
+                                                            Layout.fillWidth: true
+                                                            text: "② 校书台 · md_checker 巡架 + 编书进度台账"
+                                                            font.family: NovaTheme.fontFamily
+                                                            font.pixelSize: NovaTheme.fontS
+                                                            color: NovaTheme.textColor
+                                                            wrapMode: Text.Wrap
+                                                        }
+                                                        Text {
+                                                            Layout.fillWidth: true
+                                                            text: "③ 出书 · 合订本二次确认，只写本地生成物"
+                                                            font.family: NovaTheme.fontFamily
+                                                            font.pixelSize: NovaTheme.fontS
+                                                            color: NovaTheme.textColor
+                                                            wrapMode: Text.Wrap
+                                                        }
+                                                        Rectangle {
+                                                            Layout.fillWidth: true
+                                                            Layout.preferredHeight: 1
+                                                            color: NovaTheme.outline
+                                                        }
+                                                        Text {
+                                                            Layout.fillWidth: true
+                                                            text: "边界：订单不写 books/、不计入汉字账本；"
+                                                                  + "commit / push / tag / PyPI / 站点全部归 CSA。"
+                                                            font.family: NovaTheme.fontFamily
+                                                            font.pixelSize: NovaTheme.fontXS
+                                                            color: NovaTheme.textMuted
+                                                            wrapMode: Text.Wrap
+                                                        }
+                                                        Item { Layout.fillHeight: true }
+                                                    }
+                                                }
+                                            }
+
+                                            // CSA 16:12：封皮首创勾选框并入「下达编书指令 / 重置」同一行。
+                                            // NovaCheckbox 只发信号不自写（坑位 22），由宿主写回 root.coverFirst；
+                                            // modelValue 绑定 root.coverFirst，resetForm 一并复位。
                                             RowLayout {
                                                 Layout.fillWidth: true
+                                                Layout.preferredHeight: 40
                                                 spacing: NovaTheme.spacingS
-                                                Text {
-                                                    objectName: "bookHan" + modelData.id
-                                                    text: modelData.han.toLocaleString() + " 字"
-                                                    font.family: NovaTheme.fontFamily
-                                                    font.pixelSize: NovaTheme.fontXS
-                                                    color: NovaTheme.textMuted
+                                                NovaBtn {
+                                                    Layout.fillWidth: true
+                                                    text: "下达编书指令"
+                                                    variant: "filled"
+                                                    size: "sm"
+                                                    onClicked: root.buildDirective()
                                                 }
-                                                // 三信息在书名下方「收窄」：进度条固定 64px、
-                                                // 尾部 spacer 顶住，整组紧凑左对齐，不横铺整列。
-                                                Rectangle {
-                                                    Layout.preferredWidth: 64
-                                                    Layout.preferredHeight: 5
-                                                    radius: 2.5
-                                                    color: NovaTheme.surfaceAlt
-                                                    border.width: 1
-                                                    border.color: NovaTheme.outline
-                                                    Rectangle {
-                                                        anchors.left: parent.left
-                                                        anchors.top: parent.top
-                                                        anchors.bottom: parent.bottom
-                                                        width: Math.min(parent.width, parent.width * modelData.ratio / 100)
-                                                        radius: 2.5
-                                                        color: modelData.accent
-                                                    }
+                                                NovaBtn {
+                                                    text: "重置"
+                                                    variant: "outlined"
+                                                    size: "sm"
+                                                    onClicked: root.resetForm()
                                                 }
-                                                NovaChip {
-                                                    objectName: "bookReached" + modelData.id
-                                                    text: modelData.reached ? "达标" : "未达标"
+                                                NovaCheckbox {
+                                                    id: coverFirstBox
+                                                    objectName: "commandCoverFirst"
+                                                    Layout.alignment: Qt.AlignVCenter
+                                                    label: "封皮首创"
+                                                    a11yLabel: "封皮首创"
                                                     dense: true
-                                                    filled: true
-                                                    tint: modelData.reached ? NovaTheme.positive : NovaTheme.negative
+                                                    tint: NovaTheme.primary
+                                                    modelValue: root.coverFirst
+                                                    onValueChanged: function(v) { root.coverFirst = Boolean(v) }
                                                 }
-                                                Item { Layout.fillWidth: true }
                                             }
                                         }
                                     }
-                                    Item { Layout.fillHeight: true }
+                                    after: Item {
+                                        anchors.fill: parent
+                                        NovaCard {
+                                            id: report1
+                                            objectName: "commandDraftReport"
+                                            anchors.fill: parent
+                                            flat: true
+                                            elevated: false
+                                            bordered: true
+
+                                            NovaCardSection {
+                                                width: report1.width
+                                                height: report1.height
+                                                padding: 8
+                                                Item {
+                                                    width: parent.width
+                                                    height: parent.height
+                                                    clip: true
+                                                    NovaMarkdown {
+                                                        anchors.fill: parent
+                                                        anchors.margins: -8
+                                                        markdown: root.draftMd
+                                                        showToc: false
+                                                        outlined: false
+                                                        openLinksExternally: false
+                                                        a11yLabel: "编书指令单报表"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
 
-                                // 封皮轮播（CSA 16:46）：3 张主封皮 = 3 部书，
-                                // 每张明确对应一部书籍（bookId / bookTitle）。
-                                // **根因修复**：NovaCarousel 受控（坑位 22）只 emit
-                                // updateModelValue、不自写 modelValue，宿主缺写回 →
-                                // currentIndex 恒 0、strip 永不平移 = 「没实现轮播」。
-                                // 布局：上方《书名》标注 + 中部封面（叠加底部 ‹ 页码 ›
-                                // 控制条，不占封面高度）。关掉库组件 arrows 圆钮：
-                                // 34px 实心圆会遮住封面且与底部按钮重复（真机截图实测）。
-                                Item {
-                                    objectName: "commandCoverBox"
-                                    Layout.preferredWidth: 116
-                                    Layout.minimumWidth: 100
-                                    Layout.maximumWidth: 140
+                            }
+                        }
+                    }
+                }
+
+                NovaTabPanel {
+                    name: "audit"
+                    opacity: root.activeStep === "audit" ? 1 : 0
+                    objectName: "commandPanelAudit"
+
+                    // ═══════════════ ② 校书台（巡架 · 稽核 · 编书进度）═══════════════
+                    NovaCard {
+                        id: row2
+                        objectName: "commandRow2"
+                        anchors.fill: parent
+                        flat: false
+                        elevated: true
+                        elevation: 1
+                        bordered: true
+
+                        NovaCardSection {
+                            width: row2.width
+                            height: row2.height
+                            padding: NovaTheme.spacingM
+
+                            ColumnLayout {
+                                width: parent.width
+                                height: parent.height
+                                spacing: NovaTheme.spacingM
+
+                                // 工序头部：标题 + 副题 + 状态胶囊（原右侧竖排状态条退场）
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 38
+                                    spacing: NovaTheme.spacingS
+                                    NovaIcon {
+                                        icon: win.iconPath("scan")
+                                        size: 22
+                                        color: NovaTheme.primary
+                                        monochrome: false
+                                        a11yLabel: "校书台工序图标"
+                                    }
+                                    Text {
+                                        text: "② 校书台 · 巡架稽核"
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontL
+                                        font.weight: Font.DemiBold
+                                        color: NovaTheme.textColor
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: NovaTheme.spacingM
+                                        text: "md_checker 设施巡检 + 编书进度，结果就近呈现"
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontXS
+                                        color: NovaTheme.textMuted
+                                        elide: Text.ElideRight
+                                    }
+                                    NovaChip {
+                                        id: auditChip
+                                        objectName: "commandAuditChip"
+                                        text: "进度实况"
+                                        tint: NovaTheme.primary
+                                        filled: false
+                                        outlined: true
+                                        a11yLabel: "校书台状态"
+                                    }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 1
+                                    color: NovaTheme.outline
+                                }
+
+                                NovaSplitter {
+                                    id: auditSplitOuter
+                                    objectName: "commandAuditSplitOuter"
+                                    Layout.fillWidth: true
                                     Layout.fillHeight: true
+                                    horizontal: true                 // L1 竖直条：左侧区 | 进度报表
+                                    unit: "percent"
+                                    modelValue: root.auditSplitPct
+                                    limits: [320, 0]
+                                    separatorAriaLabel: "校书台左侧区与进度报表分隔条"
+                                    a11yLabel: "校书台主分栏"
+                                    onUpdateModelValue: function(v) { root.auditSplitPct = v }
 
-                                    ColumnLayout {
+                                    before: Item {
                                         anchors.fill: parent
-                                        spacing: 2
+                                        NovaSplitter {
+                                            id: auditSplitInner
+                                            objectName: "commandAuditSplitInner"
+                                            anchors.fill: parent
+                                            horizontal: false            // L2 水平条：上(1+2) | 下(封皮轮播)
+                                            unit: "percent"
+                                            modelValue: root.auditInnerPct
+                                            limits: [150, 0]
+                                            separatorAriaLabel: "书列表与封皮轮播分隔条"
+                                            a11yLabel: "校书台上下分栏"
+                                            onUpdateModelValue: function(v) { root.auditInnerPct = v }
 
-                                        // 对应书名：每张图片明确对应一部书籍
-                                        Text {
-                                            objectName: "commandCoverTitle"
-                                            Layout.fillWidth: true
-                                            Layout.preferredHeight: 16
-                                            text: {
-                                                var n = studio.covers.length
-                                                var i = Math.min(Math.max(coverCarousel.currentIndex, 0),
-                                                                 Math.max(0, n - 1))
-                                                return n > 0 ? "《" + studio.covers[i].bookTitle + "》" : ""
-                                            }
-                                            font.family: NovaTheme.fontFamily
-                                            font.pixelSize: NovaTheme.fontXS
-                                            color: root.coverFirst ? NovaTheme.warning : NovaTheme.textColor
-                                            elide: Text.ElideRight
-                                            horizontalAlignment: Text.AlignHCenter
-                                        }
-
-                                        Item {
-                                            Layout.fillWidth: true
-                                            Layout.fillHeight: true
-
-                                            NovaCarousel {
-                                                id: coverCarousel
-                                                objectName: "commandCoverCarousel"
+                                            before: Item {
                                                 anchors.fill: parent
-                                                animated: true
-                                                infinite: true
-                                                swipeable: true
-                                                arrows: false
-                                                navigation: false
-                                                autoplay: 4000
-                                                controlTint: NovaTheme.primary
-                                                a11yLabel: "封皮图片轮播"
+                                                NovaSplitter {
+                                                    id: auditSplitLeft
+                                                    objectName: "commandAuditSplitLeft"
+                                                    anchors.fill: parent
+                                                    horizontal: true     // L3 竖直条：书列表(1) | 巡架稽核(2)
+                                                    unit: "percent"
+                                                    modelValue: root.auditLeftPct
+                                                    limits: [170, 0]
+                                                    separatorAriaLabel: "编书进度与巡架稽核分隔条"
+                                                    a11yLabel: "校书台上区分栏"
+                                                    onUpdateModelValue: function(v) { root.auditLeftPct = v }
 
-                                                // 受控写回（坑位 22）：组件只发信号，
-                                                // 宿主写回才能让 currentIndex 变化、strip 平移。
-                                                onUpdateModelValue: function(name) { coverCarousel.modelValue = name }
+                                                    before: Item {
+                                                        anchors.fill: parent
+                                                        ColumnLayout {
+                                                            objectName: "commandBookList"
+                                                            anchors.fill: parent
+                                                            spacing: 6
 
-                                                NovaCarouselSlide {
-                                                    name: studio.covers.length > 0 ? studio.covers[0].bookId : "cover001"
-                                                    imgSrc: studio.covers.length > 0 ? studio.covers[0].url : ""
-                                                }
-                                                NovaCarouselSlide {
-                                                    name: studio.covers.length > 1 ? studio.covers[1].bookId : "cover002"
-                                                    imgSrc: studio.covers.length > 1 ? studio.covers[1].url : ""
-                                                }
-                                                NovaCarouselSlide {
-                                                    name: studio.covers.length > 2 ? studio.covers[2].bookId : "cover003"
-                                                    imgSrc: studio.covers.length > 2 ? studio.covers[2].url : ""
+                                                            Repeater {
+                                                                model: studio.books
+                                                                delegate: ColumnLayout {
+                                                                    required property var modelData
+                                                                    Layout.fillWidth: true
+                                                                    spacing: 6
+                                                                    Text {
+                                                                        objectName: "bookTitle" + modelData.id
+                                                                        Layout.fillWidth: true
+                                                                        text: "《" + modelData.title + "》"
+                                                                        font.family: NovaTheme.fontFamily
+                                                                        font.pixelSize: NovaTheme.fontM
+                                                                        color: NovaTheme.textColor
+                                                                        elide: Text.ElideRight
+                                                                    }
+                                                                    RowLayout {
+                                                                        Layout.fillWidth: true
+                                                                        spacing: NovaTheme.spacingS
+                                                                        Text {
+                                                                            objectName: "bookHan" + modelData.id
+                                                                            text: modelData.han.toLocaleString() + " 字"
+                                                                            font.family: NovaTheme.fontFamily
+                                                                            font.pixelSize: NovaTheme.fontS
+                                                                            color: NovaTheme.textMuted
+                                                                        }
+                                                                        // 三信息在书名下方「收窄」：进度条固定 64px、
+                                                                        // 尾部 spacer 顶住，整组紧凑左对齐，不横铺整列。
+                                                                        Rectangle {
+                                                                            Layout.preferredWidth: 96
+                                                                            Layout.preferredHeight: 7
+                                                                            radius: 3.5
+                                                                            color: NovaTheme.surfaceAlt
+                                                                            border.width: 1
+                                                                            border.color: NovaTheme.outline
+                                                                            Rectangle {
+                                                                                anchors.left: parent.left
+                                                                                anchors.top: parent.top
+                                                                                anchors.bottom: parent.bottom
+                                                                                width: Math.min(parent.width, parent.width * modelData.ratio / 100)
+                                                                                radius: 3.5
+                                                                                color: modelData.accent
+                                                                            }
+                                                                        }
+                                                                        NovaChip {
+                                                                            objectName: "bookReached" + modelData.id
+                                                                            text: modelData.reached ? "达标" : "未达标"
+                                                                            dense: true
+                                                                            filled: true
+                                                                            tint: modelData.reached ? NovaTheme.positive : NovaTheme.negative
+                                                                        }
+                                                                        Item { Layout.fillWidth: true }
+                                                                    }
+                                                                }
+                                                            }
+                                                            Item { Layout.fillHeight: true }
+                                                        }
+                                                    }
+                                                    after: Item {
+                                                        anchors.fill: parent
+                                                        ColumnLayout {
+                                                            anchors.fill: parent
+                                                            spacing: NovaTheme.spacingM
+                                                            Text {
+                                                                Layout.fillWidth: true
+                                                                text: "巡架稽核"
+                                                                font.family: NovaTheme.fontFamily
+                                                                font.pixelSize: NovaTheme.fontM
+                                                                font.weight: Font.DemiBold
+                                                                color: NovaTheme.textColor
+                                                            }
+                                                            Text {
+                                                                Layout.fillWidth: true
+                                                                text: "md_checker.py --all\n空壳 / 标题层级 / 表格合法性\n只读巡检，不改账本、不发布。"
+                                                                font.family: NovaTheme.fontFamily
+                                                                font.pixelSize: NovaTheme.fontS
+                                                                color: NovaTheme.textMuted
+                                                                wrapMode: Text.Wrap
+                                                            }
+                                                            NovaBtn {
+                                                                Layout.fillWidth: true
+                                                                text: "设施巡检 · md_checker --all"
+                                                                variant: "filled"
+                                                                size: "sm"
+                                                                disable: win.gateBusy !== ""
+                                                                onClicked: studio.runGate("facility")
+                                                            }
+                                                            Item { Layout.fillHeight: true }
+                                                        }
+                                                    }
                                                 }
                                             }
-
-                                            // 底部叠加控制条：‹ 页码 ›（叠加不占封面高度）
-                                            Rectangle {
-                                                objectName: "commandCoverBar"
-                                                anchors.left: parent.left
-                                                anchors.right: parent.right
-                                                anchors.bottom: parent.bottom
-                                                height: 28
-                                                z: 2
-                                                radius: NovaTheme.radiusS
-                                                color: Qt.rgba(0, 0, 0, 0.66)
-
+                                            after: Item {
+                                                anchors.fill: parent
                                                 RowLayout {
                                                     anchors.fill: parent
-                                                    anchors.leftMargin: 2
-                                                    anchors.rightMargin: 2
-                                                    spacing: 0
-                                                    NovaBtn {
-                                                        objectName: "commandCoverPrev"
-                                                        Layout.preferredWidth: 30
-                                                        Layout.preferredHeight: 24
-                                                        text: "‹"
-                                                        variant: "outlined"
-                                                        size: "sm"
-                                                        tint: "#FFFFFF"
-                                                        a11yLabel: "上一张封皮"
-                                                        onClicked: coverCarousel.previous()
+                                                    spacing: NovaTheme.spacingM
+                                                    Item {
+                                                        objectName: "commandCoverBox"
+                                                        Layout.preferredWidth: 168
+                                                        Layout.minimumWidth: 140
+                                                        Layout.maximumWidth: 210
+                                                        Layout.fillHeight: true
+
+                                                        ColumnLayout {
+                                                            anchors.fill: parent
+                                                            spacing: 6
+
+                                                            // 对应书名：每张图片明确对应一部书籍
+                                                            Text {
+                                                                objectName: "commandCoverTitle"
+                                                                Layout.fillWidth: true
+                                                                Layout.preferredHeight: 16
+                                                                text: {
+                                                                    var n = studio.covers.length
+                                                                    var i = Math.min(Math.max(coverCarousel.currentIndex, 0),
+                                                                                     Math.max(0, n - 1))
+                                                                    return n > 0 ? "《" + studio.covers[i].bookTitle + "》" : ""
+                                                                }
+                                                                font.family: NovaTheme.fontFamily
+                                                                font.pixelSize: NovaTheme.fontXS
+                                                                color: root.coverFirst ? NovaTheme.warning : NovaTheme.textColor
+                                                                elide: Text.ElideRight
+                                                                horizontalAlignment: Text.AlignHCenter
+                                                            }
+
+                                                            Item {
+                                                                Layout.fillWidth: true
+                                                                Layout.fillHeight: true
+
+                                                                NovaCarousel {
+                                                                    id: coverCarousel
+                                                                    objectName: "commandCoverCarousel"
+                                                                    anchors.fill: parent
+                                                                    animated: true
+                                                                    infinite: true
+                                                                    swipeable: true
+                                                                    arrows: false
+                                                                    navigation: false
+                                                                    autoplay: 4000
+                                                                    controlTint: NovaTheme.primary
+                                                                    a11yLabel: "封皮图片轮播"
+
+                                                                    // 受控写回（坑位 22）：组件只发信号，
+                                                                    // 宿主写回才能让 currentIndex 变化、strip 平移。
+                                                                    onUpdateModelValue: function(name) { coverCarousel.modelValue = name }
+
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 0 ? studio.covers[0].bookId : "cover20261127_01"
+                                                                        imgSrc: studio.covers.length > 0 ? studio.covers[0].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 1 ? studio.covers[1].bookId : "cover20261128_01"
+                                                                        imgSrc: studio.covers.length > 1 ? studio.covers[1].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 2 ? studio.covers[2].bookId : "cover20261129_01"
+                                                                        imgSrc: studio.covers.length > 2 ? studio.covers[2].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 3 ? studio.covers[3].bookId : "cover20261130_01"
+                                                                        imgSrc: studio.covers.length > 3 ? studio.covers[3].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 4 ? studio.covers[4].bookId : "cover20261130_02"
+                                                                        imgSrc: studio.covers.length > 4 ? studio.covers[4].url : ""
+                                                                    }
+                                                                }
+
+                                                                // 底部叠加控制条：‹ 页码 ›（叠加不占封面高度）
+                                                                Rectangle {
+                                                                    objectName: "commandCoverBar"
+                                                                    anchors.left: parent.left
+                                                                    anchors.right: parent.right
+                                                                    anchors.bottom: parent.bottom
+                                                                    height: 28
+                                                                    z: 2
+                                                                    radius: NovaTheme.radiusS
+                                                                    color: Qt.rgba(0, 0, 0, 0.66)
+
+                                                                    RowLayout {
+                                                                        anchors.fill: parent
+                                                                        anchors.leftMargin: 2
+                                                                        anchors.rightMargin: 2
+                                                                        spacing: 0
+                                                                        NovaBtn {
+                                                                            objectName: "commandCoverPrev"
+                                                                            Layout.preferredWidth: 30
+                                                                            Layout.preferredHeight: 24
+                                                                            text: "‹"
+                                                                            variant: "outlined"
+                                                                            size: "sm"
+                                                                            tint: "#FFFFFF"
+                                                                            a11yLabel: "上一张封皮"
+                                                                            onClicked: coverCarousel.previous()
+                                                                        }
+                                                                        Text {
+                                                                            objectName: "commandCoverLabel"
+                                                                            Layout.fillWidth: true
+                                                                            text: (coverCarousel.currentIndex + 1) + "/" + coverCarousel.count
+                                                                            font.family: NovaTheme.fontFamily
+                                                                            font.pixelSize: NovaTheme.fontXS
+                                                                            color: "#FFFFFF"
+                                                                            horizontalAlignment: Text.AlignHCenter
+                                                                        }
+                                                                        NovaBtn {
+                                                                            objectName: "commandCoverNext"
+                                                                            Layout.preferredWidth: 30
+                                                                            Layout.preferredHeight: 24
+                                                                            text: "›"
+                                                                            variant: "outlined"
+                                                                            size: "sm"
+                                                                            tint: "#FFFFFF"
+                                                                            a11yLabel: "下一张封皮"
+                                                                            onClicked: coverCarousel.next()
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
                                                     }
-                                                    Text {
-                                                        objectName: "commandCoverLabel"
+                                                    // 封皮速览：一书一封皮，书号 ↔ 主封皮同名对应（账本现读）
+                                                    NovaCard {
+                                                        id: coverHintCard
+                                                        objectName: "commandCoverHint"
                                                         Layout.fillWidth: true
-                                                        text: (coverCarousel.currentIndex + 1) + "/" + coverCarousel.count
-                                                        font.family: NovaTheme.fontFamily
-                                                        font.pixelSize: NovaTheme.fontXS
-                                                        color: "#FFFFFF"
-                                                        horizontalAlignment: Text.AlignHCenter
+                                                        Layout.fillHeight: true
+                                                        flat: true
+                                                        elevated: false
+                                                        bordered: true
+                                                        NovaCardSection {
+                                                            width: coverHintCard.width
+                                                            height: coverHintCard.height
+                                                            padding: NovaTheme.spacingM
+                                                            ColumnLayout {
+                                                                width: parent.width
+                                                                height: parent.height
+                                                                spacing: NovaTheme.spacingS
+                                                                Text {
+                                                                    text: "一书一封皮 · 封皮速览"
+                                                                    font.family: NovaTheme.fontFamily
+                                                                    font.pixelSize: NovaTheme.fontM
+                                                                    font.weight: Font.DemiBold
+                                                                    color: NovaTheme.textColor
+                                                                }
+                                                                Repeater {
+                                                                    model: studio.covers
+                                                                    delegate: Text {
+                                                                        required property var modelData
+                                                                        Layout.fillWidth: true
+                                                                        text: "《" + modelData.bookTitle + "》 · " + modelData.bookId
+                                                                        font.family: NovaTheme.fontFamily
+                                                                        font.pixelSize: NovaTheme.fontS
+                                                                        color: NovaTheme.textMuted
+                                                                        elide: Text.ElideRight
+                                                                    }
+                                                                }
+                                                                Item { Layout.fillHeight: true }
+                                                            }
+                                                        }
                                                     }
-                                                    NovaBtn {
-                                                        objectName: "commandCoverNext"
-                                                        Layout.preferredWidth: 30
-                                                        Layout.preferredHeight: 24
-                                                        text: "›"
-                                                        variant: "outlined"
-                                                        size: "sm"
-                                                        tint: "#FFFFFF"
-                                                        a11yLabel: "下一张封皮"
-                                                        onClicked: coverCarousel.next()
+                                                }
+                                            }
+                                        }
+                                    }
+                                    after: Item {
+                                        anchors.fill: parent
+                                        NovaCard {
+                                            id: report2
+                                            objectName: "commandAuditReport"
+                                            anchors.fill: parent
+                                            flat: true
+                                            elevated: false
+                                            bordered: true
+
+                                            NovaCardSection {
+                                                width: report2.width
+                                                height: report2.height
+                                                padding: 8
+                                                Item {
+                                                    width: parent.width
+                                                    height: parent.height
+                                                    clip: true
+                                                    NovaMarkdown {
+                                                        anchors.fill: parent
+                                                        anchors.margins: -8
+                                                        markdown: root.auditMd
+                                                        showToc: false
+                                                        outlined: false
+                                                        openLinksExternally: false
+                                                        a11yLabel: "校书台巡检与进度报表"
                                                     }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            NovaBtn {
-                                Layout.fillWidth: true
-                                text: "设施巡检 · md_checker --all"
-                                variant: "filled"
-                                size: "sm"
-                                disable: win.gateBusy !== ""
-                                onClicked: studio.runGate("facility")
-                            }
-                        }
-
-                        // 右：编书进度 / 巡检结果 Markdown 报表（本行独立）
-                        NovaCard {
-                            id: report2
-                            objectName: "commandAuditReport"
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: 54
-                            Layout.minimumWidth: 280
-                            flat: true
-                            elevated: false
-                            bordered: true
-
-                            NovaCardSection {
-                                width: report2.width
-                                height: report2.height
-                                padding: 8
-                                Item {
-                                    width: parent.width
-                                    height: parent.height
-                                    clip: true
-                                    NovaMarkdown {
-                                        anchors.fill: parent
-                                        anchors.margins: -8
-                                        markdown: root.auditMd
-                                        showToc: false
-                                        outlined: false
-                                        openLinksExternally: false
-                                        a11yLabel: "校书台巡检与进度报表"
-                                    }
-                                }
                             }
                         }
                     }
                 }
-            }
-        }
 
-        // ═══════════════ ③ 出书 ═══════════════
-        NovaCard {
-            id: row3
-            objectName: "commandRow3"
-            Layout.fillWidth: true
-            Layout.preferredHeight: cmdCol.rowS
-            flat: false
-            elevated: true
-            elevation: 1
-            bordered: true
+                NovaTabPanel {
+                    name: "publish"
+                    opacity: root.activeStep === "publish" ? 1 : 0
+                    objectName: "commandPanelPublish"
 
-            NovaCardSection {
-                width: row3.width - cmdCol.railGap
-                height: row3.height
-                padding: NovaTheme.spacingM
+                    // ═══════════════ ③ 出书 ═══════════════
+                    NovaCard {
+                        id: row3
+                        objectName: "commandRow3"
+                        anchors.fill: parent
+                        flat: false
+                        elevated: true
+                        elevation: 1
+                        bordered: true
 
-                ColumnLayout {
-                    width: parent.width
-                    height: parent.height
-                    spacing: NovaTheme.spacingS
+                        NovaCardSection {
+                            width: row3.width
+                            height: row3.height
+                            padding: NovaTheme.spacingM
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: NovaTheme.spacingM
+                            ColumnLayout {
+                                width: parent.width
+                                height: parent.height
+                                spacing: NovaTheme.spacingM
 
-                        // 左：选书 + 二次确认 + 边界
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: 46
-                            Layout.minimumWidth: 300
-                            spacing: NovaTheme.spacingS
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: NovaTheme.spacingS
-                                Repeater {
-                                    model: ["book001", "book002", "book003"]
-                                    delegate: NovaBtn {
-                                        required property var modelData
+                                // 工序头部：标题 + 副题 + 状态胶囊（原右侧竖排状态条退场）
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 38
+                                    spacing: NovaTheme.spacingS
+                                    NovaIcon {
+                                        icon: win.iconPath("book")
+                                        size: 22
+                                        color: NovaTheme.primary
+                                        monochrome: false
+                                        a11yLabel: "出书工序图标"
+                                    }
+                                    Text {
+                                        text: "③ 出书 · 合订成书"
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontL
+                                        font.weight: Font.DemiBold
+                                        color: NovaTheme.textColor
+                                    }
+                                    Text {
                                         Layout.fillWidth: true
-                                        text: modelData
-                                        variant: root.buildBook === modelData ? "filled" : "outlined"
-                                        size: "sm"
-                                        onClicked: {
-                                            root.buildBook = modelData
-                                            root.buildArmed = false
+                                        Layout.leftMargin: NovaTheme.spacingM
+                                        text: "build_book 合订成书，二次确认后才写本地生成物"
+                                        font.family: NovaTheme.fontFamily
+                                        font.pixelSize: NovaTheme.fontXS
+                                        color: NovaTheme.textMuted
+                                        elide: Text.ElideRight
+                                    }
+                                    NovaChip {
+                                        id: publishChip
+                                        objectName: "commandPublishChip"
+                                        text: "待构建"
+                                        tint: NovaTheme.primary
+                                        filled: false
+                                        outlined: true
+                                        a11yLabel: "出书状态"
+                                    }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 1
+                                    color: NovaTheme.outline
+                                }
+
+                                NovaSplitter {
+                                    id: publishSplit
+                                    objectName: "commandPublishSplit"
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    horizontal: true                 // 竖直分隔条：左操作 | 右报表
+                                    unit: "percent"
+                                    modelValue: root.publishSplitPct
+                                    limits: [280, 0]
+                                    separatorAriaLabel: "出书选书区与构建报表分隔条"
+                                    a11yLabel: "出书分栏"
+                                    onUpdateModelValue: function(v) { root.publishSplitPct = v }
+
+                                    before: Item {
+                                        anchors.fill: parent
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            spacing: NovaTheme.spacingS
+
+                                            // 选书：面板全高后由「5 钮挤一行」改竖排列表，
+                                            // 书名 + 书号完整可读，当前书高亮（filled）。
+                                            ColumnLayout {
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                spacing: NovaTheme.spacingS
+                                                Repeater {
+                                                    model: studio.books
+                                                    delegate: NovaBtn {
+                                                        required property var modelData
+                                                        Layout.fillWidth: true
+                                                        text: "《" + modelData.title + "》 · " + modelData.id
+                                                        variant: root.buildBook === modelData.id ? "filled" : "outlined"
+                                                        size: "sm"
+                                                        onClicked: {
+                                                            root.buildBook = modelData.id
+                                                            root.buildArmed = false
+                                                        }
+                                                    }
+                                                }
+                                                // 出书须知：面板全高后填充留白，与 ① 工序速览呼应
+                                                NovaCard {
+                                                    id: publishHintCard
+                                                    objectName: "commandPublishHint"
+                                                    Layout.fillWidth: true
+                                                    Layout.fillHeight: true
+                                                    flat: true
+                                                    elevated: false
+                                                    bordered: true
+                                                    NovaCardSection {
+                                                        width: publishHintCard.width
+                                                        height: publishHintCard.height
+                                                        padding: NovaTheme.spacingM
+                                                        ColumnLayout {
+                                                            width: parent.width
+                                                            height: parent.height
+                                                            spacing: NovaTheme.spacingS
+                                                            Text {
+                                                                text: "出书须知"
+                                                                font.family: NovaTheme.fontFamily
+                                                                font.pixelSize: NovaTheme.fontM
+                                                                font.weight: Font.DemiBold
+                                                                color: NovaTheme.textColor
+                                                            }
+                                                            Text {
+                                                                Layout.fillWidth: true
+                                                                text: "① 选书 → ② 预演 → ③ 确认执行，三步都留痕。"
+                                                                font.family: NovaTheme.fontFamily
+                                                                font.pixelSize: NovaTheme.fontS
+                                                                color: NovaTheme.textColor
+                                                                wrapMode: Text.Wrap
+                                                            }
+                                                            Text {
+                                                                Layout.fillWidth: true
+                                                                text: "只写本地合订本生成物；零漂移即无变更。"
+                                                                font.family: NovaTheme.fontFamily
+                                                                font.pixelSize: NovaTheme.fontS
+                                                                color: NovaTheme.textColor
+                                                                wrapMode: Text.Wrap
+                                                            }
+                                                            Rectangle {
+                                                                Layout.fillWidth: true
+                                                                Layout.preferredHeight: 1
+                                                                color: NovaTheme.outline
+                                                            }
+                                                            Repeater {
+                                                                model: studio.books
+                                                                delegate: Text {
+                                                                    required property var modelData
+                                                                    Layout.fillWidth: true
+                                                                    text: "《" + modelData.title + "》 · " + modelData.han.toLocaleString() + " 字 · " + (modelData.reached ? "达标" : "未达标")
+                                                                    font.family: NovaTheme.fontFamily
+                                                                    font.pixelSize: NovaTheme.fontXS
+                                                                    color: NovaTheme.textMuted
+                                                                    elide: Text.ElideRight
+                                                                }
+                                                            }
+                                                            Item { Layout.fillHeight: true }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            NovaBtn {
+                                                Layout.fillWidth: true
+                                                text: root.buildArmed ? "确认执行（写生成物）" : "合订本构建 · 预演"
+                                                variant: root.buildArmed ? "filled" : "outlined"
+                                                size: "sm"
+                                                tint: root.buildArmed ? NovaTheme.warning : NovaTheme.primary
+                                                disable: win.gateBusy !== ""
+                                                onClicked: root.armBuild()
+                                            }
+                                            Text {
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                text: "二次确认后才写本地合订本；不触 PDF / DOCX。\n"
+                                                      + "commit / push / tag / PyPI / 站点全部归 CSA。"
+                                                font.family: NovaTheme.fontFamily
+                                                font.pixelSize: NovaTheme.fontS
+                                                color: NovaTheme.textMuted
+                                                wrapMode: Text.Wrap
+                                                verticalAlignment: Qt.AlignTop
+                                            }
+                                        }
+                                    }
+                                    after: Item {
+                                        anchors.fill: parent
+                                        NovaCard {
+                                            id: report3
+                                            objectName: "commandPublishReport"
+                                            anchors.fill: parent
+                                            flat: true
+                                            elevated: false
+                                            bordered: true
+
+                                            NovaCardSection {
+                                                width: report3.width
+                                                height: report3.height
+                                                padding: 8
+                                                Item {
+                                                    width: parent.width
+                                                    height: parent.height
+                                                    clip: true
+                                                    NovaMarkdown {
+                                                        anchors.fill: parent
+                                                        anchors.margins: -8
+                                                        markdown: root.publishMd
+                                                        showToc: false
+                                                        outlined: false
+                                                        openLinksExternally: false
+                                                        a11yLabel: "出书构建报表"
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            NovaBtn {
-                                Layout.fillWidth: true
-                                text: root.buildArmed ? "确认执行（写生成物）" : "合订本构建 · 预演"
-                                variant: root.buildArmed ? "filled" : "outlined"
-                                size: "sm"
-                                tint: root.buildArmed ? NovaTheme.warning : NovaTheme.primary
-                                disable: win.gateBusy !== ""
-                                onClicked: root.armBuild()
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                text: "二次确认后才写本地合订本；不触 PDF / DOCX。\n"
-                                      + "commit / push / tag / PyPI / 站点全部归 CSA。"
-                                font.family: NovaTheme.fontFamily
-                                font.pixelSize: NovaTheme.fontXS
-                                color: NovaTheme.textMuted
-                                wrapMode: Text.Wrap
-                                verticalAlignment: Qt.AlignTop
-                            }
-                        }
 
-                        // 右：构建结果 Markdown 报表（本行独立）
-                        NovaCard {
-                            id: report3
-                            objectName: "commandPublishReport"
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.preferredWidth: 54
-                            Layout.minimumWidth: 280
-                            flat: true
-                            elevated: false
-                            bordered: true
-
-                            NovaCardSection {
-                                width: report3.width
-                                height: report3.height
-                                padding: 8
-                                Item {
-                                    width: parent.width
-                                    height: parent.height
-                                    clip: true
-                                    NovaMarkdown {
-                                        anchors.fill: parent
-                                        anchors.margins: -8
-                                        markdown: root.publishMd
-                                        showToc: false
-                                        outlined: false
-                                        openLinksExternally: false
-                                        a11yLabel: "出书构建报表"
-                                    }
-                                }
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-
-    // ── 右侧竖排状态栏（CSA 11-29 15:04 拍板）──────────────────
-    // 三个状态「待下达 / 巡检·PASS / 待构建」改为右边缘细长竖条、文字逐字竖排。
-    // 竖条不进三行布局流：在 root 层按 cmdCol + rowN 坐标定位，故不占一行垂直
-    // 高度；三行顶部 26px 标题行因此整体删除，空间全数还给表单 / 报表。
-    // 每条自带工序图标（NovaIcon 库组件），工序名由报表内 Markdown 大标题承重。
-    // 状态文字 / 色彩由 setChip 统一切换，filled / outlined 恒互斥。
-    Item {
-        id: railLayer
-        anchors.fill: parent
-        z: 1
-
-        // ① 编书状态
-        Item {
-            id: draftChip
-            objectName: "commandDraftChip"
-            property string text: "待下达"
-            property color tint: NovaTheme.primary
-            property bool filled: false
-            property bool outlined: true
-            property string iconName: "directive"
-            readonly property string _vertical: text.split("").join("\n")
-            readonly property int _chars: text.length
-
-            width: 30
-            height: Math.min(row1.height - 12, 28 + _chars * 17 + 10)
-            x: cmdCol.x + row1.x + row1.width - 40
-            y: cmdCol.y + row1.y + (row1.height - height) / 2
-
-            Rectangle {
-                anchors.fill: parent
-                radius: NovaTheme.radiusS
-                color: draftChip.filled ? draftChip.tint : NovaTheme.surface
-                border.width: draftChip.outlined ? 1.2 : 0
-                border.color: draftChip.tint
-            }
-            Column {
-                anchors.centerIn: parent
-                spacing: 3
-                NovaIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    icon: win.iconPath(draftChip.iconName)
-                    size: 16
-                    color: draftChip.filled ? "#FFFFFF" : draftChip.tint
-                    monochrome: false
-                    a11yLabel: "编书状态"
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: draftChip._vertical
-                    color: draftChip.filled ? "#FFFFFF" : draftChip.tint
-                    font.family: NovaTheme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                    lineHeight: 1.15
-                    horizontalAlignment: Text.AlignHCenter
-                }
-            }
-        }
-
-        // ② 校书台状态
-        Item {
-            id: auditChip
-            objectName: "commandAuditChip"
-            property string text: "进度实况"
-            property color tint: NovaTheme.primary
-            property bool filled: false
-            property bool outlined: true
-            property string iconName: "scan"
-            readonly property string _vertical: text.split("").join("\n")
-            readonly property int _chars: text.length
-
-            width: 30
-            height: Math.min(row2.height - 12, 28 + _chars * 17 + 10)
-            x: cmdCol.x + row2.x + row2.width - 40
-            y: cmdCol.y + row2.y + (row2.height - height) / 2
-
-            Rectangle {
-                anchors.fill: parent
-                radius: NovaTheme.radiusS
-                color: auditChip.filled ? auditChip.tint : NovaTheme.surface
-                border.width: auditChip.outlined ? 1.2 : 0
-                border.color: auditChip.tint
-            }
-            Column {
-                anchors.centerIn: parent
-                spacing: 3
-                NovaIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    icon: win.iconPath(auditChip.iconName)
-                    size: 16
-                    color: auditChip.filled ? "#FFFFFF" : auditChip.tint
-                    monochrome: false
-                    a11yLabel: "校书台状态"
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: auditChip._vertical
-                    color: auditChip.filled ? "#FFFFFF" : auditChip.tint
-                    font.family: NovaTheme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                    lineHeight: 1.15
-                    horizontalAlignment: Text.AlignHCenter
-                }
-            }
-        }
-
-        // ③ 出书状态
-        Item {
-            id: publishChip
-            objectName: "commandPublishChip"
-            property string text: "待构建"
-            property color tint: NovaTheme.primary
-            property bool filled: false
-            property bool outlined: true
-            property string iconName: "book"
-            readonly property string _vertical: text.split("").join("\n")
-            readonly property int _chars: text.length
-
-            width: 30
-            height: Math.min(row3.height - 12, 28 + _chars * 17 + 10)
-            x: cmdCol.x + row3.x + row3.width - 40
-            y: cmdCol.y + row3.y + (row3.height - height) / 2
-
-            Rectangle {
-                anchors.fill: parent
-                radius: NovaTheme.radiusS
-                color: publishChip.filled ? publishChip.tint : NovaTheme.surface
-                border.width: publishChip.outlined ? 1.2 : 0
-                border.color: publishChip.tint
-            }
-            Column {
-                anchors.centerIn: parent
-                spacing: 3
-                NovaIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    icon: win.iconPath(publishChip.iconName)
-                    size: 16
-                    color: publishChip.filled ? "#FFFFFF" : publishChip.tint
-                    monochrome: false
-                    a11yLabel: "出书状态"
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: publishChip._vertical
-                    color: publishChip.filled ? "#FFFFFF" : publishChip.tint
-                    font.family: NovaTheme.fontFamily
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                    lineHeight: 1.15
-                    horizontalAlignment: Text.AlignHCenter
                 }
             }
         }

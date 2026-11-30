@@ -13,9 +13,9 @@
 
 | 书号 | 书名 | 主题 | 实测汉字 | 状态 |
 | --- | --- | --- | ---: | --- |
-| book001 | 《预构范式与契约驱动开发》 | Prescript 范式 · CARF · 契约驱动 | 53,858 / 50,000 | 已封版 |
-| book002 | 《大国铝基：600kA 铝电解认知革命与工业超脑实践》 | 机理 + 数据 + 控制 铁三角 | 825,404 / 700,000 | 已封版 |
-| book003 | 《智慧工厂：从自动化孤岛到自主运行》 | 智能制造架构 · 数据底座 · 自主闭环 | 见 `books/book003/PROGRESS.md` | 著述中 |
+| book20261127_01 | 《预构范式与契约驱动开发》 | Prescript 范式 · CARF · 契约驱动 | 53,858 / 50,000 | 已封版 |
+| book20261128_01 | 《大国铝基：600kA 铝电解认知革命与工业超脑实践》 | 机理 + 数据 + 控制 铁三角 | 825,404 / 700,000 | 已封版 |
+| book20261129_01 | 《智慧工厂：从自动化孤岛到自主运行》 | 智能制造架构 · 数据底座 · 自主闭环 | 见 `books/book20261129_01/PROGRESS.md` | 著述中 |
 
 目录与在线阅读入口见各书 `README.md`；合订本由 `scripts/build_book.py` 生成至 `articles/`。
 
@@ -38,8 +38,8 @@ python scripts/wordcount.py --check
 python scripts/wordcount.py --target all
 
 # 合并为合订本（可选 GUI 报表）
-python scripts/build_book.py --book book003 --fast --no-docx
-python scripts/build_book.py --book book003 --fast --no-docx --gui
+python scripts/build_book.py --book book20261129_01 --fast --no-docx
+python scripts/build_book.py --book book20261129_01 --fast --no-docx --gui
 
 # 书稿健康扫描
 python scripts/md_checker.py --all

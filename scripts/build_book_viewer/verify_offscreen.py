@@ -66,7 +66,7 @@ def main() -> int:
     qInstallMessageHandler(_handler)
     # 用真实 build_book 输出（重跑一次 fast 捕获，确保端到端）
     md = viewer_main.console_to_markdown(
-        viewer_main.capture_output("book002", fast=True, no_docx=True)
+        viewer_main.capture_output("book20261128_01", fast=True, no_docx=True)
     )
 
     app = QGuiApplication(sys.argv)
@@ -75,7 +75,7 @@ def main() -> int:
     viewer_main.init_nova(engine) if hasattr(viewer_main, "init_nova") else _init(engine)
     ctx = engine.rootContext()
     ctx.setContextProperty("reportMd", md)
-    ctx.setContextProperty("reportSource", "build_book.py --book book002 --fast --no-docx")
+    ctx.setContextProperty("reportSource", "build_book.py --book book20261128_01 --fast --no-docx")
     engine.load(str(VIEWER_DIR / "Main.qml"))
     roots = engine.rootObjects()
     if not roots:

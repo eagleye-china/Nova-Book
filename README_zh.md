@@ -8,19 +8,19 @@
 
 一个用可复现机器流水线「写书 + 机检 + 封版」的开源 AI 出版社：字数实测（`[一-龥]`）、生成物禁手改、本地全绿即停手、发布归 CSA。
 
-## 三本书
+## 书目
 
-- **book001**《预构范式与契约驱动开发》——53,858 汉字，已封版。
-- **book002**《大国铝基：600kA 铝电解认知革命与工业超脑实践》——825,404 汉字，已封版。
-- **book003**《智慧工厂：从自动化孤岛到自主运行》——10 万字，著述中，见 `books/book003/PROGRESS.md`。
+- **book20261127_01**《预构范式与契约驱动开发》——53,858 汉字，已封版。
+- **book20261128_01**《大国铝基：600kA 铝电解认知革命与工业超脑实践》——825,404 汉字，已封版。
+- **book20261129_01**《智慧工厂：从自动化孤岛到自主运行》——10 万字，著述中，见 `books/book20261129_01/PROGRESS.md`。
 
 ## 常用命令
 
 ```bash
 python scripts/wordcount.py --check          # 账实一致（防虚报）
-python scripts/wordcount.py --target all     # 三书达标门禁
+python scripts/wordcount.py --target all     # 五书达标门禁
 python scripts/md_checker.py --all           # 书稿零空壳扫描
-python scripts/build_book.py --book book003 --fast --no-docx
+python scripts/build_book.py --book book20261129_01 --fast --no-docx
 ```
 
 ## 协议

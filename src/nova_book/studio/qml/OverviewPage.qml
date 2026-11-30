@@ -1,5 +1,5 @@
 // src/nova_book/studio/qml/OverviewPage.qml
-// 总览：出版社身份横幅（专属渐变 + qrc 徽标）+ 全局指标 + 三部巨著卡片。
+// 总览：出版社身份横幅（专属渐变 + qrc 徽标）+ 全局指标 + 四部巨著卡片。
 // qmllint disable unqualified
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -129,7 +129,7 @@ Item {
 
                 Repeater {
                     model: [
-                        { "k": "汉字总数", "v": studio.metrics.totalHan.toLocaleString(), "d": "三书实测合计", "c": StudioTheme.brand },
+                        { "k": "汉字总数", "v": studio.metrics.totalHan.toLocaleString(), "d": "各书实测合计", "c": StudioTheme.brand },
                         { "k": "达标书数", "v": studio.metrics.reached + "/" + studio.metrics.bookCount, "d": "目标字数硬门禁", "c": NovaTheme.positive },
                         { "k": "合订本一致", "v": studio.metrics.mergedOk + "/" + studio.metrics.bookCount, "d": "与分卷源零漂移", "c": NovaTheme.info },
                         { "k": "账本缺口", "v": studio.metrics.gap.toLocaleString(), "d": "账实一致为 0", "c": NovaTheme.warning }
@@ -182,14 +182,14 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: "三部巨著 · 逐本账本"
+                text: "四部巨著 · 逐本账本"
                 font.family: NovaTheme.fontFamily
                 font.pixelSize: NovaTheme.fontL
                 font.bold: true
                 color: NovaTheme.textColor
             }
 
-            // 三书卡片
+            // 书目卡片
             Repeater {
                 model: studio.books
                 delegate: NovaCard {

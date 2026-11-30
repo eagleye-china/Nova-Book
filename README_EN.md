@@ -10,9 +10,9 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 
 | ID | Title | Subject | Measured Han characters | Status |
 | --- | --- | --- | ---: | --- |
-| book001 | *Prescript Paradigm & Contract-Driven Development* | Prescript · CARF · contracts | 53,858 / 50,000 | Sealed |
-| book002 | *Aluminium Foundation: 600kA Cognitive Revolution & Industrial Superbrain* | Mechanism + data + control | 825,404 / 700,000 | Sealed |
-| book003 | *Smart Factory: From Automation Silos to Autonomous Operation* | Manufacturing architecture · data bedrock · autonomous loop | see `books/book003/PROGRESS.md` | In writing |
+| book20261127_01 | *Prescript Paradigm & Contract-Driven Development* | Prescript · CARF · contracts | 53,858 / 50,000 | Sealed |
+| book20261128_01 | *Aluminium Foundation: 600kA Cognitive Revolution & Industrial Superbrain* | Mechanism + data + control | 825,404 / 700,000 | Sealed |
+| book20261129_01 | *Smart Factory: From Automation Silos to Autonomous Operation* | Manufacturing architecture · data bedrock · autonomous loop | see `books/book20261129_01/PROGRESS.md` | In writing |
 
 ## Positioning
 
@@ -30,7 +30,7 @@ See [PUBLISHER.md](PUBLISHER.md) for the full charter, catalogue, naming convent
 python scripts/wordcount.py --write
 python scripts/wordcount.py --check
 python scripts/wordcount.py --target all
-python scripts/build_book.py --book book003 --fast --no-docx
+python scripts/build_book.py --book book20261129_01 --fast --no-docx
 python scripts/md_checker.py --all
 ```
 

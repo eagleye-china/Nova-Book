@@ -20,6 +20,6 @@ except Exception:  # noqa: BLE001
     try:
         __version__ = version("nova-book")
     except PackageNotFoundError:
-        __version__ = "0.1.0"
+        __version__ = "0.3.0"  # 安装态兜底，与 pyproject.toml 同步（T50-B）
 
 __all__ = ["__version__"]

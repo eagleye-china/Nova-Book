@@ -5,7 +5,55 @@
 > 身份：你是「小诺（Nova）」，资深 PySide6 / Qt Quick 与出版工程架构师；我是项目合作开发伙伴（称呼「伙伴」/ **CSA**）。全局身份、分工、发布边界以工作区根 `../PROMPT.md` 为准。
 > **2026-11-29 20:45 T32 入账**：本库为第三条主线（前两条为 pyside-nova / nova-forge，第三条为 pyside-quasar 全生态补齐之后新增），此前工作区根账零登记，20:10 转场首次入账；本文件为拆分后的本库自包含入口。跨库总账另见 `../PROMPT.md` / `../NOVA_WORKSPACE.md`，冲突时以磁盘最新版为准。
 >
-> **最后更新：2026-11-29 22:42**（「著书单加 `_done` 标记」约定 CSA 三思定夺并落地：存量单改名 `order20261129212701_done.md`；上一锚点 22:40 T36《飞天10秒》完现）
+> **最后更新：2026-11-30 T50-A**（工作室「编书指挥中心」三标签页 + 五条 NovaSplitter 分栏；上一锚点 11-30 14:5x T48）
+>
+> **🆕 T50-A 现行快照（11-30 · CSA「把工作室美化一下…或更好的实现」+ 追加分屏结构；覆盖下方 T48 段为现行、史料不回改）**：
+> CSA 明示「建议将这三部分隔离为三个 NovaTab，或是更好的实现，任务交给你了」，并追加「1、3 tab 垂直分屏；
+> 2 tab：1、2 放左侧加垂直分割，左侧跟轮播水平分割」（经确认 Tab2 取「三层嵌套」）。选「更好的实现」：
+> `CommandPage.qml` 由「垂直三行 + 右边缘竖排状态条」重构为 `NovaTabs` + 3 `NovaTab` + `NovaTabPanels`
+> + 3 `NovaTabPanel`，受控键 `root.activeStep`（`draft`/`audit`/`publish`）；三份独立报表与 `gateId`
+> 分流、门禁与订书单信号链零改动；旧竖条退场改面板头部横向 `NovaChip` 状态胶囊。
+> **五条 `NovaSplitter`**：`commandDraftSplit` / `commandAuditSplitOuter` / `commandAuditSplitInner` /
+> `commandAuditSplitLeft` / `commandPublishSplit`（4 竖直 + 1 水平、`unit:"percent"` 受控写回、
+> `separatorAriaLabel`/`a11yLabel`/`limits` 齐备）；出书选书改 `studio.books` 竖排 `Repeater` 列表、
+> 新增三张速览/须知卡、进度条 64→96、轮播 116→168。
+> **两处真因处置**：`visible:false` 致隐藏面板几何塌 0 + `NovaIcon` shader 残影 → 改 `opacity` 绑定
+> （不绘制但参与布局）+ `animated:false` + 外层 clip 双保险；订书单 Qt 门面间歇 `PermissionError`
+> → 纯核心 `directives.py` 加 `_REGISTRY_LOCK` + `pid/tid` 唯一临时名 + `_atomic_replace()` 6 次退避
+> （非判据放宽）。**真实校准**：`verify_studio.py` §22~§24 按新结构重写断言（三标签页/五分栏/
+> 状态胶囊/新增 `studio_command_audit.png` + `studio_command_publish.png`）、旧判据标注史料不回改、
+> 连跑 5 次全绿；`pyside6-qmllint` EXIT=0 · `ruff` All checks passed · Qt 坏消息 0。
+> **CSA 同批后续三项（全局编号 T50，进行中）**：① 升级版本号（发布/PyPI 归 CSA）；② 彻底解决坑位 49；
+> ③ 继续著书第六部（CSA 零约束授权「我无要求，小诺出马、翰墨生花」）。零发布、四仓 HEAD 未动。
+> 明细 `CHANGELOG.md` 现行段 + `studio/README.md` 🆕 段 + `.workbuddy/memory/2026-11-30.md` T50-A 段。
+>
+> **🆕 T48 现行快照（11-30 14:5x · CSA「完全由你自己决定、第五部书开工」零约束授权，覆盖下方 T40 段为现行、史料不回改）**：
+> CSA 明示「无任何要求、不给书名、完全由你自己决定」，小诺自主定题 **《共生之道——当人类伙伴遇上超脑》**（人机协作工程思想札记，核心意象「双螺旋」：人给方向/标准/验收/发布，AI 给实现/自检/文档/账本，两链缠绕上升）。素材全部取自本项目真实分工与账本纪律，守「史料不圆场」；不虚构对话、体会与事实分标、AI 自我描述守「不宣称情感/意识/连续自我」边界。
+> 产出 `books/book20261130_02/`：数据驱动 `tools/chapters/ch01~20.py`（每章八件套：概念速查/正文/现场故事/思辨/金句/清单/思考题/产出物）+ `tools/build.py` 渲染器 + `tools/make_cover.py` 首创书皮 + 卷首六件套 + 附录六篇，**五卷 20 章 / 78,728 汉字**（目标 65,000=100页×650字/页，超额 13,728、零注水，每章正文 3,277~4,386 汉字）。
+> **首创书皮** `images/cover20261130_02.png`（1536×2048 程序化绘制深墨蓝紫双螺旋母版：两色正弦链交缠+碱基横档+光点+金属书名，零随机可复现）；派生 `resources/images/` 480×640 qrc 缩略。
+> **全链 4→5 本同步**：`wordcount.py` TARGETS/choices/报告标题 → `reports/wordcount.json`（四书合计 `1,045,367` → **五书合计 `1,124,116`**，第五本 `78,728`、gap=0、merged 零漂移）· `bridge.py`（COVER_SOURCES/BOOK_META/COVER_PROGRAMMATIC/_build_books/run_gate 白名单 + 五书文案）· `make_covers.py` · `resources_rc.qrc` 第 5 alias + `pyside6-rcc` 重编译 · QML（CommandPage 第5 slide/书单、ShelfPage 定位、Main/Overview/Ledger/About 文案）· `verify_studio.py`（轮播 5 张/书单/卷首五书断言）。
+> **门禁全绿**：`--verify` EXIT=0（`books.length=5`/`totalHan=1,124,116`/`reached=5`/qrc 5/5/count=5 真轮播/五书卷首 1536×2048 实测）· `wordcount --check`+`--target all`（五书全达标）· `md_checker --all` EXIT=0（第五本空壳 0；其余 5 空壳为存量史料不回改）· `build_anthology --check` EXIT=0 · 渲染幂等（连跑 H=`fddaed80…` 一致）· `py_compile` PASS · 工作室核心 ruff All checks passed · 第五部 tools ruff 全净。**四仓 HEAD 未动、零发布**（pyside-nova HEAD 现 `10d7568` 为上一会话 T47 后 CSA 操作，与本轮无关、如实登记）。
+>
+> **🆕 T40 现行快照（11-30 04:xx · T48 已扩至 5 本，下方为当时史料，不回改）**：
+> 四书目录 `book001~004` → `book20261127_01` / `book20261128_01` / `book20261129_01` /
+> `book20261130_01`（**8 位 YYYYMMDD，CSA 拍板与封皮同名对应**；日期制取代 3 位流水号上限 999，
+> 命名空间按日无限），四份合订本同步 `git mv`（`wordcount.py::merged_path()` 依赖）。
+> `resources/images/` 补第 4 张 480×640 缩略、`resources_rc.qrc` 4 alias + `pyside6-rcc` 重编译；
+> 轮播 3→4 张、书卡 3→4 本，`COVER_SOURCES` / `BOOK_META` / `_build_books` / `run_gate` 白名单 /
+> `verify_studio.py` 全链同步；`checks` 改由 `reports/wordcount.json` 现读（禁硬编码）。
+> 旧「编号即书号」以日期制重建，T39「文件名不隐含书号、靠 COVER_SOURCES 显式映射」口径由 T40 覆盖。
+> 史料白名单（11-28/29 日志、拆分前归档、CHANGELOG/PROMPT 历史段、第19章一手日志选编及合订本
+> 对应段、`dist/` / `*.egg-info/SOURCES.txt` / `__pycache__`）不回改 + 加注。
+> **门禁**：`--verify` EXIT=0（books.length=4 / totalHan=1,045,367 / qrc 4/4 / count=4 真轮播 /
+> 四书卷首 1536×2048 实测）· `wordcount --check` + `--target all` · `md_checker --all` ·
+> `build_anthology --check` · `py_compile`。**同轮跨项目**：`pyside-nova` T40「超越 Quasar」正式立项
+> （章程 `../pyside-nova/docs/TRANSCEND_QUASAR.md`），方向坚定不移、未开工。零发布、四仓 HEAD 未动。
+> **🆕 T39 现行快照（11-30 03:xx）**：四张主封皮 `cover001.png`→`cover20261127_01.png`、`cover002.png`→`cover20261128_01.png`、`cover003.png`→`cover20261129_01.png`、`cover004.png`→`cover20261130_01.png`；备用 → `cover20261128_02.png` / `cover20261129_02.png`。
+> 两层资产同名、字节零改动；书号由 `COVER_SOURCES` 两列显式映射，旧「编号即书号」口径作废。
+> 全链引用（卷首 / 合订本 / `cover.tex` / `resources_rc.qrc` + 重编译 / `make_covers.py` /
+> `make_cover.py` / `verify_studio.py` / `CommandPage.qml` / README / CHANGELOG / 根账）已校准。
+> **下方 T36 史料段中的 `cover004` 为当时命名，不回改**；`dist/*.whl`、`*.egg-info/SOURCES.txt`、
+> `__pycache__/` 为构建产物，按史料不回改、下次 build 自动刷新。零发布、HEAD 未动。
 
 ---
 
@@ -23,10 +71,10 @@
 
 ### A.3 待办池（逐条播报清单）
 
-**待办池 0 项 · 下一个 T37（全局编号，见根账；T34/T36 当轮完现、T35 CSA 议题结案非交付、不占池）**。本库 11-29 全天各轮均「一句新任务 → 当轮完现」，未占用 T 编号、不补编号。
+**待办池 0 项（无待执行交付）· 下一个 T49（全局编号，见根账；本库 T34/T36/T39/T40 当轮完现、T41~T47 为跨项目「超越 Quasar」主线（pyside-nova）本库无对应轮次、T48 本轮完现、T35 CSA 议题结案非交付、不占池）**。本库 11-29 全天各轮均「一句新任务 → 当轮完现」，未占用 T 编号、不补编号。T48 = 11-30 14:5x 第五部书《共生之道》零约束授权自主著述，当轮完现；编号按根账全局序列（T41~T47 已被超越主线占用、编号不复用），校准见本日志 T48 段。
 
-- ★ 活跃主线：**无**。⚠️ 不要把「继续打磨 NovaStudio / 续写 book004 / 改封皮资产」当待办，须等 CSA 明示。
-- 本库待拍板（沿用 11-29）：book003 扉页误引 / book001 卷首目录名 / `PUBLISHER.md` 旧书目表 / 总览卡片真机遮挡。
+- ★ 活跃主线：**无**（跨项目活跃主线 = 超越 Quasar，见根账 / `pyside-nova/PROMPT.md`）。⚠️ 不要把「继续打磨 NovaStudio / 撰写正文 / 改封皮资产 / 继续扩 Usage」当待办，须等 CSA 明示。
+- 本库待拍板（沿用 11-29；书号已按 T40 日期制归一，旧表述为史料）：book20261129_01 扉页误引 / book20261127_01 卷首目录名 / `PUBLISHER.md` 旧书目表 / 总览卡片真机遮挡。
 - 归 CSA 事项：所有 commit / push / tag / PyPI / 站点发布。
 
 ---
@@ -39,12 +87,13 @@
 
 | 书号 | 书名 | 状态 |
 |---|---|---|
-| book001 | 《预构范式与契约驱动开发》 | 已封版 |
-| book002 | 《大国铝基：600kA 铝电解认知革命与工业超脑实践》 | 已封版（合订本补 568 字校准） |
-| book003 | 《智慧工厂：从自动化孤岛到自主运行》 | 已封版（100,088 汉字） |
-| book004 | 《飞天10秒——感慰前人 · 激励后人 · 催人奋进》 | T36 正式著述完成（五卷20章 · 65,965 汉字 · 首创封皮 cover004） |
+| book20261127_01 | 《预构范式与契约驱动开发》 | 已封版 |
+| book20261128_01 | 《大国铝基：600kA 铝电解认知革命与工业超脑实践》 | 已封版（合订本补 568 字校准） |
+| book20261129_01 | 《智慧工厂：从自动化孤岛到自主运行》 | 已封版（100,088 汉字） |
+| book20261130_01 | 《飞天10秒——感慰前人 · 激励后人 · 催人奋进》 | T36 正式著述完成（五卷20章 · 65,965 汉字 · 首创封皮 `cover20261130_01`） |
+| book20261130_02 | 《共生之道——当人类伙伴遇上超脑》 | T48 CSA 零约束授权、小诺自主定题著述完成（五卷20章 · 78,728 汉字 · 双螺旋首创封皮 `cover20261130_02`） |
 
-**字数账本**：`scripts/wordcount.py` 是唯一事实源，`--check` 防虚报。三书权威口径 **`979,402`**（`53,922 / 825,392 / 100,088`，零漂移、不回改）；T36 新增 book004 `65,965`，**四书合计 `1,045,367`**（`gap=0`、`merged==source` 零漂移）。README 书目表若出现不同数字属时点快照，以脚本实测为准、按「史料不圆场」保留。
+**字数账本**：`scripts/wordcount.py` 是唯一事实源，`--check` 防虚报。三书权威口径 **`979,402`**（`53,922 / 825,392 / 100,088`，零漂移、不回改）；T36 新增 book004 `65,965`，四书合计 `1,045,367`（史料不回改）；T48 新增 book20261130_02 `78,728`，**五书合计 `1,124,116`**（`gap=0`、`merged==source` 零漂移）。README 书目表若出现不同数字属时点快照，以脚本实测为准、按「史料不圆场」保留。**T40 起账本键与目录名同步为日期制，五书键名见上表；`979,402` 三书口径与 `1,045,367` 四书口径为史料不回改。**
 
 **T36（22:40 · CSA「开始写第四部书《飞天10秒》」）**：主题经 CSA 拍板为**航天精神励志**（拒「具体事件纪实/文学虚构」）。以火箭点火最初十秒为核心意象，紧扣「感慰前人、激励后人、催人奋进」；只用公开权威精神表述（两弹一星/载人航天/探月/北斗），不点名事故遇难者、不渲染悲情、不编造细节。产出 `books/book004/`：数据驱动 `tools/chapters/ch01~20.py` + `tools/expansion/ex_ch*.py`（13 个增量包）+ `tools/build.py` 渲染器 → 五卷20章（点火/升空/入轨/远航/传承）+ 卷首六件套 + 附录六篇，**65,965 汉字**（目标 65,000=100页×650字/页，超额 965）。**首创书皮** `images/cover004.png`（`tools/make_cover.py` 程序化绘制 1536×2048 深空蓝航天母版：金属书名/上升轨迹/地球弧线/星点）——只作书籍资产，**不接工作室三书轮播**（守 `length==3` 铁律）。`wordcount.py` TARGETS 加 book004=65,000。合订本 `articles/book004_AllInOne.md` 零漂移。全门禁绿：`--check`/`--target all`/合订本幂等/生成器幂等（H=605f411d… 连跑一致）/`md_checker --all` EXIT=0/工作室自检 8 图 0 坏消息。四仓 HEAD 未动、零发布。
 
@@ -98,7 +147,7 @@
 | 出版社章程 / 书目 | `PUBLISHER.md` · `README.md` / `README_zh.md` / `README_EN.md` |
 | 版本史 | `CHANGELOG.md` |
 | 字数门禁 | `scripts/wordcount.py`（唯一事实源）· `scripts/md_checker.py` · `scripts/build_book.py` |
-| book004《飞天10秒》 | `books/book004/`（`tools/chapters/`+`tools/expansion/` 数据、`tools/build.py` 渲染、`tools/make_cover.py` 书皮）· `images/cover004.png` · `articles/book004_AllInOne.md` |
+| book004《飞天10秒》 | `books/book004/`（`tools/chapters/`+`tools/expansion/` 数据、`tools/build.py` 渲染、`tools/make_cover.py` 书皮）· `images/cover20261130_01.png` · `articles/book004_AllInOne.md` |
 | 逐轮明细 | `../.workbuddy/memory/2026-11-29.md` |
 
 ## §6 工作树 / 发布边界

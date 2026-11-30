@@ -10,7 +10,7 @@
 
 运行::
 
-    python scripts/build_book_viewer/main.py --book book002 --fast --no-docx
+    python scripts/build_book_viewer/main.py --book book20261128_01 --fast --no-docx
     python scripts/build_book_viewer/main.py --raw-file path/to/captured.txt   # 用已捕获文本，免重跑构建
 
 设计要点：
@@ -130,7 +130,7 @@ def console_to_markdown(raw: str, source_hint: str = "scripts/build_book.py") ->
         if re.fullmatch(r"=+|-{3,}", s):
             continue
 
-        # 横幅 "========== 🚀 开始构建: book002 ==========" -> H1
+        # 横幅 "========== 🚀 开始构建: book20261128_01 ==========" -> H1
         m = BANNER_RE.match(s)
         if m and m.group(1):
             out.append(f"# {m.group(1)}")
@@ -213,7 +213,7 @@ def capture_output(book: str | None, fast: bool, no_docx: bool) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="build_book 控制台输出 → NovaCard+NovaMarkdown 渲染")
-    p.add_argument("--book", default="book002", help="书名目录（默认 book002）")
+    p.add_argument("--book", default="book20261128_01", help="书名目录（默认 book20261128_01）")
     p.add_argument("--fast", action="store_true", help="快速模式（跳过 PDF）")
     p.add_argument("--no-docx", action="store_true", help="跳过 DOCX")
     p.add_argument("--raw-file", type=Path, default=None, help="从文件读取已捕获的控制台文本，免重跑构建")

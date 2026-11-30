@@ -6,24 +6,28 @@ CSA 11-29 17:20 定调：**书籍资产** 与 **UI 轮播缩略图** 用途不�
     ① 书籍资产 = ``<nova-book>/images/`` 全尺寸原图（1536×2048，未降采样）
        —— 供 ``books/*/00-卷首/00_封面.md``、``articles/*_AllInOne.md``
        与出书（PDF / LaTeX）使用，必须保持封皮级分辨率。
-    ② UI 轮播 = ``src/nova_book/resources/images/cover001~003.png``
+    ② UI 轮播 = ``src/nova_book/resources/images/`` 下 4 张
+       （cover20261127_01 / cover20261128_01 / cover20261129_01 /
+        cover20261130_01.png）
        （480×640 qrc 缩略副本）—— 仅供 NovaStudio 轮播（窗口约 116×150），
        由 ``pyside6-rcc`` 编进进程内存，运行时零磁盘读取。
 
-唯一法源 = ``bridge.py::COVER_SOURCES``（文件名, 归属书号）。CSA 11-29 17:37
-改判「不要对应关系了」：**images/ 与 resources/images/ 同名**，文件名即编号
-（cover00X ↔ book00X），不再维护「中文原图名 ↔ cover00X」映射。CSA 16:46
-「一书一封皮」编号对齐书号：
+唯一法源 = ``bridge.py::COVER_SOURCES``（封皮文件名, 书号）。11-30 04:xx T40
+再归一：书目录 ``book<YYYYMMDD>_<NN>`` 与封皮 ``cover<YYYYMMDD>_<NN>`` **同名对应**
+（日期制取代 3 位流水号，命名空间按日无限）。两列仍显式登记以防臆造、但可互推；
+**images/ 与 resources/images/ 两层资产同名**。CSA 16:46「一书一封皮」：
 
-    cover001.png → book001《预构范式与契约驱动开发》
-    cover002.png → book002《大国铝基》
-    cover003.png → book003《智慧工厂》
+    cover20261127_01.png → book20261127_01《预构范式与契约驱动开发》
+    cover20261128_01.png → book20261128_01《大国铝基》
+    cover20261129_01.png → book20261129_01《智慧工厂》
+    cover20261130_01.png → book20261130_01《飞天10秒》
 
 源 = ``<nova-book>/images/<文件名>`` —— **4 张 CSA 原图已按 17:37 口径归一
-改名**（cover002/003 主用、cover0021/0031 备用），字节零改动；脚本只读，
-绝不改写 / 删除。book001 在 CSA 资产里**没有封皮原图**，故由本脚本依
+改名**（cover20261128_01 / cover20261129_01 主用、cover20261128_02 /
+cover20261129_02 备用），字节零改动；脚本只读，
+绝不改写 / 删除。book20261127_01 在 CSA 资产里**没有封皮原图**，故由本脚本依
 ``COVER_GENERATED_FULL`` 程序化绘制一张 **1536×2048 全尺寸母版**落到
-``images/cover001.png``（属本次新增资产，非回改史料）：
+``images/cover20261127_01.png``（属本次新增资产，非回改史料）：
 文案全部取自 ``bridge.py::BOOK_META``（书名 / 副标题 / 卷篇）+ 出版社实名，
 几何图形为固定坐标可复现，零臆造、零外部素材；风格对齐既有 CSA 封面
 （深色科技底 · 银灰金属书名 · 节点网络光带 · 底部题注）。母版再由本脚本
@@ -124,7 +128,7 @@ def _metal_text(img: Image.Image, text: str, font, cx: int, cy: int) -> None:
 
 
 def _draw_generated(book_id: str, dst: Path, size: tuple[int, int]) -> tuple[int, int]:
-    """为无 CSA 原图的 book001 程序化绘制一张品牌封皮（可复现，零臆造）。
+    """为无 CSA 原图的 book20261127_01 程序化绘制一张品牌封皮（可复现，零臆造）。
 
     ``size`` 可为全尺寸母版 1536×2048（书籍资产）或基准 480×640；
     所有坐标 / 字号 / 线宽按 ``k = w / 480`` 等比缩放，两种尺寸视觉一致。
@@ -219,7 +223,7 @@ def _draw_generated(book_id: str, dst: Path, size: tuple[int, int]) -> tuple[int
 
 def main() -> int:
     DST_DIR.mkdir(parents=True, exist_ok=True)
-    # 17:37 命名归一：两处同名，for 只需 (文件名, 书号) 两列，无中文名映射。
+    # T40 命名归一：书目录与封皮同名对应，for 只需 (文件名, 书号) 两列，无中文名映射。
     for name, book_id in COVER_SOURCES:
         dst = DST_DIR / name
         src = SRC_DIR / name

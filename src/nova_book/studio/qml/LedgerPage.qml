@@ -1,5 +1,5 @@
 // studio/qml/LedgerPage.qml
-// 账本：唯一事实源 reports/wordcount.json 的字段说明 + 三书实测表 + 口径红线。
+// 账本：唯一事实源 reports/wordcount.json 的字段说明 + 各书实测表 + 口径红线。
 // qmllint disable unqualified
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -18,7 +18,7 @@ Item {
             "",
             "> `reports/wordcount.json` —— 零虚报、零注水、不以字符数冒充字数。",
             "",
-            "## 三书实测",
+            "## 各书实测",
             "",
             "| 书号 | source_total | target | gap | reached | 合订本 | 篇数 |",
             "| --- | --- | --- | --- | --- | --- | --- |"

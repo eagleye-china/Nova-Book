@@ -16,12 +16,20 @@ CSA 19:22 交付：下达编书指令 → NovaDialog 二次确认 → 订书单�
   * 著书产物是**著作工单骨架**（著作计划 / 章节规划 / 卷首规划），不是正文；
     正式正文著述须 CSA 授权（会动 ``books/`` 与合订本账本），届时重算账本。
   * 零发布动作：commit / push / tag / PyPI / 站点全部归 CSA。
+
+11-30 补记（间歇 PermissionError 根治）：Qt 6.12 的 QFileSystemWatcher 会把订单
+文件纳入 fileChanged 监视，Windows 下句柄 / 去抖重排会让 ``registry.json`` 的
+``os.replace`` 偶发瞬时占用失败。现由 ``_REGISTRY_LOCK`` 串行化台账写、临时名带
+pid/tid 防互相覆盖、``_atomic_replace`` 对瞬时 OSError 做 6 次退避重试；
+仍是一次原子换名，状态机 / 幂等 / 零污染口径零改动。
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -35,6 +43,30 @@ REGISTRY_NAME = "registry.json"
 WORK_DIRNAME = "work"
 STATUSES = ("pending", "registered", "drafted", "done", "failed")
 DONE_STATUSES = ("registered", "drafted", "done")
+
+# registry.json 单一法源：同一进程内多线程（watcher 去抖 / placeOrder 同步排队 /
+# deliverOrder 失败重排）可能同时写同一份台账，锁 + 唯一临时名杜绝互相覆盖。
+_REGISTRY_LOCK = threading.Lock()
+
+
+def _atomic_replace(tmp: Path, target: Path) -> None:
+    """原子换名 + Windows 瞬时占用退避重试。
+
+    Qt 6.12 的 QFileSystemWatcher 会把订单文件纳入 fileChanged 监视，Windows
+    下句柄与杀软/索引器会短暂锁住目标文件，``os.replace`` 偶发
+    ``PermissionError``（自检实测：约 1/3 概率冒「订单处理异常」失败信号）。
+    这里对瞬时 OSError 做有限退避，**仍是一次原子换名**，语义与判据零改动。
+    """
+    last: OSError | None = None
+    for attempt in range(6):
+        try:
+            os.replace(tmp, target)
+            return
+        except OSError as exc:            # PermissionError 是 OSError 子类
+            last = exc
+            time.sleep(0.02 * (attempt + 1))
+    raise OSError(f"原子换名重试 6 次仍失败：{tmp} → {target}: {last}") from last
+
 REQUIRED_FIELDS = (
     "order_id", "created_at", "stamp", "title", "words",
     "author", "shape", "desc", "cover_first", "status",
@@ -189,7 +221,7 @@ def write_order(
     }
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(build_order_md(payload), encoding="utf-8")
-    os.replace(tmp, path)  # 原子换名：watcher 只会看到完整文件
+    _atomic_replace(tmp, path)  # 原子换名：watcher 只会看到完整文件
     return path, order_id, payload
 
 
@@ -234,10 +266,11 @@ def save_registry(root: Path | None, reg: dict) -> None:
     reg["version"] = 1
     reg["updated_at"] = _now_iso()
     p = d / REGISTRY_NAME
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(reg, ensure_ascii=False, indent=2, sort_keys=True),
-                   encoding="utf-8")
-    os.replace(tmp, p)
+    with _REGISTRY_LOCK:
+        tmp = p.with_name(f"{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(reg, ensure_ascii=False, indent=2, sort_keys=True),
+                       encoding="utf-8")
+        _atomic_replace(tmp, p)
 
 
 def _new_entry(order_id: str, fields: dict) -> dict:

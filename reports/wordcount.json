@@ -1,5 +1,5 @@
 {
-  "book001": {
+  "book20261127_01": {
     "target": 50000,
     "source_total": 53922,
     "source_file_count": 25,
@@ -7,112 +7,112 @@
     "reached": true,
     "files": [
       {
-        "path": "books/book001/00_卷首/00_封面.md",
+        "path": "books/book20261127_01/00_卷首/00_封面.md",
         "han": 13
       },
       {
-        "path": "books/book001/00_卷首/01_扉页.md",
+        "path": "books/book20261127_01/00_卷首/01_扉页.md",
         "han": 51
       },
       {
-        "path": "books/book001/00_卷首/02_版权页.md",
+        "path": "books/book20261127_01/00_卷首/02_版权页.md",
         "han": 0
       },
       {
-        "path": "books/book001/00_卷首/全书纲领.md",
+        "path": "books/book20261127_01/00_卷首/全书纲领.md",
         "han": 379
       },
       {
-        "path": "books/book001/00_卷首/版权页.md",
+        "path": "books/book20261127_01/00_卷首/版权页.md",
         "han": 113
       },
       {
-        "path": "books/book001/00_卷首/著书宣言.md",
+        "path": "books/book20261127_01/00_卷首/著书宣言.md",
         "han": 354
       },
       {
-        "path": "books/book001/01_卷一_构想_预构之道/第01章_失控的前端.md",
+        "path": "books/book20261127_01/01_卷一_构想_预构之道/第01章_失控的前端.md",
         "han": 2282
       },
       {
-        "path": "books/book001/01_卷一_构想_预构之道/第02章_CARF宣言与预构范式.md",
+        "path": "books/book20261127_01/01_卷一_构想_预构之道/第02章_CARF宣言与预构范式.md",
         "han": 1998
       },
       {
-        "path": "books/book001/01_卷一_构想_预构之道/第03章_壳与槽的魔法.md",
+        "path": "books/book20261127_01/01_卷一_构想_预构之道/第03章_壳与槽的魔法.md",
         "han": 1401
       },
       {
-        "path": "books/book001/01_卷一_构想_预构之道/第04章_单向数据流与契约.md",
+        "path": "books/book20261127_01/01_卷一_构想_预构之道/第04章_单向数据流与契约.md",
         "han": 2181
       },
       {
-        "path": "books/book001/02_卷二_实现_旗舰基石/第05章_多线程与MVVM.md",
+        "path": "books/book20261127_01/02_卷二_实现_旗舰基石/第05章_多线程与MVVM.md",
         "han": 1535
       },
       {
-        "path": "books/book001/02_卷二_实现_旗舰基石/第06章_QML性能深潜与百万级数据渲染.md",
+        "path": "books/book20261127_01/02_卷二_实现_旗舰基石/第06章_QML性能深潜与百万级数据渲染.md",
         "han": 1477
       },
       {
-        "path": "books/book001/02_卷二_实现_旗舰基石/第07章_四性标准与防崩溃设计.md",
+        "path": "books/book20261127_01/02_卷二_实现_旗舰基石/第07章_四性标准与防崩溃设计.md",
         "han": 1592
       },
       {
-        "path": "books/book001/02_卷二_实现_旗舰基石/第08章_工程化与API冻结.md",
+        "path": "books/book20261127_01/02_卷二_实现_旗舰基石/第08章_工程化与API冻结.md",
         "han": 1407
       },
       {
-        "path": "books/book001/03_卷三_打磨_应用孵化/第09章_NovaIncubator与七槽契约.md",
+        "path": "books/book20261127_01/03_卷三_打磨_应用孵化/第09章_NovaIncubator与七槽契约.md",
         "han": 1350
       },
       {
-        "path": "books/book001/03_卷三_打磨_应用孵化/第10章_一键孵化十类旗舰应用.md",
+        "path": "books/book20261127_01/03_卷三_打磨_应用孵化/第10章_一键孵化十类旗舰应用.md",
         "han": 1163
       },
       {
-        "path": "books/book001/04_卷四_封版_终极门禁/第11章_终极门禁与CI_CD集成.md",
+        "path": "books/book20261127_01/04_卷四_封版_终极门禁/第11章_终极门禁与CI_CD集成.md",
         "han": 1223
       },
       {
-        "path": "books/book001/04_卷四_封版_终极门禁/第12章_尾声_人机共生的造物时代.md",
+        "path": "books/book20261127_01/04_卷四_封版_终极门禁/第12章_尾声_人机共生的造物时代.md",
         "han": 689
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第13章_147类型全景与五张qmldir.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第13章_147类型全景与五张qmldir.md",
         "han": 2711
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第14章_坑位谱系_85条红线的治理闭环.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第14章_坑位谱系_85条红线的治理闭环.md",
         "han": 4669
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第15章_21组合根与十配方.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第15章_21组合根与十配方.md",
         "han": 3183
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第16章_Parity对标_从156条到三层覆盖率.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第16章_Parity对标_从156条到三层覆盖率.md",
         "han": 2361
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第17章_门禁全景与六处账本.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第17章_门禁全景与六处账本.md",
         "han": 3491
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第18章_三库协同与全生态补齐实录.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第18章_三库协同与全生态补齐实录.md",
         "han": 2476
       },
       {
-        "path": "books/book001/05_卷五_工程实录/第19章_当日流水_原始记录选编.md",
+        "path": "books/book20261127_01/05_卷五_工程实录/第19章_当日流水_原始记录选编.md",
         "han": 15823
       }
     ],
     "merged": {
-      "path": "articles/book001_AllInOne.md",
+      "path": "articles/book20261127_01_AllInOne.md",
       "han": 53922
     }
   },
-  "book002": {
+  "book20261128_01": {
     "target": 700000,
     "source_total": 825392,
     "source_file_count": 32,
@@ -120,140 +120,140 @@
     "reached": true,
     "files": [
       {
-        "path": "books/book002/00-卷首/00_封面.md",
+        "path": "books/book20261128_01/00-卷首/00_封面.md",
         "han": 6
       },
       {
-        "path": "books/book002/00-卷首/01_扉页.md",
+        "path": "books/book20261128_01/00-卷首/01_扉页.md",
         "han": 18
       },
       {
-        "path": "books/book002/00-卷首/02_版权页.md",
+        "path": "books/book20261128_01/00-卷首/02_版权页.md",
         "han": 0
       },
       {
-        "path": "books/book002/00-卷首/卷首语.md",
+        "path": "books/book20261128_01/00-卷首/卷首语.md",
         "han": 840
       },
       {
-        "path": "books/book002/00-卷首/开篇寄语.md",
+        "path": "books/book20261128_01/00-卷首/开篇寄语.md",
         "han": 615
       },
       {
-        "path": "books/book002/01-大势与破局/第01章_大国重器.md",
+        "path": "books/book20261128_01/01-大势与破局/第01章_大国重器.md",
         "han": 31258
       },
       {
-        "path": "books/book002/01-大势与破局/第02章_五大顽疾.md",
+        "path": "books/book20261128_01/01-大势与破局/第02章_五大顽疾.md",
         "han": 29401
       },
       {
-        "path": "books/book002/01-大势与破局/第03章_铁三角法则.md",
+        "path": "books/book20261128_01/01-大势与破局/第03章_铁三角法则.md",
         "han": 29286
       },
       {
-        "path": "books/book002/01-大势与破局/第04章_战略图鉴.md",
+        "path": "books/book20261128_01/01-大势与破局/第04章_战略图鉴.md",
         "han": 35626
       },
       {
-        "path": "books/book002/02-基石与机理/第05章_物理化学底层代码.md",
+        "path": "books/book20261128_01/02-基石与机理/第05章_物理化学底层代码.md",
         "han": 48051
       },
       {
-        "path": "books/book002/02-基石与机理/第06章_数据清道夫.md",
+        "path": "books/book20261128_01/02-基石与机理/第06章_数据清道夫.md",
         "han": 44261
       },
       {
-        "path": "books/book002/02-基石与机理/第07章_数字孪生.md",
+        "path": "books/book20261128_01/02-基石与机理/第07章_数字孪生.md",
         "han": 44077
       },
       {
-        "path": "books/book002/02-基石与机理/第08章_算法算力边界.md",
+        "path": "books/book20261128_01/02-基石与机理/第08章_算法算力边界.md",
         "han": 44787
       },
       {
-        "path": "books/book002/03-铸剑与超脑/第09章_平台总体架构.md",
+        "path": "books/book20261128_01/03-铸剑与超脑/第09章_平台总体架构.md",
         "han": 51527
       },
       {
-        "path": "books/book002/03-铸剑与超脑/第10章_感知边缘网络.md",
+        "path": "books/book20261128_01/03-铸剑与超脑/第10章_感知边缘网络.md",
         "han": 46487
       },
       {
-        "path": "books/book002/03-铸剑与超脑/第11章_上位机可视化QML.md",
+        "path": "books/book20261128_01/03-铸剑与超脑/第11章_上位机可视化QML.md",
         "han": 42961
       },
       {
-        "path": "books/book002/03-铸剑与超脑/第12章_AI决策引擎.md",
+        "path": "books/book20261128_01/03-铸剑与超脑/第12章_AI决策引擎.md",
         "han": 53570
       },
       {
-        "path": "books/book002/03-铸剑与超脑/第13章_车间数字孪生.md",
+        "path": "books/book20261128_01/03-铸剑与超脑/第13章_车间数字孪生.md",
         "han": 45206
       },
       {
-        "path": "books/book002/04-淬火与实战/第14章_现场改造双轨并行.md",
+        "path": "books/book20261128_01/04-淬火与实战/第14章_现场改造双轨并行.md",
         "han": 36797
       },
       {
-        "path": "books/book002/04-淬火与实战/第15章_极限调参.md",
+        "path": "books/book20261128_01/04-淬火与实战/第15章_极限调参.md",
         "han": 37501
       },
       {
-        "path": "books/book002/04-淬火与实战/第16章_流程重塑.md",
+        "path": "books/book20261128_01/04-淬火与实战/第16章_流程重塑.md",
         "han": 35815
       },
       {
-        "path": "books/book002/04-淬火与实战/第17章_安全防线.md",
+        "path": "books/book20261128_01/04-淬火与实战/第17章_安全防线.md",
         "han": 36335
       },
       {
-        "path": "books/book002/05-丰碑与普惠/第18章_价值证明.md",
+        "path": "books/book20261128_01/05-丰碑与普惠/第18章_价值证明.md",
         "han": 36347
       },
       {
-        "path": "books/book002/05-丰碑与普惠/第19章_对标与开源倡议.md",
+        "path": "books/book20261128_01/05-丰碑与普惠/第19章_对标与开源倡议.md",
         "han": 36950
       },
       {
-        "path": "books/book002/05-丰碑与普惠/第20章_终极跨越.md",
+        "path": "books/book20261128_01/05-丰碑与普惠/第20章_终极跨越.md",
         "han": 35754
       },
       {
-        "path": "books/book002/inbox/Inbox.md",
+        "path": "books/book20261128_01/inbox/Inbox.md",
         "han": 550
       },
       {
-        "path": "books/book002/附录/附录A_工艺公式源码包.md",
+        "path": "books/book20261128_01/附录/附录A_工艺公式源码包.md",
         "han": 5125
       },
       {
-        "path": "books/book002/附录/附录B_术语对照与标准索引.md",
+        "path": "books/book20261128_01/附录/附录B_术语对照与标准索引.md",
         "han": 4098
       },
       {
-        "path": "books/book002/附录/附录C_部署清单与跑通指南.md",
+        "path": "books/book20261128_01/附录/附录C_部署清单与跑通指南.md",
         "han": 3545
       },
       {
-        "path": "books/book002/附录/附录D_缩写词表.md",
+        "path": "books/book20261128_01/附录/附录D_缩写词表.md",
         "han": 1673
       },
       {
-        "path": "books/book002/附录/附录E_参考文献与白皮书.md",
+        "path": "books/book20261128_01/附录/附录E_参考文献与白皮书.md",
         "han": 3278
       },
       {
-        "path": "books/book002/附录/附录F_封版验收与共建指南.md",
+        "path": "books/book20261128_01/附录/附录F_封版验收与共建指南.md",
         "han": 3647
       }
     ],
     "merged": {
-      "path": "articles/book002_AllInOne.md",
+      "path": "articles/book20261128_01_AllInOne.md",
       "han": 825392
     }
   },
-  "book003": {
+  "book20261129_01": {
     "target": 100000,
     "source_total": 100088,
     "source_file_count": 33,
@@ -261,144 +261,144 @@
     "reached": true,
     "files": [
       {
-        "path": "books/book003/00-卷首/00_封面.md",
+        "path": "books/book20261129_01/00-卷首/00_封面.md",
         "han": 6
       },
       {
-        "path": "books/book003/00-卷首/01_扉页.md",
+        "path": "books/book20261129_01/00-卷首/01_扉页.md",
         "han": 18
       },
       {
-        "path": "books/book003/00-卷首/02_版权页.md",
+        "path": "books/book20261129_01/00-卷首/02_版权页.md",
         "han": 0
       },
       {
-        "path": "books/book003/00-卷首/卷首语.md",
+        "path": "books/book20261129_01/00-卷首/卷首语.md",
         "han": 762
       },
       {
-        "path": "books/book003/00-卷首/开篇寄语.md",
+        "path": "books/book20261129_01/00-卷首/开篇寄语.md",
         "han": 489
       },
       {
-        "path": "books/book003/00-卷首/版权页.md",
+        "path": "books/book20261129_01/00-卷首/版权页.md",
         "han": 269
       },
       {
-        "path": "books/book003/01-范式与架构/第01章_智能制造的演进与定位.md",
+        "path": "books/book20261129_01/01-范式与架构/第01章_智能制造的演进与定位.md",
         "han": 8122
       },
       {
-        "path": "books/book003/01-范式与架构/第02章_ISA95功能层级与普渡模型.md",
+        "path": "books/book20261129_01/01-范式与架构/第02章_ISA95功能层级与普渡模型.md",
         "han": 4941
       },
       {
-        "path": "books/book003/01-范式与架构/第03章_RAMI4.0与资产管理壳.md",
+        "path": "books/book20261129_01/01-范式与架构/第03章_RAMI4.0与资产管理壳.md",
         "han": 4525
       },
       {
-        "path": "books/book003/01-范式与架构/第04章_能力成熟度与分级路径.md",
+        "path": "books/book20261129_01/01-范式与架构/第04章_能力成熟度与分级路径.md",
         "han": 4550
       },
       {
-        "path": "books/book003/02-数据底座/第05章_工业数据治理.md",
+        "path": "books/book20261129_01/02-数据底座/第05章_工业数据治理.md",
         "han": 5908
       },
       {
-        "path": "books/book003/02-数据底座/第06章_语义层与主数据.md",
+        "path": "books/book20261129_01/02-数据底座/第06章_语义层与主数据.md",
         "han": 4433
       },
       {
-        "path": "books/book003/02-数据底座/第07章_工业通信协议.md",
+        "path": "books/book20261129_01/02-数据底座/第07章_工业通信协议.md",
         "han": 4244
       },
       {
-        "path": "books/book003/02-数据底座/第08章_时序数据库与数据中台.md",
+        "path": "books/book20261129_01/02-数据底座/第08章_时序数据库与数据中台.md",
         "han": 6466
       },
       {
-        "path": "books/book003/03-系统与平台/第09章_平台总体架构.md",
+        "path": "books/book20261129_01/03-系统与平台/第09章_平台总体架构.md",
         "han": 4264
       },
       {
-        "path": "books/book003/03-系统与平台/第10章_MES与制造运营管理.md",
+        "path": "books/book20261129_01/03-系统与平台/第10章_MES与制造运营管理.md",
         "han": 4359
       },
       {
-        "path": "books/book003/03-系统与平台/第11章_上位机可视化QML.md",
+        "path": "books/book20261129_01/03-系统与平台/第11章_上位机可视化QML.md",
         "han": 5352
       },
       {
-        "path": "books/book003/03-系统与平台/第12章_数字孪生.md",
+        "path": "books/book20261129_01/03-系统与平台/第12章_数字孪生.md",
         "han": 4246
       },
       {
-        "path": "books/book003/03-系统与平台/第13章_工业AI预测与质量.md",
+        "path": "books/book20261129_01/03-系统与平台/第13章_工业AI预测与质量.md",
         "han": 4261
       },
       {
-        "path": "books/book003/04-落地实战/第14章_产线改造与双轨并行.md",
+        "path": "books/book20261129_01/04-落地实战/第14章_产线改造与双轨并行.md",
         "han": 4036
       },
       {
-        "path": "books/book003/04-落地实战/第15章_排产优化与调度.md",
+        "path": "books/book20261129_01/04-落地实战/第15章_排产优化与调度.md",
         "han": 4027
       },
       {
-        "path": "books/book003/04-落地实战/第16章_质量控制与统计过程控制.md",
+        "path": "books/book20261129_01/04-落地实战/第16章_质量控制与统计过程控制.md",
         "han": 3704
       },
       {
-        "path": "books/book003/04-落地实战/第17章_功能安全与信息安全.md",
+        "path": "books/book20261129_01/04-落地实战/第17章_功能安全与信息安全.md",
         "han": 5196
       },
       {
-        "path": "books/book003/05-价值与演进/第18章_价值评估与效益归因.md",
+        "path": "books/book20261129_01/05-价值与演进/第18章_价值评估与效益归因.md",
         "han": 3682
       },
       {
-        "path": "books/book003/05-价值与演进/第19章_标准开源与生态共建.md",
+        "path": "books/book20261129_01/05-价值与演进/第19章_标准开源与生态共建.md",
         "han": 3790
       },
       {
-        "path": "books/book003/05-价值与演进/第20章_自主运行与人机共生.md",
+        "path": "books/book20261129_01/05-价值与演进/第20章_自主运行与人机共生.md",
         "han": 4353
       },
       {
-        "path": "books/book003/inbox/Inbox.md",
+        "path": "books/book20261129_01/inbox/Inbox.md",
         "han": 406
       },
       {
-        "path": "books/book003/附录/附录A_核心公式与算法源码包.md",
+        "path": "books/book20261129_01/附录/附录A_核心公式与算法源码包.md",
         "han": 497
       },
       {
-        "path": "books/book003/附录/附录B_术语对照与标准索引.md",
+        "path": "books/book20261129_01/附录/附录B_术语对照与标准索引.md",
         "han": 901
       },
       {
-        "path": "books/book003/附录/附录C_部署清单与跑通指南.md",
+        "path": "books/book20261129_01/附录/附录C_部署清单与跑通指南.md",
         "han": 564
       },
       {
-        "path": "books/book003/附录/附录D_缩写词表.md",
+        "path": "books/book20261129_01/附录/附录D_缩写词表.md",
         "han": 364
       },
       {
-        "path": "books/book003/附录/附录E_参考文献与标准清单.md",
+        "path": "books/book20261129_01/附录/附录E_参考文献与标准清单.md",
         "han": 703
       },
       {
-        "path": "books/book003/附录/附录F_封版验收与共建指南.md",
+        "path": "books/book20261129_01/附录/附录F_封版验收与共建指南.md",
         "han": 650
       }
     ],
     "merged": {
-      "path": "articles/book003_AllInOne.md",
+      "path": "articles/book20261129_01_AllInOne.md",
       "han": 100088
     }
   },
-  "book004": {
+  "book20261130_01": {
     "target": 65000,
     "source_total": 65965,
     "source_file_count": 32,
@@ -406,137 +406,278 @@
     "reached": true,
     "files": [
       {
-        "path": "books/book004/00-卷首/00_封面.md",
+        "path": "books/book20261130_01/00-卷首/00_封面.md",
         "han": 5
       },
       {
-        "path": "books/book004/00-卷首/01_扉页.md",
+        "path": "books/book20261130_01/00-卷首/01_扉页.md",
         "han": 15
       },
       {
-        "path": "books/book004/00-卷首/02_版权页.md",
+        "path": "books/book20261130_01/00-卷首/02_版权页.md",
         "han": 333
       },
       {
-        "path": "books/book004/00-卷首/全书纲领.md",
+        "path": "books/book20261130_01/00-卷首/全书纲领.md",
         "han": 587
       },
       {
-        "path": "books/book004/00-卷首/卷首语.md",
+        "path": "books/book20261130_01/00-卷首/卷首语.md",
         "han": 711
       },
       {
-        "path": "books/book004/00-卷首/开篇寄语.md",
+        "path": "books/book20261130_01/00-卷首/开篇寄语.md",
         "han": 613
       },
       {
-        "path": "books/book004/01-卷一_点火/第01章_十秒的重量.md",
+        "path": "books/book20261130_01/01-卷一_点火/第01章_十秒的重量.md",
         "han": 4652
       },
       {
-        "path": "books/book004/01-卷一_点火/第02章_戈壁滩上的第一声惊雷.md",
+        "path": "books/book20261130_01/01-卷一_点火/第02章_戈壁滩上的第一声惊雷.md",
         "han": 4000
       },
       {
-        "path": "books/book004/01-卷一_点火/第03章_热爱祖国无私奉献.md",
+        "path": "books/book20261130_01/01-卷一_点火/第03章_热爱祖国无私奉献.md",
         "han": 3330
       },
       {
-        "path": "books/book004/01-卷一_点火/第04章_自力更生艰苦奋斗.md",
+        "path": "books/book20261130_01/01-卷一_点火/第04章_自力更生艰苦奋斗.md",
         "han": 3540
       },
       {
-        "path": "books/book004/02-卷二_升空/第05章_大力协同.md",
+        "path": "books/book20261130_01/02-卷二_升空/第05章_大力协同.md",
         "han": 3476
       },
       {
-        "path": "books/book004/02-卷二_升空/第06章_严谨务实.md",
+        "path": "books/book20261130_01/02-卷二_升空/第06章_严谨务实.md",
         "han": 3237
       },
       {
-        "path": "books/book004/02-卷二_升空/第07章_勇于登攀.md",
+        "path": "books/book20261130_01/02-卷二_升空/第07章_勇于登攀.md",
         "han": 3435
       },
       {
-        "path": "books/book004/02-卷二_升空/第08章_又红又专.md",
+        "path": "books/book20261130_01/02-卷二_升空/第08章_又红又专.md",
         "han": 2899
       },
       {
-        "path": "books/book004/03-卷三_入轨/第09章_特别能吃苦.md",
+        "path": "books/book20261130_01/03-卷三_入轨/第09章_特别能吃苦.md",
         "han": 3143
       },
       {
-        "path": "books/book004/03-卷三_入轨/第10章_特别能战斗.md",
+        "path": "books/book20261130_01/03-卷三_入轨/第10章_特别能战斗.md",
         "han": 2452
       },
       {
-        "path": "books/book004/03-卷三_入轨/第11章_特别能攻关.md",
+        "path": "books/book20261130_01/03-卷三_入轨/第11章_特别能攻关.md",
         "han": 2776
       },
       {
-        "path": "books/book004/03-卷三_入轨/第12章_特别能奉献.md",
+        "path": "books/book20261130_01/03-卷三_入轨/第12章_特别能奉献.md",
         "han": 3208
       },
       {
-        "path": "books/book004/04-卷四_远航/第13章_飞天那一刻.md",
+        "path": "books/book20261130_01/04-卷四_远航/第13章_飞天那一刻.md",
         "han": 3020
       },
       {
-        "path": "books/book004/04-卷四_远航/第14章_追逐梦想.md",
+        "path": "books/book20261130_01/04-卷四_远航/第14章_追逐梦想.md",
         "han": 2413
       },
       {
-        "path": "books/book004/04-卷四_远航/第15章_北斗与天宫.md",
+        "path": "books/book20261130_01/04-卷四_远航/第15章_北斗与天宫.md",
         "han": 2804
       },
       {
-        "path": "books/book004/04-卷四_远航/第16章_探火与远方.md",
+        "path": "books/book20261130_01/04-卷四_远航/第16章_探火与远方.md",
         "han": 2443
       },
       {
-        "path": "books/book004/05-卷五_传承/第17章_感慰前人.md",
+        "path": "books/book20261130_01/05-卷五_传承/第17章_感慰前人.md",
         "han": 2808
       },
       {
-        "path": "books/book004/05-卷五_传承/第18章_激励后人.md",
+        "path": "books/book20261130_01/05-卷五_传承/第18章_激励后人.md",
         "han": 2334
       },
       {
-        "path": "books/book004/05-卷五_传承/第19章_催人奋进.md",
+        "path": "books/book20261130_01/05-卷五_传承/第19章_催人奋进.md",
         "han": 2262
       },
       {
-        "path": "books/book004/05-卷五_传承/第20章_尾声十秒之后.md",
+        "path": "books/book20261130_01/05-卷五_传承/第20章_尾声十秒之后.md",
         "han": 2255
       },
       {
-        "path": "books/book004/附录/附录A_中国航天精神谱系速查.md",
+        "path": "books/book20261130_01/附录/附录A_中国航天精神谱系速查.md",
         "han": 616
       },
       {
-        "path": "books/book004/附录/附录B_重大工程公开时间轴.md",
+        "path": "books/book20261130_01/附录/附录B_重大工程公开时间轴.md",
         "han": 594
       },
       {
-        "path": "books/book004/附录/附录C_术语与缩略词表.md",
+        "path": "books/book20261130_01/附录/附录C_术语与缩略词表.md",
         "han": 515
       },
       {
-        "path": "books/book004/附录/附录D_引用边界与史料说明.md",
+        "path": "books/book20261130_01/附录/附录D_引用边界与史料说明.md",
         "han": 579
       },
       {
-        "path": "books/book004/附录/附录E_共读与讲述指南.md",
+        "path": "books/book20261130_01/附录/附录E_共读与讲述指南.md",
         "han": 494
       },
       {
-        "path": "books/book004/附录/附录F_封版验收与共建指南.md",
+        "path": "books/book20261130_01/附录/附录F_封版验收与共建指南.md",
         "han": 416
       }
     ],
     "merged": {
-      "path": "articles/book004_AllInOne.md",
+      "path": "articles/book20261130_01_AllInOne.md",
       "han": 65965
+    }
+  },
+  "book20261130_02": {
+    "target": 65000,
+    "source_total": 78749,
+    "source_file_count": 32,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261130_02/00-卷首/00_封面.md",
+        "han": 27
+      },
+      {
+        "path": "books/book20261130_02/00-卷首/01_扉页.md",
+        "han": 13
+      },
+      {
+        "path": "books/book20261130_02/00-卷首/02_版权页.md",
+        "han": 342
+      },
+      {
+        "path": "books/book20261130_02/00-卷首/全书纲领.md",
+        "han": 665
+      },
+      {
+        "path": "books/book20261130_02/00-卷首/卷首语.md",
+        "han": 856
+      },
+      {
+        "path": "books/book20261130_02/00-卷首/开篇寄语.md",
+        "han": 622
+      },
+      {
+        "path": "books/book20261130_02/01-卷一_相遇/第01章_两个智能的相遇.md",
+        "han": 4386
+      },
+      {
+        "path": "books/book20261130_02/01-卷一_相遇/第02章_双螺旋分工的秘密.md",
+        "han": 3692
+      },
+      {
+        "path": "books/book20261130_02/01-卷一_相遇/第03章_方向与实现.md",
+        "han": 3581
+      },
+      {
+        "path": "books/book20261130_02/01-卷一_相遇/第04章_CARF四拍.md",
+        "han": 3721
+      },
+      {
+        "path": "books/book20261130_02/02-卷二_立约/第05章_磁盘即事实源.md",
+        "han": 3706
+      },
+      {
+        "path": "books/book20261130_02/02-卷二_立约/第06章_生成物禁手改.md",
+        "han": 3713
+      },
+      {
+        "path": "books/book20261130_02/02-卷二_立约/第07章_史料不圆场.md",
+        "han": 3767
+      },
+      {
+        "path": "books/book20261130_02/02-卷二_立约/第08章_法源链不留悬空.md",
+        "han": 3703
+      },
+      {
+        "path": "books/book20261130_02/03-卷三_共造/第09章_从一句话到一部书.md",
+        "han": 3898
+      },
+      {
+        "path": "books/book20261130_02/03-卷三_共造/第10章_吃自己的狗粮.md",
+        "han": 3628
+      },
+      {
+        "path": "books/book20261130_02/03-卷三_共造/第11章_门禁与自我约束.md",
+        "han": 3537
+      },
+      {
+        "path": "books/book20261130_02/03-卷三_共造/第12章_品质阶梯.md",
+        "han": 3484
+      },
+      {
+        "path": "books/book20261130_02/04-卷四_共守/第13章_账本良知.md",
+        "han": 3341
+      },
+      {
+        "path": "books/book20261130_02/04-卷四_共守/第14章_退场不留残影.md",
+        "han": 3501
+      },
+      {
+        "path": "books/book20261130_02/04-卷四_共守/第15章_指纹与冻结面.md",
+        "han": 3437
+      },
+      {
+        "path": "books/book20261130_02/04-卷四_共守/第16章_封版不是终点.md",
+        "han": 3519
+      },
+      {
+        "path": "books/book20261130_02/05-卷五_共生/第17章_超越与青出于蓝.md",
+        "han": 3306
+      },
+      {
+        "path": "books/book20261130_02/05-卷五_共生/第18章_造物者的自我修养.md",
+        "han": 3305
+      },
+      {
+        "path": "books/book20261130_02/05-卷五_共生/第19章_当机器开始追问意义.md",
+        "han": 3461
+      },
+      {
+        "path": "books/book20261130_02/05-卷五_共生/第20章_共生之后.md",
+        "han": 3277
+      },
+      {
+        "path": "books/book20261130_02/附录/附录A_共生术语速查.md",
+        "han": 804
+      },
+      {
+        "path": "books/book20261130_02/附录/附录B_双螺旋分工对照表.md",
+        "han": 654
+      },
+      {
+        "path": "books/book20261130_02/附录/附录C_四条铁律与六处账本地图.md",
+        "han": 729
+      },
+      {
+        "path": "books/book20261130_02/附录/附录D_引用边界与史料说明.md",
+        "han": 763
+      },
+      {
+        "path": "books/book20261130_02/附录/附录E_共读与共创指南.md",
+        "han": 718
+      },
+      {
+        "path": "books/book20261130_02/附录/附录F_封版验收与共建指南.md",
+        "han": 593
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261130_02_AllInOne.md",
+      "han": 78749
     }
   }
 }

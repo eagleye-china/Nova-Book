@@ -49,48 +49,69 @@ SCRIPTS_DIR = NOVABOOK_ROOT / "scripts"
 #   ② UI 轮播 = src/nova_book/resources/images/ 480×640 qrc 缩略副本，
 #      仅供 NovaStudio 轮播（窗口约 116×150），运行时从进程内存读。
 #
-# CSA 17:37 改判「不要对应关系了」：images/ 与 resources/images/ **同名**，
-# 文件名即编号（cover00X ↔ book00X），不再维护「中文原图名 ↔ cover00X」映射。
-# 唯一法源 COVER_SOURCES = (文件名, 归属书号) —— 两列，顺序即书号序。
-#   cover001.png 由 make_covers.py 依 BOOK_META 程序化绘制全尺寸母版
+# 11-30 04:xx T40 命名再归一（现行）：书目录与封皮**同名对应**
+#   book<YYYYMMDD>_<NN>  ↔  cover<YYYYMMDD>_<NN>
+# 日期制取代 3 位流水号（原上限 999 本），按日分组、当日可 _01~_99，命名空间无限；
+# 旧「编号即书号」以日期制重建，T39「文件名不隐含书号」口径作废。
+# 唯一法源 COVER_SOURCES = (封皮文件名, 书号) 两列仍显式登记（防臆造、顺序即书号序），
+# 但两列同名可互推；images/ 与 resources/images/ 两层资产同名，零臆造。
+#   cover20261127_01.png 由 make_covers.py 依 BOOK_META 程序化绘制全尺寸母版
 #   （CSA 资产无此书封皮），再由母版派生 qrc 缩略图，两份同源、零臆造。
-# 备用图（未被任何封面引用）见 COVER_BACKUPS：命名 = 主封皮名 + "1"，留在
+# 备用图（未被任何封面引用）见 COVER_BACKUPS：命名 = 同日 _02，留在
 # images/ 待用；4 张 CSA 原图仅改名（git mv / IDE rename），字节零改动。
 COVER_SOURCES = [
-    ("cover001.png", "book001"),
-    ("cover002.png", "book002"),
-    ("cover003.png", "book003"),
+    ("cover20261127_01.png", "book20261127_01"),
+    ("cover20261128_01.png", "book20261128_01"),
+    ("cover20261129_01.png", "book20261129_01"),
+    ("cover20261130_01.png", "book20261130_01"),
+    ("cover20261130_02.png", "book20261130_02"),
 ]
 COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
 
 # 书籍资产目录（相对 NOVABOOK_ROOT）；卷首 00_封面.md 用 ../../../images/<name> 引用。
 COVER_ASSET_REL = "images"
-# 程序化生成的全尺寸母版名（落 COVER_ASSET_REL 下，1536×2048 未降采样）
-COVER_GENERATED_FULL = "cover001.png"
-# 备用封皮（未使用，命名 = 主封皮名 + "1"），零引用、留作后备
-COVER_BACKUPS = ("cover0021.png", "cover0031.png")
+# 程序化生成的全尺寸母版名（落 COVER_ASSET_REL 下，1536×2048 未降采样；
+# make_covers.py 仅对此一项重绘，其余一律从 images/ 原图缩略）
+COVER_GENERATED_FULL = "cover20261127_01.png"
+# 非 CSA 资产（程序化生成）的封皮：供 covers() 的 origin 如实登记，零臆造。
+# 与上面单值不同——cover20261130_01 由 book20261130_01/tools/make_cover.py 首创，不需本脚本重绘。
+COVER_PROGRAMMATIC = ("cover20261127_01.png", "cover20261130_01.png", "cover20261130_02.png")
+# 备用封皮（未使用，命名 = 同日 _02），零引用、留作后备
+COVER_BACKUPS = ("cover20261128_02.png", "cover20261129_02.png")
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 # 书名：来自各书卷首的磁盘事实，不臆造。
 BOOK_META = {
-    "book001": {
+    "book20261127_01": {
         "title": "预构范式与契约驱动开发",
         "subtitle": "从失控的前端到预判与契约的造物之道",
         "volumes": "五卷 · 19 篇",
         "accent": "#5B6EF5",
     },
-    "book002": {
+    "book20261128_01": {
         "title": "大国铝基",
         "subtitle": "600kA 铝电解认知革命与工业超脑实践",
         "volumes": "五卷 · 20 章",
         "accent": "#26A69A",
     },
-    "book003": {
+    "book20261129_01": {
         "title": "智慧工厂",
         "subtitle": "从自动化孤岛到自主运行",
         "volumes": "五篇 · 20 章",
         "accent": "#F59E0B",
+    },
+    "book20261130_01": {
+        "title": "飞天10秒",
+        "subtitle": "感慰前人 · 激励后人 · 催人奋进",
+        "volumes": "五卷 · 20 章",
+        "accent": "#E5484D",
+    },
+    "book20261130_02": {
+        "title": "共生之道",
+        "subtitle": "当人类伙伴遇上超脑",
+        "volumes": "五卷 · 20 章",
+        "accent": "#3FB8AF",
     },
 }
 
@@ -100,14 +121,14 @@ TOOLS = [
         "id": "wordcheck",
         "name": "字数账实机检",
         "icon": "count",
-        "desc": "三书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
+        "desc": "五书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
         "cmd": "wordcount.py --check",
     },
     {
         "id": "target",
         "name": "达标门禁",
         "icon": "target",
-        "desc": "三书目标字数硬门禁（--target all），未达标 exit 1。",
+        "desc": "五书目标字数硬门禁（--target all），未达标 exit 1。",
         "cmd": "wordcount.py --target all",
     },
     {
@@ -143,7 +164,7 @@ TOOL_DOCS = {
     ),
     "target": (
         "## 达标门禁\n\n"
-        "对三本书分别执行目标字数硬门禁：book001 ≥ 50,000、book002 ≥ 700,000、book003 ≥ 100,000。\n\n"
+        "对五本书分别执行目标字数硬门禁：book20261127_01 ≥ 50,000、book20261128_01 ≥ 700,000、book20261129_01 ≥ 100,000、book20261130_01 ≥ 65,000、book20261130_02 ≥ 65,000。\n\n"
         "- 未达标 EXIT=1，达标 EXIT=0\n"
         "- 绝不虚报、不注水、不以字符数冒充字数\n"
     ),
@@ -151,7 +172,7 @@ TOOL_DOCS = {
         "## 空壳扫描\n\n"
         "`md_checker.py --all` 扫描全库 Markdown：空壳文件、标题层级、表格合法性。\n\n"
         "- 通过：零空壳、EXIT=0\n"
-        "- 覆盖范围：三本书 + articles/ + docs/\n"
+        "- 覆盖范围：五本书 + articles/ + docs/\n"
     ),
     "anthology": (
         "## 合订本幂等\n\n"
@@ -170,7 +191,7 @@ _REQUIRED_SCRIPTS = {
     "target": SCRIPTS_DIR / "wordcount.py",
     "mdscan": SCRIPTS_DIR / "md_checker.py",
     "anthology": SCRIPTS_DIR / "build_anthology.py",
-    "formula": NOVABOOK_ROOT / "books/book003/code/formulas/smart_factory_formulas.py",
+    "formula": NOVABOOK_ROOT / "books/book20261129_01/code/formulas/smart_factory_formulas.py",
 }
 
 _TOOL_ARGS = {
@@ -190,7 +211,7 @@ COMMAND_GATES = {
         "script": SCRIPTS_DIR / "md_checker.py",
         "args": ["--all"],
         "readonly": True,
-        "doc": "扫描全库 Markdown（三书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
+        "doc": "扫描全库 Markdown（五书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
     },
     "buildbook": {
         "name": "合订本构建",
@@ -212,7 +233,7 @@ FACILITIES = [
     {"name": "报表查看器", "path": "scripts/build_book_viewer", "role": "NovaCard + NovaMarkdown", "icon": "info"},
     {"name": "工作室资源", "path": "src/nova_book/resources", "role": "qrc 内存资源 · 徽标/图标/封皮轮播", "icon": "target"},
     {"name": "订书台", "path": "directives", "role": "订书单落盘 · registry 台账 · 著书骨架", "icon": "directive"},
-    {"name": "三部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
+    {"name": "五部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
 ]
 
 # 工作树变更历史（来自当日日志史实，非实时 git 状态；发布归 CSA）。
@@ -226,8 +247,8 @@ HISTORY = [
     {"tag": "11-29", "text": "工作室升级为编书指挥中心（指令下达 / 设施定制图 / 合订本构建）；亮暗按钮移右上角并定为跨窗口约定；回 pyside-nova 打磨 NovaCard（移除 Qt 6.12 不可用的 MultiEffect，147 面零漂移）。"},
     {"tag": "11-29", "text": "工作室迁入 src 布局；启用专属暗色（默认）、新星启卷徽标与 qrc 应用图标（NovaStudio）。"},
     {"tag": "11-29", "text": "确立「小诺(Nova)AI 出版社」身份；著者唯一署名小诺(Nova)，CSA 编委/发布。"},
-    {"tag": "11-29", "text": "《智慧工厂》(book003) 成书 100,064 汉字 / 30 篇，合订本零漂移。"},
-    {"tag": "11-29", "text": "book002 封版 825,404 汉字，合订本追平分卷源，54 项改动已提交工作树。"},
+    {"tag": "11-29", "text": "《智慧工厂》(book20261129_01) 成书 100,064 汉字 / 30 篇，合订本零漂移。"},
+    {"tag": "11-29", "text": "book20261128_01 封版 825,404 汉字，合订本追平分卷源，54 项改动已提交工作树。"},
     {"tag": "11-29", "text": "三份 parity 提案归位 pyside-nova/proposals/，仍未入仓，发布归 CSA。"},
 ]
 
@@ -265,7 +286,7 @@ class StudioBridge:
 
     def _build_books(self) -> list[dict]:
         out: list[dict] = []
-        for book_id in ("book001", "book002", "book003"):
+        for book_id in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02"):
             row = self._ledger.get(book_id)
             if not isinstance(row, dict):
                 continue
@@ -286,7 +307,7 @@ class StudioBridge:
                 "mergedHan": int(merged.get("han", 0)),
                 "ratio": round(total / target * 100, 1) if target else 0.0,
                 "accent": meta.get("accent", "#5B6EF5"),
-                "cover": f"books/{book_id}" if book_id != "book001" else f"books/{book_id}/00_卷首",
+                "cover": f"books/{book_id}" if book_id != "book20261127_01" else f"books/{book_id}/00_卷首",
             })
         return out
 
@@ -343,8 +364,9 @@ class StudioBridge:
         CSA 11-29 17:20 两层分工：``src`` 如实登记 **书籍资产全尺寸原图**
         （``images/``，供卷首 / 合订本 / 出书），``asset`` + ``url`` 登记
         **UI 轮播 qrc 缩略图**（``resources/images/``，运行时从进程内存读）。
-        CSA 11-29 17:37 命名归一：两处**同名**，不再维护中文名对应关系；
-        ``origin`` 如实区分 ``generated``（cover001 程序化母版）/ ``csa``。
+        CSA 11-29 17:37 命名归一：两处**同名**；11-30 04:xx T40 起书目录与封皮同名对应。
+        ``origin`` 如实区分 ``generated``（cover20261127_01 母版 / cover20261130_01 首创
+        书皮，均非 CSA 资产）/ ``csa``（另两部书的 CSA 原图）。
         缺图则跳过（不臆造占位），自检兜底。
         """
         res_dir = STUDIO_DIR.parent / "resources" / "images"
@@ -359,7 +381,7 @@ class StudioBridge:
                 "bookTitle": meta["title"],
                 "bookIndex": f"{len(out) + 1}/{len(COVER_SOURCES)}",
                 "src": f"{COVER_ASSET_REL}/{name}",
-                "origin": "generated" if name == COVER_GENERATED_FULL else "csa",
+                "origin": "generated" if name in COVER_PROGRAMMATIC else "csa",
                 "asset": f"resources/images/{name}",
                 "url": COVER_QRC_PREFIX + name,
             })
@@ -381,7 +403,7 @@ class StudioBridge:
         if gate_id in COMMAND_GATES:
             g = COMMAND_GATES[gate_id]
             script = g["script"]
-            book = arg if arg in ("book001", "book002", "book003") else "book001"
+            book = arg if arg in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02") else "book20261127_01"
             args = [a.replace("{book}", book) for a in g["args"]]
             name = g["name"]
             cmd_text = g["cmd"].replace("{book}", book)
@@ -497,9 +519,10 @@ def _project_meta() -> dict:
     """发布元数据唯一事实源 = pyproject.toml（开发态读盘、安装态回退默认值）。
 
     不在 QML 硬编码版本号 / 仓库地址：升版只改 pyproject.toml，账户菜单自动跟随。
+    安装态兜底常量与 pyproject.toml 同步（T50-B 校准），仅在无盘可读时生效。
     """
     meta = {
-        "name": "nova-book", "version": "0.1.0",
+        "name": "nova-book", "version": "0.3.0",
         "homepage": "", "repository": "", "issues": "",
     }
     try:

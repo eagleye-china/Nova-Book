@@ -28,7 +28,7 @@ nova-book/
       icons/                    徽标矢量源 + 派生 PNG / ICO
       images/                   UI 轮播 qrc 缩略副本（480×640，make_covers.py 派生，禁手改）
       resources_rc.qrc          Qt 资源清单（含 3 张轮播缩略图）
-  images/                       ← 书籍资产：cover00X.png 全尺寸原图（1536×2048）+ 2 张备用
+  images/                       ← 书籍资产：cover<YYYYMMDD>_<NN>.png 全尺寸原图（1536×2048）+ 2 张 _02 备用
   directives/                   ← 订书台：order<ts>.md / registry.json / work/<order_id>/（见 §3 末）
   scripts/                      ← CLI 工具链，**保留在仓库根**（见下方目录边界）
 ```
@@ -48,7 +48,7 @@ nova-book/
 
 硬证据（磁盘事实）：全仓 60+ 处引用 `scripts/`，含三语 `README*`、
 `PUBLISHER.md`、`docs/PUBLISH.md`、`docs/AI_PUBLISHER_ROADMAP.md`、`bridge.py::SCRIPTS_DIR`
-与 5 个门禁脚本路径，以及 **book002 正文、book003 附录 F、两部合订本里已封版的命令行**。
+与 5 个门禁脚本路径，以及 **book20261128_01 正文、book20261129_01 附录 F、两部合订本里已封版的命令行**。
 这些是已封版史料，铁律「史料不回改」——物理迁移必然造成账实不符。
 
 结论：**studio 迁入 src、scripts 留根，两者不矛盾**。若将来确需统一，须另立专项
@@ -325,8 +325,8 @@ registry `done`。
 | `resources/icons/nova-studio.png` | 派生 PNG，QML 侧栏 / 横幅用 |
 | `resources/icons/nova-studio-mark.png` | 派生 PNG，QML 顶栏小图用 |
 | `resources/icons/nova-studio.ico` | 派生多尺寸 ICO，Windows 应用图标 |
-| `resources/resources_rc.qrc` | Qt 资源清单，prefix `/nova_book/studio`（含 3 张主封皮） |
-| `resources/images/cover001~003.png` | **UI 轮播** qrc 缩略副本（480×640），**禁手改**，由 `make_covers.py` 从 `images/` 全尺寸原图派生 |
+| `resources/resources_rc.qrc` | Qt 资源清单，prefix `/nova_book/studio`（含 4 张主封皮） |
+| `resources/images/cover20261127_01 / _28_01 / _29_01.png` | **UI 轮播** qrc 缩略副本（480×640），**禁手改**，由 `make_covers.py` 从 `images/` 全尺寸原图派生 |
 | `studio/resources_rc.py` | `pyside6-rcc` 编译产物，**禁手改**，包内**唯一一份** |
 
 引用形式：QML `qrc:/nova_book/studio/icons/...` 与
@@ -349,32 +349,39 @@ Qt 资源系统。运行时 `QIcon(":/...")`、QML `Image { source: "qrc:/..." }
 
 **CSA 17:20 拍板**：`00_封面.md` 必须用 `images/` 下未压缩、适合封皮尺寸的原图；
 `make_covers.py` 派生的缩略副本只服务工作室轮播，**不得反向用于书籍卷首 / 合订本**。
-book001 在 CSA 资产里无封皮原图，故由 `make_covers.py` 依 `BOOK_META`
-程序化绘制一张 **1536×2048 全尺寸母版** `images/cover001.png`（本次新增资产，
+book20261127_01 在 CSA 资产里无封皮原图，故由 `make_covers.py` 依 `BOOK_META`
+程序化绘制一张 **1536×2048 全尺寸母版** `images/cover20261127_01.png`（本次新增资产，
 非回改史料），再由母版派生 qrc 缩略图 —— 两份同源、零臆造、可复现。
 
-**CSA 17:37 命名归一（「不要对应关系了」）**：CSA 在 IDE 里直接改 `images/`，
+**CSA 17:37 命名归一（「不要对应关系了」）〔史料；现行名见下方 11-30 段〕**：CSA 在 IDE 里直接改 `images/`，
 使用中主封皮 = `cover001/002/003.png`（编号即书号），未使用备用 =
 `cover0021/0031.png`（主名 + `1`，**零引用**）；`images/` 与
-`resources/images/` **同名**，不再维护「中文原图名 ↔ cover00X」映射。
+`resources/images/` **同名**，不再维护「中文原图名 ↔ 编号」映射。
 4 张 CSA 原图仅改名（IDE rename / `git mv`），**字节零改动**；两个
 `01_扉页.md` 的引用由 IDE 自动跟随改为 `cover002.png`（语义零变化）。
 
+**🆕 11-30 03:xx 命名再归一（现行）**：CSA 下令四张主封皮按「著书日期 _ 当日序号」改名
+（`cover001`→`cover20261127_01`、`cover002`→`cover20261128_01`、
+`cover003`→`cover20261129_01`、`cover004`→`cover20261130_01`），两张备用同步归为
+`cover20261128_02` / `cover20261129_02`。两层资产同名、字节零改动；文件名不再隐含书号，
+`COVER_SOURCES` 两列显式映射为唯一法源。全链引用（卷首 / 合订本 / `cover.tex` / qrc /
+`resources_rc.py` 重编译 / 生成器 / 自检门禁 / 文档）同步校准，`git mv` 保留历史。
+
 `bridge.py::COVER_SOURCES` 仍是唯一法源，已由三列
 `(qrc 缩略名, images/ 原图名或 None, 归属书号)` 简化为两列 `(文件名, 归属书号)`；
-`COVER_ASSET_REL = "images"` / `COVER_GENERATED_FULL = "cover001.png"` /
-`COVER_BACKUPS = ("cover0021.png", "cover0031.png")` 为资产锚点。
+`COVER_ASSET_REL = "images"` / `COVER_GENERATED_FULL = "cover20261127_01.png"` /
+`COVER_BACKUPS = ("cover20261128_02.png", "cover20261129_02.png")` 为资产锚点。
 CSA 16:46 编号对齐书号，每张对应一部书籍：
 
 | 书籍资产（`images/`） | 书号 | 书名 | 来源 |
 | --- | --- | --- | --- |
-| `cover001.png` | book001 | 预构范式与契约驱动开发 | **程序化绘制全尺寸母版**（1536×2048；CSA 资产无此书封皮，依 `BOOK_META` 生成） |
-| `cover002.png` | book002 | 大国铝基 | CSA 原图（1536×2048） |
-| `cover003.png` | book003 | 智慧工厂 | CSA 原图（1536×2048） |
-| `cover0021.png` / `cover0031.png` | — | — | **备用**（未使用，零引用，留作后备） |
+| `cover20261127_01.png` | book20261127_01 | 预构范式与契约驱动开发 | **程序化绘制全尺寸母版**（1536×2048；CSA 资产无此书封皮，依 `BOOK_META` 生成） |
+| `cover20261128_01.png` | book20261128_01 | 大国铝基 | CSA 原图（1536×2048） |
+| `cover20261129_01.png` | book20261129_01 | 智慧工厂 | CSA 原图（1536×2048） |
+| `cover20261128_02.png` / `cover20261129_02.png` | — | — | **备用**（未使用，零引用，留作后备） |
 
-三书 `00_封面.md` 以 `../../../images/cover00X.png` 引用对应全尺寸原图；
-`articles/*_AllInOne.md` 由 `build_book.py` 规范化为 `images/cover00X.png`。
+四书 `00_封面.md` 以 `../../../images/cover<YYYYMMDD>_<NN>.png` 引用对应全尺寸原图；
+`articles/*_AllInOne.md` 由 `build_book.py` 规范化为 `images/cover<YYYYMMDD>_<NN>.png`。
 `_build_covers()` 的 `src` 如实登记书籍资产原图、`origin` 区分
 `generated` / `csa`，`asset` / `url` 登记 qrc 缩略图；轮播据此标注
 「第 N/3 张 · 《书名》」。自检机检：卷首引用纯 ASCII 且不得含
@@ -390,7 +397,7 @@ CSA 16:46 编号对齐书号，每张对应一部书籍：
 
 ```bash
 python -m nova_book.studio.make_icons                      # SVG → PNG / ICO
-python -m nova_book.studio.make_covers                     # 先绘 images/cover001.png 全尺寸母版，再派生 3 张 qrc 缩略
+python -m nova_book.studio.make_covers                     # 先绘 images/cover20261127_01.png 全尺寸母版，再派生 3 张 qrc 缩略
 cd src/nova_book/resources && \
   pyside6-rcc resources_rc.qrc -o ../studio/resources_rc.py && \
   rm -f resources_rc_rc.py      # rcc 不带 -o 时的默认命名副产物，清理，包内只留一份
@@ -416,7 +423,7 @@ cd ../../.. && python -m nova_book.studio.main --verify     # 验证资源注册
 | 序 | 区 | 内容 |
 | --- | --- | --- |
 | **0** | **指挥中心（默认首页）** | 垂直三行三工序：① 编书 ② 校书台 ③ 出书，各行独立 md 报表（见 §5.1） |
-| 1 | 总览 | 身份横幅（徽标）+ 指标四宫格 + 三书卡片 |
+| 1 | 总览 | 身份横幅（徽标）+ 指标四宫格 + 四书卡片 |
 | 2 | 书架 | 书目表、卷次定位、口径声明 |
 | 3 | 工具台 | 5 个真实只读门禁，点击运行、stdout 转 Markdown |
 | 4 | 账本 | `wordcount.json` 事实表、字段契约、红线 |
@@ -443,7 +450,7 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
 | 行 | 工序 | 左侧操作 | 右侧结果（各自独立 `NovaMarkdown`） |
 | --- | --- | --- | --- |
 | **① 编书** | 下达指令 | 5 字段 `NovaField + NovaInput` 表单（`NovaRow/NovaCol` **12 栅格**，`stackLabel` 恒浮起）+ 下达 / 重置 / **封皮首创勾选框（默认勾选）** → **`NovaDialog` 二次确认** | `draftMd`：指令单预览 → 确认后订书单回执 + 订单台账（见 §3 末） |
-| **② 校书台** | 巡架稽核 | 三书进度（**书名在上、三信息在下并收窄**）+ **一书一封皮轮播 3 张（左右按钮 + 页码/书名）** + `md_checker --all` 巡检 | `auditMd`：编书进度情况 / 巡检结果 |
+| **② 校书台** | 巡架稽核 | 三书进度（**书名在上、三信息在下并收窄**）+ **一书一封皮轮播 4 张（左右按钮 + 页码/书名）** + `md_checker --all` 巡检 | `auditMd`：编书进度情况 / 巡检结果 |
 | **③ 出书** | 合订成书 | 选书 + 预演 / 二次确认 + 边界说明 | `publishMd`：build_book 构建结果 |
 
 三行各带独立报表与**右侧竖排状态条**，`loadResult` 按 `gateId` 分流
@@ -495,9 +502,9 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
 - **① 封皮首创默认勾选**：`property bool coverFirst: true`，`resetForm()`
   复位回 `true`（不复位成 false）—— 默认即为每部书创建主封皮；指令单
   封皮要素改「首创封皮（默认勾选 · 为本书创建主封皮）」。
-- **② 一书一封皮**：4 张图收束为 3 张主封皮 `cover001/002/003`，编号对齐
-  `book001/002/003`，`_build_covers()` 增加 `bookId / bookTitle / bookIndex`；
-  `book001` 在 CSA 资产里无封皮 → `make_covers.py` 依 `BOOK_META` 程序化绘制
+- **② 一书一封皮**〔史料命名；现行见 11-30 段〕：4 张图收束为 3 张主封皮 `cover001/002/003`，编号对齐
+  `book20261127_01/002/003`，`_build_covers()` 增加 `bookId / bookTitle / bookIndex`；
+  `book20261127_01` 在 CSA 资产里无封皮 → `make_covers.py` 依 `BOOK_META` 程序化绘制
   （深色科技底 / 银灰金属书名 / 节点网络光带），零臆造、可复现。
 - **③ 轮播真正实现（根因修复）**：`NovaCarousel` 受控（坑位 22）只
   `emit updateModelValue`、不自写 `modelValue`，宿主缺写回 → `currentIndex`
@@ -508,12 +515,12 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
   且与底部按钮重复（默认勾选时 `warning` 橙色尤其突兀）→ 关掉 `arrows`，
   只保留底部一组左右按钮；书名改由上方独立标签承载，避免被按钮挤压截断。
   自检新增运行时实证：`next()` 后 `currentIndex` 必须变化。
-- **④ 三书卷首三件套**：`book001/00_卷首/` 新建 `00_封面.md`（引用
+- **④ 三书卷首三件套**：`book20261127_01/00_卷首/` 新建 `00_封面.md`（引用
   `cover001`）/ `01_扉页.md` / `02_版权页.md`（空文件，与另两书既有约定一致）；
   三书 `00_封面.md` 统一引用对应主封皮。卷首 md 计入汉字账本 →
   `wordcount.py --write` 重算 + 重生成三书合订本 + `--check` 校准：
   `53,922 / 825,396 / 100,092`，`gap=0`、`merged==source` 零漂移。
-  **book001 沿用史料目录名 `00_卷首`（下划线）**，未改名以免动 22 处引用；
+  **book20261127_01 沿用史料目录名 `00_卷首`（下划线）**，未改名以免动 22 处引用；
   如需统一为 `00-卷首` 请 CSA 拍板（独立议题）。
 - **⑤ 标语换新 + 更凸显组件**：`motto` 改「**小诺出马 翰墨生花**」，底栏由
   灰色小字升级为 `NovaChip` 品牌印鉴（`filled` + 品牌色 + `◆` 印记），总览页
@@ -546,7 +553,7 @@ commit / push / tag / PyPI / 站点一律不提供入口（归 CSA）。
    （三书汉字 / 目标 / 达成 / 合订本 / 达标的 GFM 表 + 账本合计）。
    「设施巡检」跑 `md_checker.py --all`（CSA 口头的 `md_check.py`，磁盘实名
    `md_checker.py`），结果**就地替换本行报表**。
-3. **③ 出书 / 合订成书**：选 `book001/002/003` → 「合订本构建 · 预演」→
+3. **③ 出书 / 合订成书**：选 `book20261127_01/002/003` → 「合订本构建 · 预演」→
    **二次确认**「确认执行（写生成物）」→ 后台线程跑
    `build_book.py --book <id> --fast --no-docx`，stdout 转 Markdown 在**本行右侧**呈现。
    只写本地合订本生成物，不触 PDF / DOCX，零发布动作；二次确认避免误触写盘。
@@ -573,7 +580,7 @@ python -m nova_book.studio.main --verify     # 数据注入 13 项（含 covers 
                                              # 封皮首创默认勾选 / 三书收窄 / 一书一封皮轮播
                                              #   （covers 3 张 qrc 可读 · count=3 · autoRunning ·
                                              #    左右按钮/页码 + 书名标注 · 受控写回后 currentIndex 真变化）/
-                                             # 三书卷首三件套 + 封面引用 cover00X.png 全尺寸原图 /
+                                             # 三书卷首三件套 + 封面引用 cover<日期>_<序号>.png 全尺寸原图 /
                                              #   （QImage 实测 ≥1536×2048 · 纯 ASCII · 备用 2 张零引用）/
                                              # 标语换新 + 印鉴组件 /
                                              # 左侧导航抽屉（三对象 + 折叠按钮 + Behavior /
@@ -616,5 +623,83 @@ qmllint -I <pyside-nova>/src/pyside_nova/qml  qml/*.qml   # 零 Error
   但离屏渲染路径无法复现真机现象，需**重启工作室真机复验**。
   若复验仍存在，再按真机渲染路径（DPI / 圆角裁剪 / GPU 纹理）另立专项，
   不在应用层继续加补丁。
-- **`PUBLISHER.md` 书目表旧口径**（book002 `825,404`、book003「著述中」）
+- **`PUBLISHER.md` 书目表旧口径**（book20261128_01 `825,404`、book20261129_01「著述中」）
   与账本 `825,412` / `100,108` 已封版不符；章程第八条状态变更须 CSA 拍板，未动。
+
+
+## 🆕 11-30 04:xx T40 · 书号日期制归一 + 四封皮轮播（现行；上方 03:xx 段及更早为史料）
+
+- **书号**：`books/book001~004` → `book20261127_01` / `book20261128_01` / `book20261129_01` /
+  `book20261130_01`，与封皮 `cover<YYYYMMDD>_<NN>` **同名对应**（CSA 拍板 8 位 YYYYMMDD）；
+  日期制取代 3 位流水号（上限 999 本），按日分组、当日可 `_01`~`_99`，命名空间无限。
+- **四封皮**：`resources/images/` 补 `cover20261130_01.png`（480×640，84,677 B），`resources_rc.qrc`
+  4 条 alias + `pyside6-rcc` 重编译；轮播由 3 张扩到 **4 张**（第 4 个 `NovaCarouselSlide`），
+  书卡由 3 本扩到 4 本；`COVER_PROGRAMMATIC` 如实登记 2 张非 CSA 资产的程序化封皮。
+- **法源**：`bridge.py::COVER_SOURCES` 两列仍显式登记（防臆造），但两列同名可互推；旧「编号即书号」
+  以日期制重建，T39「文件名不隐含书号」口径由 T40 覆盖。`verify_studio.py` 的 `checks` 改由
+  `reports/wordcount.json` 现读（书数 / 总字数 / 达标数 / 封皮数禁硬编码），`--verify` EXIT=0：
+  `books.length=4` / `totalHan=1,045,367` / `qrc 4/4 可读` / `count=4 真轮播` / 四书卷首 1536×2048 实测。
+- **史料不回改**：11-28/29 日志、拆分前归档、CHANGELOG 与两个 PROMPT 的历史段、第19章一手日志
+  选编及合订本对应段、`dist/*.whl` / `*.egg-info/SOURCES.txt` / `__pycache__`；订书单「三书账本」
+  为 11-29 时点约定、书稿「三值/三列」为技术术语，均保留原样。**零发布、四仓 HEAD 未动**。
+
+
+## 🆕 11-30 T50-A · 编书指挥中心三标签页 + 五条 NovaSplitter 分栏（现行；上方 §1~§7 与 04:xx T40 段为史料，逐字不回改）
+
+- **令与方案**：CSA「把咱们的工作室美化一下，建议将这三部分隔离为三个 NovaTab，或是更好的实现，
+  任务交给你了」+ 追加「1、3 tab 垂直分屏，加垂直 NovaSplitter；2 tab 如下调整：1、2 放在左侧
+  加垂直分割，左侧跟轮播水平分割，加水平分割」（经确认 Tab2 取「三层嵌套」）。选「更好的实现」：
+  不再垂直三行堆叠，改用库组件隔离三道工序。**史料不回改**：上方 §1~§7 中「垂直三行 / 三行 y 递增
+  / 右侧三竖条（对齐 / 竖长比 / y 递增 / 互斥）/ 26px 标题行 / 进度条固定 64px / 静态 10 处
+  NovaCardSection / 七张截图 / 15:04 账实校准」等均为**当时时点史实**，一字不改；现行口径见本段。
+- **三标签页（受控契约，坑位 22）**：`CommandPage.qml` 新增 `property string activeStep: "draft"`
+  （`draft` / `audit` / `publish`）+ 五条百分比尺寸属性 `draftSplitPct` / `auditSplitPct` /
+  `auditInnerPct` / `auditLeftPct` / `publishSplitPct`。`NovaTabs`（`objectName: commandStepTabs`）
+  内含 3 个 `NovaTab`，`NovaTabPanels`（`objectName: commandStepPanels`、`animated: false`）内含
+  3 个 `NovaTabPanel`（`objectName: commandPanelDraft/Audit/Publish`）；组件只 emit `updateModelValue`、
+  宿主写回 `root.activeStep`。**三份报表完全独立**：`draftMd` / `auditMd` / `publishMd` 与
+  `loadResult(gateId, md, ok)` 分流链零改动，`Main.qml` 的 `Connections` 零改动；门禁 / 订书单信号链
+  零改动；所有既有 `objectName` 全部保留。旧右边缘竖排状态条退场，改每面板头部横向 `NovaChip`
+  状态胶囊（`filled` / `outlined` 恒互斥）；「本行右侧」文案统一改「本页右侧」。
+- **五条 `NovaSplitter`（`unit: "percent"` · 受控写回）**：
+
+  | # | objectName | 方向 | 左右 / 上下两槽 |
+  |---|---|---|---|
+  | 1 | `commandDraftSplit` | 竖直（`horizontal: true`） | ① 编书表单 + 工序速览卡 \| 指令单报表 |
+  | 2 | `commandAuditSplitOuter` | 竖直 | ② 校书台左侧区 \| 进度/巡检报表 |
+  | 3 | `commandAuditSplitInner` | **水平**（`horizontal: false`） | 左侧区内：上方书列表+巡架稽核 \| 下方封皮轮播+封皮速览 |
+  | 4 | `commandAuditSplitLeft` | 竖直 | 上区内：书列表 \| 巡架稽核 |
+  | 5 | `commandPublishSplit` | 竖直 | ③ 出书选书+须知 \| 结果报表 |
+
+  全部 `modelValue: root.*SplitPct` + `onUpdateModelValue` 写回、`separatorAriaLabel` / `a11yLabel` /
+  `limits` 齐备；`before` / `after` 槽内 `Item` 均 `anchors.fill: parent`（避具名槽宽 0 坑，实测
+  400 宽 / 46% → `before 184` / `after 210`）。出书选书由 5 个挤一行按钮改 `studio.books` 竖排
+  `Repeater` 列表；新增「工序速览」/「一书一封皮·封皮速览」/「出书须知」三张卡填充留白；进度条
+  `64 → 96`、书名字号放大、封皮轮播 `116 → 168`；③ 初始报表补五书合订本清单。
+- **两处运行时机检真因（不缘木求鱼、不改库）**：① 非激活面板原用 `visible: false` → 隐藏面板几何
+  塌成 0（实测 `commandAuditSplitInner w=0 h=0` / `commandCoverCarousel h=0` / `commandBookList w=0`），
+  且右侧留约 20px 蓝色「[」形 `NovaIcon` shader 残影（内层 `clip` 与 `NovaTabPanels` 自身 `clip`
+  都拦不住）→ 改 `opacity: root.activeStep === ...` 绑定（非激活不绘制但仍参与布局）+
+  `animated: false` + 外层 `commandPanelsClip` 双保险，实测几何恢复 `577×549` / `577×340` /
+  `168×181` / `369×340`、残影消除。② 订书单 Qt 门面间歇 `PermissionError` **非纯时序**：
+  `QFileSystemWatcher` 同时监视订单与 `registry.json`，`os.replace` 与去抖重排并发写撞文件句柄 →
+  在**纯核心** `directives.py` 根治：`_REGISTRY_LOCK` 进程内锁 + `pid/tid` 唯一临时名 +
+  `_atomic_replace()` 对瞬时 `OSError` 做 6 次退避重试；状态机 `pending→registered→drafted→done` /
+  幂等 / 零污染口径零改动（**非放宽判据**）。
+- **`verify_studio.py` 真实校准（§22 / §23 / §24，旧判据标注史料不回改）**：三标签页隔离机检
+  （静态 `1 Tabs / 3 Tab / 1 Panels / 3 Panel`、`modelValue: root.activeStep` ×2、
+  `opacity: root.activeStep ===` ×3、零 `cmdCol.rowH` / `cmdCol.rowS`；运行时 `draft→audit→publish→draft`
+  双索引同步 + 单页 `opacity=1`；`currentIndex` 显式 `None` 检查规避 `0 or -1`）；五条 Splitter 机检
+  （`NovaSplitter {` ×5、`unit: "percent"` ×5、`before/after: Item {` 各 5、`horizontal: false` ×1、
+  受控 `stepBy(16)` 写回后归位 46、`zip(..., strict=True)` 修 ruff B905）；状态胶囊机检（宽 > 高、
+  `filled/outlined` 恒互斥、零 `_vertical` / 零 `split("").join` / 零 26px 标题行）；
+  `registry done` 判定收紧为「精确匹配本次订单号 + 状态稳定轮询」、轮询上限 `5000 → 8000`、
+  结果行公示三子项真值与信号明细。**新增两张工序切换截图** `studio_command_audit.png` /
+  `studio_command_publish.png`（`qeval` 切 `activeStep` 后 `grabWindow()`），既有七张 + 本轮两张共
+  **10 张**由 `--verify` 刷新。
+- **门禁全绿**：`PYTHONPATH=src python -m nova_book.studio.main --verify` 连跑 **5 次全绿**
+  （`PASS 工作室自检全绿` / Qt 坏消息 0 / `watched=True signal=True state=True`）·
+  `pyside6-qmllint.exe CommandPage.qml` **EXIT=0** ·
+  `ruff.exe check directives.py verify_studio.py` **All checks passed!** · 暗/亮色对比无白底白字。
+  **零发布**（四仓 HEAD 未动、无 commit / push / tag / PyPI / 站点上线，发布全归 CSA）。
+  明细见 `../../CHANGELOG.md` 现行段 + `.workbuddy/memory/2026-11-30.md` T50-A 段。

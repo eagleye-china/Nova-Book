@@ -39,7 +39,7 @@ def merge_markdown(book_id):
     all_content = []
     total_words = 0
     # 目录口径与 scripts/wordcount.py::_in_scope 对齐：数字开头 / 含「附录」/ inbox。
-    # 先前排除 inbox 导致合订本落后分卷源 550 汉字（book002 inbox/Inbox.md）。
+    # 先前排除 inbox 导致合订本落后分卷源 550 汉字（book20261128_01 inbox/Inbox.md）。
     valid_dirs = [
         d for d in target_dir.iterdir()
         if d.is_dir() and (d.name[0].isdigit() or "附录" in d.name or d.name.lower() == "inbox")

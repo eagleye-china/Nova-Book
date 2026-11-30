@@ -3,7 +3,7 @@
 
     python scripts/build_book_viewer/verify_gui_integration.py
 
-流程：子进程跑 build_book.py --book book002 --fast --no-docx --gui，
+流程：子进程跑 build_book.py --book book20261128_01 --fast --no-docx --gui，
 注入 QT_QPA_PLATFORM=offscreen 让 GUI 起得来；主进程用 QTimer 延时后
 对 GUI 窗口 grabWindow 截图。为避免两条事件循环互相干扰，采用进程内
 直接调用 _launch_report_gui 的方式（同一功能入口），定时退出。
@@ -58,7 +58,7 @@ def main() -> int:
     spec_mod = __import__("build_book")
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        spec_mod.run_build("book002", is_fast=True, no_docx=True)
+        spec_mod.run_build("book20261128_01", is_fast=True, no_docx=True)
     raw = buf.getvalue()
     print("== 构建捕获 ==")
     print("  stdout 字节:", len(raw.encode("utf-8")))
@@ -71,7 +71,7 @@ def main() -> int:
     init_nova(engine)
     ctx = engine.rootContext()
     ctx.setContextProperty("reportMd", md)
-    ctx.setContextProperty("reportSource", "build_book.py --book book002 --fast --no-docx --gui")
+    ctx.setContextProperty("reportSource", "build_book.py --book book20261128_01 --fast --no-docx --gui")
     engine.load(str(VIEWER_DIR / "Main.qml"))
     roots = engine.rootObjects()
     if not roots:

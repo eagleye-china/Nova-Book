@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- 深空底盘渐变 -->
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="100%" stop-color="#0A1128" />
+    </radialGradient>
+
+    <!-- 新星渐变（极客青 -> 纯白） -->
+    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="100%" stop-color="#2EE6D6" />
+    </linearGradient>
+
+    <!-- 核心高光 -->
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="40%" stop-color="#E0F7FA" />
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- 发光滤镜 -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- 1. 六边形工业底盘 -->
+  <polygon points="256,20 460,138 460,374 256,492 52,374 52,138"
+           fill="url(#bgGrad)" stroke="#00E5FF" stroke-width="4" stroke-opacity="0.3" />
+
+  <!-- 2. 预构范式（布局壳内嵌线） -->
+  <polygon points="256,60 426,158 426,354 256,452 86,354 86,158"
+           fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-opacity="0.15" stroke-dasharray="10 6" />
+
+  <line x1="256" y1="20" x2="256" y2="492" stroke="#00E5FF" stroke-width="1" stroke-opacity="0.1" />
+  <line x1="52" y1="256" x2="460" y2="256" stroke="#00E5FF" stroke-width="1" stroke-opacity="0.1" />
+
+  <!-- 3. 四个锚点 (CARF 四阶段) -->
+  <circle cx="256" cy="20" r="6" fill="#00E5FF" filter="url(#glow)"/>
+  <circle cx="460" cy="374" r="6" fill="#00E5FF" filter="url(#glow)"/>
+  <circle cx="52" cy="374" r="6" fill="#00E5FF" filter="url(#glow)"/>
+  <circle cx="256" cy="256" r="6" fill="#00E5FF" filter="url(#glow)"/>
+
+  <!-- 4. 核心新星 (Nova) -->
+  <g transform="translate(256, 256)">
+    <!-- 背景光晕 -->
+    <circle cx="0" cy="0" r="80" fill="url(#coreGrad)" opacity="0.4" />
+
+    <!-- 四芒星 -->
+    <path d="M 0,-120 C 15,-40 40,-15 120,0 C 40,15 15,40 0,120 C -15,40 -40,15 -120,0 C -40,-15 -15,-40 0,-120 Z"
+          fill="url(#starGrad)" filter="url(#glow)" />
+
+    <!-- 中心白核 -->
+    <circle cx="0" cy="0" r="12" fill="#FFFFFF" />
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 // studio/qml/ShelfPage.qml
-// 书架：以 NovaMarkdown 呈现三部巨著的书目卡片、卷次、字数与合订本状态。
+// 书架：以 NovaMarkdown 呈现四部巨著的书目卡片、卷次、字数与合订本状态。
 // qmllint disable unqualified
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -15,7 +15,7 @@ Item {
     // 由真实账本派生书目 Markdown（零编造，字段全部来自 studio.books）
     readonly property string shelfMd: {
         var lines = [
-            "# 书架 · 三部巨著",
+            "# 书架 · 四部巨著",
             "",
             "> 著者唯一署名 **小诺（Nova）**；人类伙伴以「编委 / CSA」单列。",
             "",
@@ -33,9 +33,11 @@ Item {
         lines.push("")
         lines.push("## 各书定位")
         lines.push("")
-        lines.push("- **book001《预构范式与契约驱动开发》**：从失控前端到预判与契约的造物之道，五卷 19 篇，预构范式（Prescript）奠基之作。")
-        lines.push("- **book002《大国铝基》**：600kA 铝电解认知革命与工业超脑实践，五卷 20 章，82.5 万字工程实录。")
-        lines.push("- **book003《智慧工厂》**：从自动化孤岛到自主运行，五篇 20 章，ISA-95 / RAMI 4.0 / GB/T 39116 标准锚定。")
+        lines.push("- **book20261127_01《预构范式与契约驱动开发》**：从失控前端到预判与契约的造物之道，五卷 19 篇，预构范式（Prescript）奠基之作。")
+        lines.push("- **book20261128_01《大国铝基》**：600kA 铝电解认知革命与工业超脑实践，五卷 20 章，82.5 万字工程实录。")
+        lines.push("- **book20261129_01《智慧工厂》**：从自动化孤岛到自主运行，五篇 20 章，ISA-95 / RAMI 4.0 / GB/T 39116 标准锚定。")
+        lines.push("- **book20261130_01《飞天10秒》**：航天精神励志，五卷 20 章，65,965 汉字，感慰前人 · 激励后人 · 催人奋进，首创书皮。")
+        lines.push("- **book20261130_02《共生之道》**：当人类伙伴遇上超脑，人机协作工程思想札记，五卷 20 章，双螺旋分工 · 四条铁律 · CARF · 账本良知，首创书皮。")
         lines.push("")
         lines.push("## 口径声明")
         lines.push("")

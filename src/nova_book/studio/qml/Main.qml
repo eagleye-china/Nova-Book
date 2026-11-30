@@ -38,7 +38,7 @@ ApplicationWindow {
     readonly property var navItems: [
         { "id": "command", "name": "指挥中心", "icon": "command", "sub": "编 · 校 · 出" },
         { "id": "overview", "name": "总览", "icon": "dashboard", "sub": "出版社全貌" },
-        { "id": "shelf", "name": "书架", "icon": "book", "sub": "三部巨著" },
+        { "id": "shelf", "name": "书架", "icon": "book", "sub": "四部巨著" },
         { "id": "toolbench", "name": "工具台", "icon": "build", "sub": "真实门禁" },
         { "id": "ledger", "name": "账本", "icon": "count", "sub": "唯一事实源" },
         { "id": "about", "name": "关于", "icon": "info", "sub": "身份与边界" }
@@ -493,7 +493,7 @@ ApplicationWindow {
                         }
                     }
                     NovaChip {
-                        text: "三书 " + studio.metrics.bookCount + " 部 · " + studio.metrics.totalHan.toLocaleString() + " 汉字"
+                        text: "藏书 " + studio.metrics.bookCount + " 部 · " + studio.metrics.totalHan.toLocaleString() + " 汉字"
                         outlined: true
                         dense: true
                         tint: StudioTheme.brand

@@ -8,7 +8,7 @@
 ### 1. 构建并直接弹窗（正式入口）
 
 ```bash
-python scripts/build_book.py --book book002 --fast --no-docx --gui
+python scripts/build_book.py --book book20261128_01 --fast --no-docx --gui
 ```
 
 - 构建输出**照常回显到控制台**，同时弹出 Markdown 报表窗口。
@@ -23,7 +23,7 @@ python scripts/build_book.py --book book002 --fast --no-docx --gui
 
 ```bash
 python scripts/md_checker.py --all --gui                 # 全量扫描汇总表
-python scripts/md_checker.py --book book002 --gui        # 单本逐文件状态
+python scripts/md_checker.py --book book20261128_01 --gui        # 单本逐文件状态
 python scripts/md_checker.py --all --gui --gui-timeout 1500   # CI/无人值守
 ```
 
@@ -40,7 +40,7 @@ python scripts/md_checker.py --all --gui --gui-timeout 1500   # CI/无人值守
 python scripts/build_book_viewer/main.py --raw-file /tmp/build_out.txt
 
 # 直接跑一次构建再渲染
-python scripts/build_book_viewer/main.py --book book002 --fast --no-docx
+python scripts/build_book_viewer/main.py --book book20261128_01 --fast --no-docx
 
 # 只看转译后的 Markdown，不开窗口
 python scripts/build_book_viewer/main.py --raw-file /tmp/build_out.txt --print-only
@@ -53,7 +53,7 @@ python scripts/build_book_viewer/main.py --from-stdin --print-only < /tmp/build_
 
 | 控制台元素 | Markdown 映射 |
 | --- | --- |
-| `========== 🚀 开始构建: book002 ==========` | `# 🚀 开始构建: book002` |
+| `========== 🚀 开始构建: book20261128_01 ==========` | `# 🚀 开始构建: book20261128_01` |
 | `[合并] / [成功] / [跳过] / [封面]` | `- 🔄/✅/⏭️/🖼️ **[标签]** 正文` |
 | `📊 构建产物与耗时报表` + `指标 : 数值` | GFM 表格（指标 / 数值两列） |
 | ANSI 色码 `\033[xxm` | 剥离（避免渲染成乱码） |
