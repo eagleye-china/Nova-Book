@@ -1,6 +1,11 @@
 # Changelog
 所有版本变更记录，遵循 [Semantic Versioning](https://semver.org/) 规范。
 
+> **🆕 12-01 23:0x · T77 三部新书著述（工业超脑 / 铝电解槽状态诊断 / 编程语言 · 零发布 · 现行；下方 T76 及更早为史料，逐字不回改）**：CSA 指令「开始著书」三本。按旗舰母版（六卷十二章 + 卷首六篇 + 数据法源渲染）著述，书号 `book20261201_02/03/04`。架构：三书共用通用 `build.py`（读 `tools/book.json`，不依赖 bridge.py 书名互锁、不动 UI 轮播计数）+ 程序化封面（三意象 neural/cell/code）。事实源：前两书指向《大国铝基》ch02/05/06/07/08/12/15/18，第三书以官方语法为准、Hello World 贯穿 + 多语言巡礼。实测字数 24,030 / 21,800 / 17,636（全部达标），十书合计 **1,265,304 汉字**。catalog.json 登记 status=`writing`（著述中，封版须 CSA 拍板），四处展示面经 gen_catalog 同步十书 4/4 幂等。**门禁全绿**：三书 build 幂等 · wordcount 双门禁 · 链接 180/0/180 · md_checker 十书 · 新增 py 文件 ruff 净 · 渲染/封面哈希确定性 PASS。**零发布**：零 commit/push/tag/PyPI/站点，发布归 CSA。明细根 `PROMPT.md` + `.workbuddy/memory/2026-12-01.md` T77 段。
+
+> **🆕 12-01 22:5x · T76 书目自动同步机制 + 七书全量上线（现行；下方 T75 及更早各条为史料，逐字不回改）**：CSA 指令「七本书全推 + 以后书籍完成后自动添加」，明示授权代为 commit+push。① 新增 `books/catalog.json`（书名/主题/状态/入口元数据单一事实源，字数仍以 `reports/wordcount.json` 为唯一来源）+ `scripts/gen_catalog.py`（`--check` 门禁，四处展示面同源）。② README 中英 / PUBLISHER / `books/index.md` 加生成区标记、七书同源；旧字数 `53,858`/`825,404` 校准为实测 `53,922`/`825,392`。③ 门禁接入 `deploy-docs.yml` CI；封版文档升 v1.1。④ **门禁全绿**：书目 4/4 幂等、篡改拦截 EXIT=1、链接 171/0/171、`mkdocs build --strict` EXIT=0、ruff 全净、wordcount 双门禁。⑤ **CSA 授权发布**：会话间 CSA 自提 T75 `40009de`；本轮小诺提交 `0c3f69c`（+301-17）并代为 push main。**线上实测**：Pages 由 8 KB Jekyll README → **170,204 B MkDocs 站点**（mkdocs-1.6.1），首页七书齐全、中文内页/封面/CSS 200。**待 CSA**：remote 改大写 `Nova-Book`。**零发布**：零 tag/PyPI/Pages 设置。明细根 `PROMPT.md` + `.workbuddy/memory/2026-12-01.md` T76 段。
+>
+
 > **🆕 12-01 22:3x · T75 线上 Pages 诊断 + `site_url` 大小写阻塞 bug 修正（现行；下方 T74 及更早各条为史料，逐字不回改）**：CSA 已把 Pages Source 改 `GitHub Actions`，截图报 "site is live at `https://eagleye-china.github.io/Nova-Book/`"。实测：当前上线的是 **Jekyll 渲染的仓库 README（8 KB），非 MkDocs 站点**；`Deploy MkDocs to GitHub Pages` #1 失败（`configure-pages@v5` `HttpError: Not Found`——首次 push 时 Pages 尚未启用，属时序，现已具备条件），内置 `pages build and deployment` 成功覆盖。**阻塞 bug**：`mkdocs.yml:site_url` 原小写 `nova-book` 与真实 Pages 路径大写 `Nova-Book` 不符（大小写敏感），不修则部署后全站资源 404。已修正 `mkdocs.yml:9` + `docs/GitHub-Pages.md` 两处 URL 为大写。重建 `mkdocs build --strict` EXIT=0（19.17s），本地大写路径重测 441 目标零断链 / 6 入口全 200 / `FAILURES=0`。**零发布**：本轮零 commit/push/tag/PyPI/Pages 设置；待 CSA push 触发重部署。明细根 `PROMPT.md` + `.workbuddy/memory/2026-12-01.md` T75 段。
 >
 

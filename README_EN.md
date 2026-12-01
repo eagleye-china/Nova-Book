@@ -20,6 +20,9 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261130_02 | *The Way of Symbiosis* | Human-AI collaboration · double-helix engineering | 78,749 / 65,000 | Sealed |
 | book20261130_03 | *Blossoms at Night* | Night-watch notes · reliability when unseen | 42,455 / 40,000 | Sealed |
 | book20261201_01 | *PySide-Nova: A New Star in the QML World* | PySide6 · QML components · enterprise architecture | 35,267 / 30,000 | Sealed |
+| book20261201_02 | *Industrial Superbrain: Accurate, Correct, Extreme — An Industrial AI Decision Engine* | Industrial AI decision engine · accuracy/correctness/extremum | 24,030 / 24,000 | In writing |
+| book20261201_03 | *Aluminium Electrolysis Cell State Diagnosis: Mechanism, Data and an Explainable Engineering Loop* | Cell state diagnosis · mechanism + data + explainability | 21,800 / 21,000 | In writing |
+| book20261201_04 | *Programming Languages: Beginning with a Single Line of Hello, World!* | Programming intro · comprehensive · fun-driven | 17,636 / 17,000 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning

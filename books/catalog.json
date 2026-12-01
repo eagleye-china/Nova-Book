@@ -64,6 +64,33 @@
       "subject_en": "PySide6 · QML components · enterprise architecture",
       "status": "sealed",
       "entry": "book20261201_01/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261201_02",
+      "title_zh": "工业超脑——准确、正确、极致的工业 AI 决策引擎",
+      "title_en": "Industrial Superbrain: Accurate, Correct, Extreme — An Industrial AI Decision Engine",
+      "subject_zh": "工业 AI 决策引擎 · 准确/正确/极致三尺",
+      "subject_en": "Industrial AI decision engine · accuracy/correctness/extremum",
+      "status": "writing",
+      "entry": "book20261201_02/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261201_03",
+      "title_zh": "铝电解槽状态诊断——机理、数据与可解释的工程闭环",
+      "title_en": "Aluminium Electrolysis Cell State Diagnosis: Mechanism, Data and an Explainable Engineering Loop",
+      "subject_zh": "槽况诊断 · 机理+数据+可解释",
+      "subject_en": "Cell state diagnosis · mechanism + data + explainability",
+      "status": "writing",
+      "entry": "book20261201_03/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261201_04",
+      "title_zh": "编程语言——从一行 Hello, World! 开始",
+      "title_en": "Programming Languages: Beginning with a Single Line of Hello, World!",
+      "subject_zh": "编程入门 · 详尽体系 · 趣味驱动",
+      "subject_en": "Programming intro · comprehensive · fun-driven",
+      "status": "writing",
+      "entry": "book20261201_04/00-卷首/卷首语.md"
     }
   ]
 }
