@@ -118,7 +118,7 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 2. **CSA 审阅**：确认 `mkdocs.yml` / `hooks.py` / `index.md` / `deploy-docs.yml` 四个新增文件与本文档；
 3. **CSA 提交与推送**：`git add && git commit && git push origin main`（小诺不代执行）；
 4. **首次 Pages 设置**：仓库 **Settings → Pages → Build and deployment → Source 选 `GitHub Actions`**（不是 `Deploy from a branch`；本工作流用官方 Actions 部署，无需 `gh-pages` 分支）；
-5. **自动部署**：push 触发工作流 → build（strict + 链接门禁）→ deploy；约两分钟后访问 `https://eagleye-china.github.io/nova-book/`；
+5. **自动部署**：push 触发工作流 → build（strict + 链接门禁）→ deploy；约两分钟后访问 `https://eagleye-china.github.io/Nova-Book/`；
 6. **验收**：首页七书书目可见、侧边栏目录完整、搜索可用、明暗切换正常、封面/画廊图不裂。
 
 **回退**：Pages 设置切回 `Deploy from a branch` 或禁用工作流即可；本地 `mkdocs build` 始终可离线重建，站点内容无状态依赖。
@@ -127,7 +127,7 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 
 ## 六、验收清单（CSA 发布后逐项确认）
 
-- [ ] `https://eagleye-china.github.io/nova-book/` 返回 200 且首页显示七书；
+- [ ] `https://eagleye-china.github.io/Nova-Book/` 返回 200 且首页显示七书；
 - [ ] 侧边栏含七书卷目录，章节点击可达；
 - [ ] 搜索框输入「契约」「铝电解」「QML」有结果；
 - [ ] 明暗切换生效、代码块复制按钮可用；
