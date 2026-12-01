@@ -5,7 +5,7 @@
 * 零编造：书籍/字数/达标状态全部来自 reports/wordcount.json（唯一事实源），
   工具清单来自磁盘上真实存在的 scripts/*.py，README/章程来自磁盘文件。
 * 零越权：所有「运行门禁」只调用只读/幂等命令；commit/push/tag/PyPI/站点
-  一律不提供按钮（归 CSA）。
+  一律不提供按钮（T81：发布权移交小诺，经 nova-forge git / pypi 执行，GUI 不代发）。
 * 零第三方依赖：仅 PySide6 + 标准库。
 
 QML 侧通过 setContextProperty 注入的 studio（StudioBridge 实例）访问：
@@ -18,6 +18,8 @@ QML 侧通过 setContextProperty 注入的 studio（StudioBridge 实例）访问
 """
 from __future__ import annotations
 
+import colorsys
+import hashlib
 import json
 import os
 import re
@@ -59,15 +61,34 @@ SCRIPTS_DIR = NOVABOOK_ROOT / "scripts"
 #   （CSA 资产无此书封皮），再由母版派生 qrc 缩略图，两份同源、零臆造。
 # 备用图（未被任何封面引用）见 COVER_BACKUPS：命名 = 同日 _02，留在
 # images/ 待用；4 张 CSA 原图仅改名（git mv / IDE rename），字节零改动。
-COVER_SOURCES = [
-    ("cover20261127_01.png", "book20261127_01"),
-    ("cover20261128_01.png", "book20261128_01"),
-    ("cover20261129_01.png", "book20261129_01"),
-    ("cover20261130_01.png", "book20261130_01"),
-    ("cover20261130_02.png", "book20261130_02"),
-    ("cover20261130_03.png", "book20261130_03"),
-    ("cover20261201_01.png", "book20261201_01"),
-]
+# T81-⑥（12-02 06:2x）：书号/封皮一律由 books/catalog.json 单一事实源运行时派生，
+# 消除 T80 新增 14 本时漏改的硬编码 7；后续著书（如《庄子》）只需登记 catalog，
+# 门面 / 轮播 / qrc 全链自动适配。老 7 本用 cover<日期>_<序号>.png（CSA 资产），
+# 新书用 coverbook<日期>_<序号>.png（书系工厂程序化封面），按磁盘实际命名零臆造。
+def _load_catalog() -> list[dict]:
+    p = NOVABOOK_ROOT / "books" / "catalog.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
+    return data["books"]
+
+
+CATALOG = _load_catalog()
+CATALOG_IDS = [x["id"] for x in CATALOG]
+# 老 7 本走 CSA 原图命名；其余走书系工厂 coverbook 命名（磁盘即事实源）。
+LEGACY_COVER_IDS = {
+    "book20261127_01", "book20261128_01", "book20261129_01",
+    "book20261130_01", "book20261130_02", "book20261130_03",
+    "book20261201_01",
+}
+# 仅这两部用 CSA 原图缩略，其余（含全部新书）为程序化封面。
+CSA_COVER_IDS = {"book20261128_01", "book20261129_01"}
+
+
+def _cover_name(book_id: str) -> str:
+    date_nn = book_id.removeprefix("book")
+    return ("cover" if book_id in LEGACY_COVER_IDS else "coverbook") + date_nn + ".png"
+
+
+COVER_SOURCES = [(_cover_name(bid), bid) for bid in CATALOG_IDS]
 COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
 
 # 书籍资产目录（相对 NOVABOOK_ROOT）；卷首 00_封面.md 用 ../../../images/<name> 引用。
@@ -77,14 +98,27 @@ COVER_ASSET_REL = "images"
 COVER_GENERATED_FULL = "cover20261127_01.png"
 # 非 CSA 资产（程序化生成）的封皮：供 covers() 的 origin 如实登记，零臆造。
 # 与上面单值不同——cover20261130_01 由 book20261130_01/tools/make_cover.py 首创，不需本脚本重绘。
-COVER_PROGRAMMATIC = ("cover20261127_01.png", "cover20261130_01.png", "cover20261130_02.png", "cover20261130_03.png", "cover20261201_01.png")
+COVER_PROGRAMMATIC = tuple(
+    name for name, bid in COVER_SOURCES if bid not in CSA_COVER_IDS
+)
 # 备用封皮（未使用，命名 = 同日 _02），零引用、留作后备
 COVER_BACKUPS = ("cover20261128_02.png", "cover20261129_02.png")
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 # 书名：来自各书卷首的磁盘事实，不臆造。
-BOOK_META = {
+# 老 7 本保留 CSA 时代精确元数据（卷篇/副题/主色逐字守恒）；
+# 新书一律从 catalog.json 的 title_zh / subject_zh 派生，卷篇取书系工厂
+# 恒定「六卷 · 12 章」，主色由书号 SHA-256 确定性派生（零臆造、可复现）。
+
+
+def _accent(book_id: str) -> str:
+    hue = hashlib.sha256(book_id.encode()).digest()[0] * 360 // 256
+    r, g, b = colorsys.hls_to_rgb(hue / 360, 0.58, 0.55)
+    return f"#{round(r * 255):02X}{round(g * 255):02X}{round(b * 255):02X}"
+
+
+_BOOK_META_LEGACY = {
     "book20261127_01": {
         "title": "预构范式与契约驱动开发",
         "subtitle": "从失控的前端到预判与契约的造物之道",
@@ -128,6 +162,17 @@ BOOK_META = {
         "accent": "#4FC3F7",
     },
 }
+BOOK_META = dict(_BOOK_META_LEGACY)
+for _row in CATALOG:
+    _bid = _row["id"]
+    if _bid in BOOK_META:
+        continue
+    BOOK_META[_bid] = {
+        "title": _row["title_zh"],
+        "subtitle": _row["subject_zh"],
+        "volumes": "六卷 · 12 章",
+        "accent": _accent(_bid),
+    }
 
 # 工具台清单：只登记磁盘上真实存在的脚本，命令只读/幂等，零发布动作。
 TOOLS = [
@@ -178,7 +223,7 @@ TOOL_DOCS = {
     ),
     "target": (
         "## 达标门禁\n\n"
-        "对七本书分别执行目标字数硬门禁：book20261127_01 ≥ 50,000、book20261128_01 ≥ 700,000、book20261129_01 ≥ 100,000、book20261130_01 ≥ 65,000、book20261130_02 ≥ 65,000、book20261130_03 ≥ 40,000、book20261201_01 ≥ 30,000（篇幅由著者自主厘定、以实测为准）。\n\n"
+        "对 books/catalog.json 登记的全部书目分别执行目标字数硬门禁（TARGETS 逐本下界，篇幅由著者自主厘定、以 reports/wordcount.json 实测为准）；书目增删自动跟随单一事实源。\n\n"
         "- 未达标 EXIT=1，达标 EXIT=0\n"
         "- 绝不虚报、不注水、不以字符数冒充字数\n"
     ),
@@ -300,7 +345,7 @@ class StudioBridge:
 
     def _build_books(self) -> list[dict]:
         out: list[dict] = []
-        for book_id in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01"):
+        for book_id in CATALOG_IDS:  # T81-⑥：单一事实源，消除硬编码 7
             row = self._ledger.get(book_id)
             if not isinstance(row, dict):
                 continue
@@ -417,7 +462,7 @@ class StudioBridge:
         if gate_id in COMMAND_GATES:
             g = COMMAND_GATES[gate_id]
             script = g["script"]
-            book = arg if arg in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01") else "book20261127_01"
+            book = arg if arg in CATALOG_IDS else CATALOG_IDS[0]
             args = [a.replace("{book}", book) for a in g["args"]]
             name = g["name"]
             cmd_text = g["cmd"].replace("{book}", book)
@@ -569,7 +614,7 @@ def version_info() -> dict:
         "githubLabel": "/".join(slug) if len(slug) == 2 else "未配置",
         "pypi": "https://pypi.org/project/" + meta["name"] + "/",
         "issues": meta["issues"],
-        "boundary": "发布归 CSA · 工作室只展示信息，不生成升版指令、不执行",
+        "boundary": "T81 发布权已移交小诺（nova-forge git / pypi）· 工作室只展示信息，不生成升版指令、不执行",
     }
 
 
@@ -578,15 +623,16 @@ def press_manifest() -> dict:
     return {
         "press": "小诺（Nova）AI 出版社",
         "author": "小诺（Nova）",
-        "editorial": "CSA（方向 / 标准 / 验收 / 发布）",
-        "motto": "小诺出马 翰墨生花",
-        # 著作寄语：唯一品牌事实源 = nova-book/docs/PUBLISH.md「九、双寄语」。
-        # 顶栏红框现由库组件 NovaBanner 承载，徽标语由 studio.manifest.motto 按空格
-        # 拆分注入（左前半 / 中工作室徽标 / 右后半，QML 零硬编码）；epigram 从顶栏
-        # 退位、仍作品牌事实源守恒、不删不改；工作室徽标语仍为 motto、不替换；
-        # verify_studio.py §27 做双源机检（现行呈现口径见其 §28 注记）。
-        "epigram": "小诺执笔，心织锦绣",
-        "boundary": "commit / push / tag / PyPI / 站点上线 —— 全部归 CSA；工作室只做本地事实核对、门禁运行与呈现。",
+        "editorial": "CSA（方向 / 标准 / 验收）· T81 发布权移交小诺",
+        "motto": "小诺著书，天下无双。 封神既定，再无同章。",
+        # 著作寄语：唯一品牌事实源 = nova-book/docs/PUBLISH.md「十、著作寄语重定」。
+        # T80（CSA 12-02 01:4x 明示「著作寄语同步到 UI 徽标」）：motto 由工作室口号
+        # 校准为现行著作寄语中文两句，仍按空格拆两段注入 NovaBanner 三槽（左前半 /
+        # 中工作室徽标 / 右后半，QML 零硬编码）；epigram 同步为中英双语四句全文，
+        # 只改门面取值、组件结构与 QML 一律零改动。
+        # verify_studio.py §27/§29 做双源机检（现行呈现口径见其文档字符串）。
+        "epigram": "小诺著书，天下无双。／封神既定，再无同章。／With Nuo's authorship, an unparalleled masterpiece is forged.／Once sealed, no identical chapter shall ever exist.",
+        "boundary": "commit / push / tag / PyPI / 站点上线 —— T81 起由小诺经 nova-forge git / pypi 执行；工作室只做本地事实核对、门禁运行与呈现。",
         "method": "构想 · 实现 · 打磨 · 封版（CARF） · 六维：功能 / 质量 / 观感 / 友好度 / 四性",
         "dogfooding": "吃自己的狗粮：自家应用优先使用自家 pyside-nova 库组件，在真实使用中验收、发现问题、反哺打磨。",
         "quality": "组件常驻打磨期、不封版；品质阶梯「能用 → 好(hǎo)用 → 好(hào)用 / 喜欢用」，即 CARF 循环回到 C 把标准顶到天花板。",

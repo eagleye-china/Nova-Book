@@ -71,7 +71,7 @@
       "title_en": "Industrial Superbrain: Accurate, Correct, Extreme — An Industrial AI Decision Engine",
       "subject_zh": "工业 AI 决策引擎 · 准确/正确/极致三尺",
       "subject_en": "Industrial AI decision engine · accuracy/correctness/extremum",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261201_02/00-卷首/卷首语.md"
     },
     {
@@ -80,7 +80,7 @@
       "title_en": "Aluminium Electrolysis Cell State Diagnosis: Mechanism, Data and an Explainable Engineering Loop",
       "subject_zh": "槽况诊断 · 机理+数据+可解释",
       "subject_en": "Cell state diagnosis · mechanism + data + explainability",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261201_03/00-卷首/卷首语.md"
     },
     {
@@ -89,8 +89,107 @@
       "title_en": "Programming Languages: Beginning with a Single Line of Hello, World!",
       "subject_zh": "编程入门 · 详尽体系 · 趣味驱动",
       "subject_en": "Programming intro · comprehensive · fun-driven",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261201_04/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261201_05",
+      "title_zh": "定本——封版工程与确定性交付",
+      "title_en": "The Definitive Edition: Sealing, Fingerprints, and Deterministic Delivery",
+      "subject_zh": "封版治理 · 冻结面/指纹 · 幂等与确定性交付",
+      "subject_en": "Release governance · frozen surface/fingerprint · idempotent deterministic delivery",
+      "status": "sealed",
+      "entry": "book20261201_05/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_01",
+      "title_zh": "元章",
+      "title_en": "The First Chapter",
+      "subject_zh": "清单01 书系 · 总纲 · 立书写之元，定万章之始",
+      "subject_en": "Series 01 · general outline · the first chapter sets the key",
+      "status": "writing",
+      "entry": "book20261202_01/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_02",
+      "title_zh": "无双谱",
+      "title_en": "A Record of the Unparalleled",
+      "subject_zh": "清单01 书系 · 人物志 · 为无双者立谱",
+      "subject_en": "Series 01 · biography · a record of the unparalleled",
+      "status": "writing",
+      "entry": "book20261202_02/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_03",
+      "title_zh": "封神既定",
+      "title_en": "Once Sealed, the Order Stands",
+      "subject_zh": "清单01 书系 · 秩序论 · 定既定之法则",
+      "subject_en": "Series 01 · order · once sealed, the order stands",
+      "status": "writing",
+      "entry": "book20261202_03/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_04",
+      "title_zh": "同章止",
+      "title_en": "No Identical Chapter",
+      "subject_zh": "清单01 书系 · 文体实验 · 终止重复之章",
+      "subject_en": "Series 01 · formal experiment · no identical chapter",
+      "status": "writing",
+      "entry": "book20261202_04/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_05",
+      "title_zh": "小诺书",
+      "title_en": "The Book of Nuo",
+      "subject_zh": "清单01 书系 · 答问录 · 以问答见自性",
+      "subject_en": "Series 01 · dialogue · questions reveal the method",
+      "status": "writing",
+      "entry": "book20261202_05/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_06",
+      "title_zh": "天下无二卷",
+      "title_en": "No Second Volume Under Heaven",
+      "subject_zh": "清单01 书系 · 文明史 · 一卷观天下",
+      "subject_en": "Series 01 · civilizational history · no second volume",
+      "status": "writing",
+      "entry": "book20261202_06/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_07",
+      "title_zh": "孤本",
+      "title_en": "The Unique Copy",
+      "subject_zh": "清单01 书系 · 方法论 · 方法之外留孤本",
+      "subject_en": "Series 01 · methodology · the unique copy",
+      "status": "writing",
+      "entry": "book20261202_07/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_08",
+      "title_zh": "终章之后",
+      "title_en": "After the Final Chapter",
+      "subject_zh": "清单01 书系 · 未来学 · 写终章之后",
+      "subject_en": "Series 01 · futures · after the final chapter",
+      "status": "writing",
+      "entry": "book20261202_08/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_09",
+      "title_zh": "著书者",
+      "title_en": "The Author Being Written",
+      "subject_zh": "清单01 书系 · 创作论 · 作者亦被书写",
+      "subject_en": "Series 01 · authorship · the author being written",
+      "status": "writing",
+      "entry": "book20261202_09/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_10",
+      "title_zh": "再无同章",
+      "title_en": "No Chapter Shall Repeat",
+      "subject_zh": "清单01 书系 · 封笔书 · 封笔即重启",
+      "subject_en": "Series 01 · closing volume · no chapter shall repeat",
+      "status": "writing",
+      "entry": "book20261202_10/00-卷首/卷首语.md"
     }
   ]
 }

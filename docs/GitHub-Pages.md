@@ -2,7 +2,7 @@
 
 > **状态**：封版 v1.0 · 2026-12-01 22:0x（T73）
 > **性质**：本站点的唯一事实源；`mkdocs.yml` / `docs/hooks.py` / `books/index.md` / `.github/workflows/deploy-docs.yml` 均据此派生。
-> **边界**：所有 `commit / push / tag / PyPI / Pages 设置 / 上线` 动作归 CSA；小诺只做本地实现、门禁与文档，不代发布。
+> **边界（T81 起）**：所有 `commit / push / tag / PyPI / Pages 设置 / 上线` 动作由小诺经 `nova-forge git` / `nova-forge pypi` 执行（CSA 12-02 05:56 授权移交），统一 `pyside6_nova` 环境；本轮之前「归 CSA / 不代发布」为时点史料。
 > **史料**：原新手口吻草稿（"3.4 万字""两本书""gh-deploy --force"）为时点史料，已被本版取代、逐字不回改于 `git` 历史中。
 
 ---
@@ -115,7 +115,7 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 
 ---
 
-## 五、发布流程（归 CSA）
+## 五、发布流程（T81 起由小诺执行）
 
 1. **本地预检**（小诺已做）：上表五道门禁全绿；
 2. **CSA 审阅**：确认 `mkdocs.yml` / `hooks.py` / `index.md` / `deploy-docs.yml` 四个新增文件与本文档；
@@ -155,3 +155,4 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 | --- | --- | --- |
 | v1.0 | 2026-12-01 T73 | 首版封版：七书事实基线、hook 图片注入、独立链接门禁、官方 Pages Actions、五道门禁实测全绿 |
 | v1.1 | 2026-12-01 T76 | 新增书目自动同步：`books/catalog.json` 单一事实源 + `scripts/gen_catalog.py --check` 门禁接入 CI；四处展示面（README 中英 / PUBLISHER / index）七书同源，旧字数 53,858 / 825,404 校准为实测 53,922 / 825,392；`site_url` 大写 `Nova-Book` 修正 |
+| v1.2 | 2026-12-02 T80 | CSA 拍板四部新书封版（`book20261201_02`~`_05` 状态 `writing → sealed`）+ 按 `list-of-books-authored/清单01.md` 著成十部书系（`book20261202_01`~`_10`）；书目 11 → **21 部**、实测汉字 1,295,067 → **1,536,219**；`mkdocs.yml site_description` 同步校准；四处展示面由 `gen_catalog.py` 派生；工作室 UI 徽标寄语按 `docs/PUBLISH.md` §10.5 同步。**正文「七书事实基线」为 T73 时点史料、逐字不回改；现行书目基线一律以 `books/catalog.json` + `reports/wordcount.json` 磁盘事实为准。** |

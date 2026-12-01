@@ -30,7 +30,7 @@
 ### 2.1 身份统一（#1、#2）
 - 重写 `README.md` / `README_zh.md`，新增 `README_EN.md`、`PUBLISHER.md`。
 - 著者唯一署名小诺（Nova），人类伙伴以编委 / CSA 单列；`pyproject.toml` 描述与 `authors` / `maintainers` 同步。
-- **纪律**：版本不变，发布归 CSA；已封版的 book20261127_01/002 正文与账本零改动。
+- **纪律**：版本不变；T81 起发布权移交小诺（nova-forge git / pypi）；已封版的 book20261127_01/002 正文与账本零改动。
 
 ### 2.2 字数事实源覆盖新书（#3）
 - `scripts/wordcount.py::TARGETS` 纳入 `book20261129_01: 100_000`，`--target` 选项同步。
@@ -59,11 +59,11 @@
 
 - **#8 生成器收敛**：把三套脚本的「合并 / 字数 / 扫描」公共逻辑抽为 `scripts/_press_core.py`，各脚本薄封装；保持 CLI 零回归。
 - **#9 GUI 复验**：按 08:50 单实例修复后的代码，请 CSA 关闭所有旧窗口后跑一次 `--book book20261127_01 --no-docx --gui`（不加 --fast），以真机单窗口截图结案或正式归档挂起。
-- **#11 在线目录**：用 `library` 能力把 `PUBLISHER.md` + 三书 README 做成只读在线目录页（归 CSA 发布）。
+- **#11 在线目录**：用 `library` 能力把 `PUBLISHER.md` + 三书 README 做成只读在线目录页（T81 起由小诺发布）。
 - **#12 勘误流程**：新增 `books/<book>/ERRATA.md`（append-only），记录勘误编号、位置、原文、更正、日期、校核人；季度复核按此回环。
 
 ## 5. 本次落地与未落地边界
 
 - 本次落地：#1 #2 #3，以及 book20261129_01《智慧工厂》10 万字著述（见 `books/book20261129_01/PROGRESS.md`）。
 - 未落地：#4~#12 全部（P1/P2，本 Proposal 只列方案，不预支实施）。
-- 零 commit / push / tag / PyPI / 站点；发布归 CSA。
+- 零 commit / push / tag / PyPI / 站点（该时点口径）；T81 起发布权已移交小诺。

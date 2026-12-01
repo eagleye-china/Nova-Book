@@ -1,8 +1,8 @@
 # books/<book>/tools/make_cover.py
-"""通用封皮生成器（程序化、可复现、零外部素材），供 book20261201_02/03/04 共用。
+"""通用封皮生成器（程序化、可复现、零外部素材），供 book20261201_02/03/04/05 共用。
 
-元数据取同目录 ``book.json``：symbol 决定中心意象（neural / cell / code），
-palette 决定配色，title/subtitle/tagline 决定文字。三书共用同一份绘制逻辑，
+元数据取同目录 ``book.json``：symbol 决定中心意象（neural / cell / code / seal），
+palette 决定配色，title/subtitle/tagline 决定文字。四书共用同一份绘制逻辑，
 仅以 book.json 区分——确定性几何、零随机、零外部图片，重跑字节一致。
 
 产物：``<nova-book>/images/cover<id>.png``（1536×2048 全尺寸母版）。
@@ -202,6 +202,38 @@ def _symbol_code(img, cx, cy, k):
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
+def _symbol_seal(img, cx, cy, k):
+    """定本：指纹同心弧环 + 朱砂方印（印文「定本」）+ 对角封缄点。"""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i, (r, a, wd) in enumerate(
+        ((96, 150, 3), (132, 110, 2), (168, 80, 2), (204, 52, 1), (240, 30, 1))
+    ):
+        rr = int(r * k)
+        d.arc([cx - rr, cy - rr, cx + rr, cy + rr],
+              start=18 + i * 7, end=342 - i * 5,
+              fill=(*PRIMARY, a), width=max(1, int(wd * k)))
+    side = int(172 * k)
+    d.rounded_rectangle(
+        [cx - side // 2, cy - side // 2, cx + side // 2, cy + side // 2],
+        radius=max(2, int(9 * k)), fill=(*ACCENT, 218),
+        outline=(*PRIMARY, 235), width=max(1, int(3 * k)),
+    )
+    inner = int(side * 0.80)
+    d.rectangle([cx - inner // 2, cy - inner // 2, cx + inner // 2, cy + inner // 2],
+                outline=(*TEXT, 205), width=max(1, int(2 * k)))
+    d.text((cx, cy), "定本", font=ImageFont.truetype(FONT_CN_BOLD, sc(k, 74)),
+           fill=(*TEXT, 245), anchor="mm")
+    for ang in (42, 138, 222, 318):
+        rad = int(152 * k)
+        x = cx + int(math.cos(math.radians(ang)) * rad)
+        y = cy + int(math.sin(math.radians(ang)) * rad)
+        rr = int(7 * k)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(*ACCENT, 235))
+    layer = layer.filter(ImageFilter.GaussianBlur(max(1, int(0.7 * k))))
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
 def sc(k, v):
     return max(1, int(round(v * k)))
 
@@ -219,7 +251,12 @@ def draw(size):
     ])
     img = _ambient(img, k)
     img = _grid(img, k)
-    sym = {"neural": _symbol_neural, "cell": _symbol_cell, "code": _symbol_code}[SYMBOL]
+    sym = {
+        "neural": _symbol_neural,
+        "cell": _symbol_cell,
+        "code": _symbol_code,
+        "seal": _symbol_seal,
+    }[SYMBOL]
     img = sym(img, w // 2, int(h * 0.605), k)
 
     d = ImageDraw.Draw(img)

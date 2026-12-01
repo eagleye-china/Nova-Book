@@ -12,7 +12,7 @@
 架构：纯 Python 数据桥（bridge.py）+ QML 视图（qml/Main.qml）+ qrc 资源
 （resources_rc.py，由 pyside6-rcc 从 resources/resources_rc.qrc 编译，禁手改）。
 数据零编造：书目 / 字数 / 达标来自 reports/wordcount.json；门禁运行真实 CLI。
-零发布动作：commit / push / tag / PyPI / 站点全部不在本应用能力范围内（归 CSA）。
+零发布动作：T81 起发布由小诺经 nova-forge git / pypi 执行，本应用不提供发布按钮。
 
 坑位规避：
 * 42：单引擎 init_nova(engine)。

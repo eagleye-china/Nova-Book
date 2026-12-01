@@ -1078,6 +1078,62 @@ Item {
                                                                         name: studio.covers.length > 6 ? studio.covers[6].bookId : "cover20261201_01"
                                                                         imgSrc: studio.covers.length > 6 ? studio.covers[6].url : ""
                                                                     }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 7 ? studio.covers[7].bookId : "coverbook20261201_02"
+                                                                        imgSrc: studio.covers.length > 7 ? studio.covers[7].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 8 ? studio.covers[8].bookId : "coverbook20261201_03"
+                                                                        imgSrc: studio.covers.length > 8 ? studio.covers[8].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 9 ? studio.covers[9].bookId : "coverbook20261201_04"
+                                                                        imgSrc: studio.covers.length > 9 ? studio.covers[9].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 10 ? studio.covers[10].bookId : "coverbook20261201_05"
+                                                                        imgSrc: studio.covers.length > 10 ? studio.covers[10].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 11 ? studio.covers[11].bookId : "coverbook20261202_01"
+                                                                        imgSrc: studio.covers.length > 11 ? studio.covers[11].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 12 ? studio.covers[12].bookId : "coverbook20261202_02"
+                                                                        imgSrc: studio.covers.length > 12 ? studio.covers[12].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 13 ? studio.covers[13].bookId : "coverbook20261202_03"
+                                                                        imgSrc: studio.covers.length > 13 ? studio.covers[13].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 14 ? studio.covers[14].bookId : "coverbook20261202_04"
+                                                                        imgSrc: studio.covers.length > 14 ? studio.covers[14].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 15 ? studio.covers[15].bookId : "coverbook20261202_05"
+                                                                        imgSrc: studio.covers.length > 15 ? studio.covers[15].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 16 ? studio.covers[16].bookId : "coverbook20261202_06"
+                                                                        imgSrc: studio.covers.length > 16 ? studio.covers[16].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 17 ? studio.covers[17].bookId : "coverbook20261202_07"
+                                                                        imgSrc: studio.covers.length > 17 ? studio.covers[17].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 18 ? studio.covers[18].bookId : "coverbook20261202_08"
+                                                                        imgSrc: studio.covers.length > 18 ? studio.covers[18].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 19 ? studio.covers[19].bookId : "coverbook20261202_09"
+                                                                        imgSrc: studio.covers.length > 19 ? studio.covers[19].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 20 ? studio.covers[20].bookId : "coverbook20261202_10"
+                                                                        imgSrc: studio.covers.length > 20 ? studio.covers[20].url : ""
+                                                                    }
                                                                 }
 
                                                                 // 底部叠加控制条：‹ 页码 ›（叠加不占封面高度）

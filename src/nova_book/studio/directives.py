@@ -15,7 +15,7 @@ CSA 19:22 交付：下达编书指令 → NovaDialog 二次确认 → 订书单�
     ``wordcount.py`` 只统计 ``TARGETS`` 三本，订单产物汉字计入 **0**，账本零漂移。
   * 著书产物是**著作工单骨架**（著作计划 / 章节规划 / 卷首规划），不是正文；
     正式正文著述须 CSA 授权（会动 ``books/`` 与合订本账本），届时重算账本。
-  * 零发布动作：commit / push / tag / PyPI / 站点全部归 CSA。
+  * 零发布动作：T81 起发布权移交小诺（nova-forge git / pypi），本工单不产生发布动作。
 
 11-30 补记（间歇 PermissionError 根治）：Qt 6.12 的 QFileSystemWatcher 会把订单
 文件纳入 fileChanged 监视，Windows 下句柄 / 去抖重排会让 ``registry.json`` 的
@@ -186,7 +186,7 @@ def build_order_md(o: dict) -> str:
         "- **不写 `books/`**：三书已封版，订单产物只在 `directives/` 内。",
         "- **不计入字数账本**：`wordcount.py` 只统计 `TARGETS` 三本，本单汉字计入 **0**，零虚报零注水。",
         "- **正式正文著述需 CSA 授权**（会动 `books/` 与合订本账本），本单只产出著作计划与骨架。",
-        "- **零发布动作**：commit / push / tag / PyPI / 站点全部归 CSA。",
+        "- **零发布动作**：T81 起发布权移交小诺（nova-forge git / pypi），本工单不产生发布动作。",
         "",
         END_MARK,
         "",
@@ -363,7 +363,7 @@ def _render_plan(o: dict, plan: dict) -> str:
         "## 四、边界（铁律）",
         "",
         "- 不写 `books/`：三书已封版；正式正文著述须 CSA 授权，届时重算账本与合订本。",
-        "- 零发布动作：commit / push / tag / PyPI / 站点全部归 CSA。",
+        "- 零发布动作：T81 起发布权移交小诺（nova-forge git / pypi），本工单不产生发布动作。",
         "",
         "<!-- artifact: 00_著作计划 -->",
         "",
@@ -504,7 +504,7 @@ def registry_table_md(root: Path | None = None) -> str:
         lines.append("")
     lines += [
         "**边界**：订单产物只在 `directives/` 内，不写 `books/`、不计入三书汉字账本、",
-        "零发布动作（commit / push / tag / PyPI / 站点归 CSA）。",
+        "零发布动作（T81 起发布权移交小诺：nova-forge git / pypi）。",
         "",
     ]
     return "\n".join(lines)

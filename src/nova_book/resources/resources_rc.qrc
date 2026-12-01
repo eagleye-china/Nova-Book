@@ -17,6 +17,9 @@
            cover20261130_02=book20261130_02《共生之道》（首创书皮，程序化绘制）/
            cover20261130_03=book20261130_03《夜里生花》（T52 首创书皮，程序化绘制）/
            cover20261201_01=book20261201_01《PySide-Nova——QML 世界的新星》（T60 首创书皮，程序化绘制）；
+           T81-⑥：新增 14 张 coverbook<日期>_<序号>.png（T77/T79/T80 书系工厂程序化封面，
+           卷首 00_封面.md 同名引用），由 make_covers.py 从 images/ 派生 480×640；
+           全链书数由 books/catalog.json 单一事实源派生，不再硬编码 7。
            COVER_SOURCES 两列显式登记、零臆造。 -->
   <qresource prefix="/nova_book/studio">
     <file alias="icons/nova-studio.svg">icons/nova-studio.svg</file>
@@ -31,6 +34,20 @@
     <file alias="images/cover20261130_02.png">images/cover20261130_02.png</file>
     <file alias="images/cover20261130_03.png">images/cover20261130_03.png</file>
     <file alias="images/cover20261201_01.png">images/cover20261201_01.png</file>
+    <file alias="images/coverbook20261201_02.png">images/coverbook20261201_02.png</file>
+    <file alias="images/coverbook20261201_03.png">images/coverbook20261201_03.png</file>
+    <file alias="images/coverbook20261201_04.png">images/coverbook20261201_04.png</file>
+    <file alias="images/coverbook20261201_05.png">images/coverbook20261201_05.png</file>
+    <file alias="images/coverbook20261202_01.png">images/coverbook20261202_01.png</file>
+    <file alias="images/coverbook20261202_02.png">images/coverbook20261202_02.png</file>
+    <file alias="images/coverbook20261202_03.png">images/coverbook20261202_03.png</file>
+    <file alias="images/coverbook20261202_04.png">images/coverbook20261202_04.png</file>
+    <file alias="images/coverbook20261202_05.png">images/coverbook20261202_05.png</file>
+    <file alias="images/coverbook20261202_06.png">images/coverbook20261202_06.png</file>
+    <file alias="images/coverbook20261202_07.png">images/coverbook20261202_07.png</file>
+    <file alias="images/coverbook20261202_08.png">images/coverbook20261202_08.png</file>
+    <file alias="images/coverbook20261202_09.png">images/coverbook20261202_09.png</file>
+    <file alias="images/coverbook20261202_10.png">images/coverbook20261202_10.png</file>
     <file alias="images/nova-avatar.svg">images/nova-avatar.svg</file>
   </qresource>
 </RCC>
