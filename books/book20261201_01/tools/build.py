@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""《PySide-Nova——QML 世界的新星》书稿渲染器。
+"""《PySide-Nova——QML 世界的新星》书稿渲染器 + PDF 出书（一气呵成）。
 
 数据法源：``tools/chapters/chNN.py``（每章导出 ``CHAPTER`` dict）。
-产物：各章 Markdown、``README.md`` 统计、``articles/book20261201_01_AllInOne.md`` 合订本。
+产物：各章 Markdown、``README.md`` 统计、``articles/book20261201_01_AllInOne.md`` 合订本，
+以及（``--pdf`` 时）``articles/《书名》.pdf`` 最终交付物。
 
 **生成物禁手改**：一律改数据文件后重跑本渲染器；连跑两次产物字节一致（幂等），
 ``--check`` 只比对不写盘，供门禁使用。字数按 ``[一-龥]`` 正则实测、不预编造。
 
+**一气呵成**（CSA 12-01 17:xx 定调）：合订本的唯一权威源就是本渲染器，PDF 直接吃
+刚落盘的 ``ARTICLE_PATH``，不再走 ``scripts/build_book.py`` 二次合并覆盖它——
+先前两个脚本共写合订本，把 ``_for_anthology()`` 的图片路径口径冲掉，字数账
+35,532 → 35,267，``wordcount.py --check`` / ``--check`` 双双判红。
+
 运行::
 
-    python books/book20261201_01/tools/build.py
-    python books/book20261201_01/tools/build.py --check
+    python books/book20261201_01/tools/build.py            # 只渲染 md（幂等）
+    python books/book20261201_01/tools/build.py --pdf      # md + 合订本 +《书名》.pdf
+    python books/book20261201_01/tools/build.py --check    # 只读门禁，零 LaTeX
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 BOOK_DIR = Path(__file__).resolve().parent.parent
@@ -27,6 +38,13 @@ ARTICLE_PATH = NOVABOOK_ROOT / "articles" / "book20261201_01_AllInOne.md"
 
 BOOK_TITLE = "《PySide-Nova——QML 世界的新星》"
 BOOK_ID = "book20261201_01"
+
+# 书名唯一事实源：studio/bridge.py::BOOK_META（与 build.py 的 BOOK_TITLE 双源互锁）。
+BRIDGE_META = NOVABOOK_ROOT / "src" / "nova_book" / "studio" / "bridge.py"
+_ILLEGAL_FS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+# 合订本里图片路径是 ``../images/``（articles/ 视角）；pandoc 的 cwd 必须是
+# NOVABOOK_ROOT 才能解析，故 PDF 专用副本把路径改回 ``images/``（正文零改动）。
+COVER_PNG = NOVABOOK_ROOT / "images" / "cover20261201_01.png"
 
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -133,8 +151,9 @@ def render_readme(chapters: list[dict]) -> str:
         "",
         "- 章节主稿数据法源：`tools/chapters/chNN.py`（导出 `CHAPTER` dict）。",
         "- 渲染器：`tools/build.py`；封皮生成器：`tools/make_cover.py`。",
+        "- **一气呵成出书**：`python books/book20261201_01/tools/build.py --pdf` —— 一条命令渲染 12 章 + README + 合订本，再直接编译 `articles/《书名》.pdf`（纯书名、无书号无版本号）；`--check` 为只读幂等门禁，零 LaTeX。",
         "- **生成物禁手改**：章节 Markdown、本 README、合订本 `articles/book20261201_01_AllInOne.md` 均由渲染器派生。",
-        "- 修订流程：改 `.py` → 重跑 `build.py` → 跑 `wordcount.py --check`；连跑两次产物字节一致（幂等）。",
+        "- 修订流程：改 `.py` → 重跑 `build.py`（要 PDF 加 `--pdf`）→ 跑 `wordcount.py --check`；连跑两次产物字节一致（幂等）。",
         "",
         "—— 小诺（Nova）AI 出版社 · 构想 · 实现 · 打磨 · 封版",
         "",
@@ -192,8 +211,103 @@ def write_if_changed(path: Path, text: str, check_only: bool) -> tuple[bool, boo
     return True, True
 
 
+def _book_meta_title() -> str:
+    """从 BOOK_META 静态取书名（AST 字面量，零 import / 零 PySide6 依赖）。"""
+    tree = ast.parse(BRIDGE_META.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "BOOK_META" for t in node.targets
+        ):
+            return ast.literal_eval(node.value)[BOOK_ID]["title"]
+    raise RuntimeError("bridge.py 中未找到 BOOK_META 字面量（书名事实源链悬空）")
+
+
+def pdf_stem() -> str:
+    """交付物文件名主干 = 书名；本地 BOOK_TITLE 与 BOOK_META 双源互锁，零臆造。"""
+    local = BOOK_TITLE.strip("《》")
+    meta = _book_meta_title()
+    if local != meta:
+        raise RuntimeError(f"书名双源不一致：build.py={local!r} / BOOK_META={meta!r}")
+    stem = _ILLEGAL_FS.sub("-", meta).strip().strip(".")
+    return stem or BOOK_ID
+
+
+def render_pdf() -> int:
+    """把刚落盘的合订本编译成《书名》.pdf（一气呵成的最后一环）。
+
+    * 输入恒为本渲染器刚写好的 ``ARTICLE_PATH``，不重新合并、不覆盖，
+      合订本归本渲染器唯一权威源，图片口径 ``../images/`` 保持不变。
+    * pandoc 的 cwd 是 ``NOVABOOK_ROOT``，故临时副本把 ``../images/`` 改回
+      ``images/``（**只改路径、正文零改动**）；副本与封面 tex 都在临时目录，
+      退出即清，工作树零残影。
+    * 与 articles/ 既有《智慧工厂》等人工命名口径一致：纯书名、无书号无版本号。
+    """
+    try:
+        stem = pdf_stem()
+    except (OSError, RuntimeError, KeyError, ValueError, SyntaxError) as e:
+        print(f"[PDF][FAIL] 书名事实源不可用：{e}")
+        return 1
+    if shutil.which("pandoc") is None:
+        print("[PDF][FAIL] 未找到 pandoc（PDF 引擎 xelatex 亦需可用）")
+        return 1
+
+    pdf_out = ARTICLE_PATH.parent / f"{stem}.pdf"
+    # 合订本图片相对 articles/ 是 ../images/；pandoc 以 NOVABOOK_ROOT 为 cwd，
+    # 用 --resource-path 指回仓库根，同时把副本路径改成 images/ 便于解析。
+    anthology = ARTICLE_PATH.read_text(encoding="utf-8").replace("../images/", "images/")
+
+    with tempfile.TemporaryDirectory(prefix="nova_pdf_") as td:
+        tmp = Path(td)
+        src = tmp / "AllInOne.md"
+        src.write_text(anthology, encoding="utf-8")
+
+        cover = tmp / "cover.tex"
+        cover_lines = [
+            "\\begin{titlepage}",
+            "\\thispagestyle{empty}",
+            "\\centering",
+        ]
+        if COVER_PNG.is_file():
+            # 绝对路径（仓库路径全 ASCII），规避 xelatex 临时工作目录的相对基准漂移。
+            cover_lines.append(
+                "\\includegraphics[width=\\textwidth,height=\\textheight,keepaspectratio]"
+                f"{{{COVER_PNG.as_posix()}}}"
+            )
+        cover_lines += ["\\end{titlepage}", "\\newpage", ""]
+        cover.write_text("\n".join(cover_lines), encoding="utf-8")
+
+        cmd = [
+            "pandoc", str(src),
+            "-o", str(pdf_out),
+            "--pdf-engine=xelatex",
+            "--quiet",
+            "--toc",
+            "--toc-depth=2",
+            "--syntax-highlighting=idiomatic",
+            "-V", "CJKmainfont=Microsoft YaHei",
+            "-V", "geometry:margin=1in",
+            "-V", "header-includes=\\usepackage{graphicx}",
+            "-V", "lang=zh-CN",
+            "-V", "toc-title=目录",
+            "--resource-path", str(NOVABOOK_ROOT),
+            "--include-before-body", str(cover),
+        ]
+        print(f"[PDF] 正在编译《{stem}》.pdf（xelatex，约 40 秒）...")
+        proc = subprocess.run(cmd, cwd=NOVABOOK_ROOT, check=False)
+        if proc.returncode != 0:
+            print(f"[PDF][FAIL] pandoc 退出码 {proc.returncode}（未写半张图）")
+            return 1
+
+    if not pdf_out.is_file():
+        print("[PDF][FAIL] pandoc 返回 0 但 PDF 未落盘")
+        return 1
+    print(f"[PDF] ✅ 已输出 articles/{pdf_out.name}（{pdf_out.stat().st_size:,} B）")
+    return 0
+
+
 def main() -> int:
     check_only = "--check" in sys.argv[1:]
+    want_pdf = "--pdf" in sys.argv[1:]
     chapters = load_chapters()
     if not chapters:
         print("[FAIL] 未找到章节法源")
@@ -224,9 +338,12 @@ def main() -> int:
             for d in dirty:
                 print(f"  - {d}")
             return 1
-        print(f"[OK] --check 幂等：{len(targets)} 份生成物与法源一致")
+        print(f"[OK] --check 幂等：{len(targets)} 份生成物与法源一致（只读，零 LaTeX）")
         return 0
     print(f"✅ 渲染 {len(chapters)} 章 + README + 合订本共 {len(targets)} 份产物")
+    if want_pdf:
+        # 合订本刚由本渲染器落盘，直接吃它出 PDF —— 一条命令一气呵成。
+        return render_pdf()
     return 0
 
 

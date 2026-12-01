@@ -1,8 +1,10 @@
 # scripts/build_book.py
 import argparse
+import atexit
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -24,6 +26,10 @@ C_RESET = "\033[0m"
 
 # merge_markdown 的实际耗时（秒），供报表打印；先前 time_merge 未定义致 NameError。
 LAST_MERGE_SECONDS = 0.0
+# 生成 PDF / DOCX 时若合订本已存在则跳过合并（CSA 12-01 20:01 定调），报表如实标注「跳过」。
+LAST_MERGE_SKIPPED = False
+# 格式专用临时副本（系统 temp 目录，非工作树）：见 format_source / cleanup_format_source。
+_FORMAT_TMPDIR = None
 
 
 def merge_markdown(book_id):
@@ -105,6 +111,103 @@ def merge_markdown(book_id):
     LAST_MERGE_SECONDS = time.perf_counter() - t_start
     print(f"{C_GREEN}[成功] 文本合并完毕 (包含 {total_words} 字)。{C_RESET}")
     return merged_file, total_words
+
+
+def anthology_path(book_id):
+    """合订本标准路径：``articles/<book_id>_AllInOne.md``。"""
+    return ARTICLES_DIR / f"{book_id}_AllInOne.md"
+
+
+def refresh_cover_from_anthology(text):
+    """跳过合并时，按当前书的合订本首图重建 ``articles/cover.tex``。
+
+    ``cover.tex`` 是全局单例，正常由 ``merge_markdown`` 遍历分卷源封面 md 重建；
+    跳过合并后若不重建，PDF 会误用上一本书留下的封面。合订本里的图片路径相对
+    ``articles/``（``../images/``），归一化成相对 ``PROJECT_ROOT`` 的写法，与
+    合并路径 ``fix_img_path`` 的口径一致，xelatex 的 ``--resource-path=.`` 才可解析。
+    """
+    cover_tex_path = ARTICLES_DIR / "cover.tex"
+    match = re.search(r"!\[.*?\]\((.*?)\)", text)
+    if not match or match.group(1).startswith(("http://", "https://", "data:")):
+        if cover_tex_path.exists():
+            cover_tex_path.unlink()
+        return
+    rel_path = match.group(1)
+    if rel_path.startswith("../"):
+        try:
+            rel_path = (ARTICLES_DIR / rel_path).resolve().relative_to(PROJECT_ROOT).as_posix()
+        except (ValueError, OSError):
+            return
+    tex_content = (
+        "\\begin{titlepage}\n"
+        "\\thispagestyle{empty}\n"
+        "\\centering\n"
+        f"\\includegraphics[width=\\textwidth,height=\\textheight,keepaspectratio]{{{rel_path}}}\n"
+        "\\end{titlepage}\n"
+        "\\newpage\n"
+    )
+    ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
+    cover_tex_path.write_text(tex_content, encoding="utf-8")
+
+
+def format_source(text):
+    """为 pandoc / xelatex 准备格式专用副本：只归一化图片路径，正文零改动。
+
+    合订本位于 ``articles/``，各书渲染器写的图片相对它是 ``../images/``；而
+    ``build_formats`` 的 pandoc 以 ``PROJECT_ROOT`` 为 cwd、``--resource-path=.``，
+    会把 ``../images/`` 解析到仓库外层导致裂图。此处沿用 T62 ``build.py --pdf``
+    同一实现：副本只把 ``../images/`` 改回 ``images/``，合订本本体永不写回。
+    副本落在系统 temp 目录（非工作树），每次生成前清掉上一个、进程退出即清。
+    """
+    global _FORMAT_TMPDIR
+    cleanup_format_source()
+    _FORMAT_TMPDIR = tempfile.TemporaryDirectory(prefix="nova_fmt_")
+    src = Path(_FORMAT_TMPDIR.name) / "AllInOne.md"
+    src.write_text(text.replace("../images/", "images/"), encoding="utf-8")
+    return src
+
+
+def cleanup_format_source():
+    """清除格式专用临时副本，工作树零残影。"""
+    global _FORMAT_TMPDIR
+    if _FORMAT_TMPDIR is not None:
+        _FORMAT_TMPDIR.cleanup()
+        _FORMAT_TMPDIR = None
+
+
+atexit.register(cleanup_format_source)
+
+
+def resolve_anthology(book_id, is_fast):
+    """取合订本，返回 ``(merged_file, total_words)``。
+
+    **出格式路径**（非 ``--fast``，即生成 PDF / DOCX）：若合订本已存在，跳过
+    ``merge_markdown``，直接复用已有合订本生成 PDF / DOCX —— 两种格式共用这一处
+    判定，无分叉实现，不二次合并、不覆盖。合订本的唯一权威源
+    是各书渲染器（第七部为 ``books/book20261201_01/tools/build.py --pdf``），
+    T62 曾因两脚本共写合订本把字数账 35,532 冲成 35,267、双门禁判红。
+    返回的是 ``format_source()`` 的格式专用副本（内容取自该合订本、仅归一化图片
+    路径、正文零改动），合订本本体零改动、零覆盖。
+
+    **合订本构建路径**（``--fast --no-docx``，工作室 COMMAND_GATES 门禁）：
+    保持原功能不变，仍走 ``merge_markdown`` 重生成。CSA 12-01 19:49 明示。
+    """
+    global LAST_MERGE_SECONDS, LAST_MERGE_SKIPPED
+    existing = anthology_path(book_id)
+    if not is_fast and existing.is_file():
+        text = existing.read_text(encoding="utf-8")
+        print(f"{C_CYAN}[跳过] 合订本已存在，直接复用：{existing.name}{C_RESET}")
+        print(f"{C_CYAN}        PDF / DOCX 共用此判定；不二次合并、不覆盖，字数账与图片口径保持原样。{C_RESET}")
+        refresh_cover_from_anthology(text)
+        source = format_source(text)
+        LAST_MERGE_SECONDS = 0.0
+        LAST_MERGE_SKIPPED = True
+        # 报表用合订本实测字符数（含 --- 分隔符），仅用于显示与 est_pages；
+        # 门禁事实源恒为 scripts/wordcount.py --check，不受此处口径影响。
+        total_words = len(text.replace(" ", "").replace("\n", "").replace("\t", ""))
+        return source, total_words
+    LAST_MERGE_SKIPPED = False
+    return merge_markdown(book_id)
 
 
 def build_formats(merged_file, book_id, total_words, is_fast=False, no_docx=False):
@@ -216,7 +319,7 @@ def interactive_build(is_fast, no_docx):
         for target in targets:
             print(f"\n{C_CYAN}========== 🚀 开始构建: {target} =========={C_RESET}")
             total_start = time.perf_counter()
-            merged_file, total_words = merge_markdown(target)
+            merged_file, total_words = resolve_anthology(target, is_fast)
 
             if merged_file:
                 time_docx, time_pdf, est_pages = build_formats(
@@ -228,8 +331,9 @@ def interactive_build(is_fast, no_docx):
                 print(
                     f"  📚 总字数 : {C_YELLOW}{total_words / 10000:.1f} 万字{C_RESET} | 📖 约 {est_pages} 页"
                 )
+                merge_info = "跳过" if LAST_MERGE_SKIPPED else f"{LAST_MERGE_SECONDS:.2f}s"
                 print(
-                    f"  ⏱️  耗 时 : 合并 {LAST_MERGE_SECONDS:.2f}s | DOCX {time_docx:.2f}s | PDF {time_pdf:.2f}s"
+                    f"  ⏱️  耗 时 : 合并 {merge_info} | DOCX {time_docx:.2f}s | PDF {time_pdf:.2f}s"
                 )
                 print(f"  🏆 总耗时 : {C_GREEN}{total_time:.2f} 秒{C_RESET}")
                 print(f"{C_MAGENTA}========================================{C_RESET}")
@@ -248,7 +352,7 @@ def run_build(book_id, is_fast, no_docx):
     book_id = Path(book_id).name
     print(f"\n{C_CYAN}========== 🚀 开始构建: {book_id} =========={C_RESET}")
     total_start = time.perf_counter()
-    merged_file, total_words = merge_markdown(book_id)
+    merged_file, total_words = resolve_anthology(book_id, is_fast)
     if merged_file:
         time_docx, time_pdf, est_pages = build_formats(
             merged_file, book_id, total_words, is_fast, no_docx
@@ -260,7 +364,10 @@ def run_build(book_id, is_fast, no_docx):
         print(f"  📚 全书总字数 : {C_YELLOW}{total_words / 10000:.1f} 万字{C_RESET}")
         print(f"  📖 预估页数   : {C_YELLOW}约 {est_pages} 页{C_RESET} (按650字/页计)")
         print(f"{C_CYAN}----------------------------------------{C_RESET}")
-        print(f"  📄 文本合并 : {LAST_MERGE_SECONDS:>6.2f} 秒")
+        if LAST_MERGE_SKIPPED:
+            print("  📄 文本合并 :   跳过（复用已有合订本）")
+        else:
+            print(f"  📄 文本合并 : {LAST_MERGE_SECONDS:>6.2f} 秒")
         if no_docx:
             print(f"  📝 生成 DOCX: {C_YELLOW}  跳过{C_RESET}")
         else:
@@ -302,9 +409,12 @@ def _launch_report_gui(raw_output, book_id, is_fast, no_docx, auto_quit_ms=0):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="合订本 / PDF / DOCX 构建：生成 PDF 或 DOCX 时若合订本已存在，"
+                    "一律跳过合并、直接复用（两种格式同一实现）；--fast 合订本构建仍按原逻辑重生成。"
+    )
     parser.add_argument("--book", type=str, default=None, help="书名目录")
-    parser.add_argument("--fast", action="store_true", help="快速模式")
+    parser.add_argument("--fast", action="store_true", help="快速模式（跳过 PDF/DOCX；合订本仍按原逻辑重生成）")
     parser.add_argument("--no-docx", action="store_true", help="跳过 Word 生成")
     parser.add_argument("--gui", action="store_true",
                         help="构建完成后以 NovaCard+NovaMarkdown 窗口显示 Markdown 报表")

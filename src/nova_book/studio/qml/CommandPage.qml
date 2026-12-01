@@ -899,14 +899,28 @@ Item {
                                                     limits: [170, 0]
                                                     separatorAriaLabel: "书列表与巡架稽核分隔条"
                                                     a11yLabel: "校书台左列上下分栏"
+                                                    // CSA 12-01 21:19：L3 水平分离条视觉去掉（灰杠曾压住「巡架稽核」标题）。
+                                                    // 厚度 1px + 全透明分离色，控件与五条 Splitter 契约零改动；
+                                                    // 不用 disable —— 它会连带禁用整块 SplitView 内的巡检按钮。
+                                                    separatorStyle: ({ "thickness": 1, "color": "transparent", "hoverColor": "transparent" })
                                                     onUpdateModelValue: function(v) { root.auditLeftPct = v }
 
                                                     before: Item {
                                                         anchors.fill: parent
-                                                        ColumnLayout {
-                                                            objectName: "commandBookList"
+                                                        // CSA 12-01 21:42：7 本书超出上槽高度时 ColumnLayout 不裁剪，
+                                                        // 第 7 本会溢出到 after 槽与「巡架稽核」文字挤叠（存量问题）。
+                                                        // 包 Flickable 裁剪 + 垂直滚动：书全保留、越界不叠字；
+                                                        // 五条 Splitter 契约 / 控件 / 视觉去掉+1px 拍板 / 冻结面零改动。
+                                                        Flickable {
                                                             anchors.fill: parent
-                                                            spacing: 6
+                                                            clip: true
+                                                            contentWidth: width
+                                                            contentHeight: bookListCol.implicitHeight
+                                                            ColumnLayout {
+                                                                id: bookListCol
+                                                                objectName: "commandBookList"
+                                                                width: parent.width
+                                                                spacing: 6
 
                                                             Repeater {
                                                                 model: studio.books
@@ -962,7 +976,7 @@ Item {
                                                                     }
                                                                 }
                                                             }
-                                                            Item { Layout.fillHeight: true }
+                                                            }
                                                         }
                                                     }
                                                     after: Item {
@@ -970,6 +984,16 @@ Item {
                                                         ColumnLayout {
                                                             anchors.fill: parent
                                                             spacing: NovaTheme.spacingM
+                                                            // CSA 12-01 21:51：撤销 21:48 的整组沉底——弹性空白回末尾，
+                                                            // 书列表底边贴近巡检按钮（空白移到说明块下方，不在列表与按钮之间）。
+                                                            NovaBtn {
+                                                                Layout.fillWidth: true
+                                                                text: "设施巡检 · md_checker --all"
+                                                                variant: "filled"
+                                                                size: "sm"
+                                                                disable: win.gateBusy !== ""
+                                                                onClicked: studio.runGate("facility")
+                                                            }
                                                             Text {
                                                                 Layout.fillWidth: true
                                                                 text: "巡架稽核"
@@ -985,14 +1009,6 @@ Item {
                                                                 font.pixelSize: NovaTheme.fontS
                                                                 color: NovaTheme.textMuted
                                                                 wrapMode: Text.Wrap
-                                                            }
-                                                            NovaBtn {
-                                                                Layout.fillWidth: true
-                                                                text: "设施巡检 · md_checker --all"
-                                                                variant: "filled"
-                                                                size: "sm"
-                                                                disable: win.gateBusy !== ""
-                                                                onClicked: studio.runGate("facility")
                                                             }
                                                             Item { Layout.fillHeight: true }
                                                         }

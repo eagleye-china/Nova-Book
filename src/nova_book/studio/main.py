@@ -25,6 +25,7 @@
 * 86：暗色主题下 Windows 原生标题栏仍是浅色，须 DWM immersive dark mode
       随主题同步（QML 只能改客户区，改不到系统非客户区）。
 """
+
 from __future__ import annotations
 
 import argparse
@@ -113,7 +114,7 @@ def set_titlebar_dark(root, is_dark: bool) -> bool:
 
         hwnd = ctypes.c_void_p(int(root.winId()))
         value = ctypes.c_int(1 if is_dark else 0)
-        dwmapi = ctypes.windll.dwmapi
+        dwmapi = ctypes.windll.dwmapi  # noqa
         for attr in _DWM_DARK_MODE_ATTRS:
             hr = dwmapi.DwmSetWindowAttribute(
                 hwnd, ctypes.c_uint(attr), ctypes.byref(value), ctypes.sizeof(value)
@@ -135,8 +136,7 @@ class StudioFacade(QObject):
     orderFinished = Signal(str, str, bool)  # noqa: N815 - 登记/著书完成，md 回报表
     ordersChanged = Signal()  # noqa: N815 - orders Property 刷新通知
 
-    def __init__(self, parent: QObject | None = None,
-                 order_root: Path | None = None) -> None:
+    def __init__(self, parent: QObject | None = None, order_root: Path | None = None) -> None:
         super().__init__(parent)
         self._data = studio_bridge.StudioBridge()
         self._manifest = studio_bridge.press_manifest()
@@ -223,7 +223,7 @@ class StudioFacade(QObject):
     @Slot(str)
     @Slot(str, str)
     def runGate(self, gate_id: str, arg: str = "") -> None:
-        """启动门禁；arg 为指挥中心 buildbook 的选书参数（其余门禁忽略）。
+        """启动门禁；arg 为指挥中心 build book 的选书参数（其余门禁忽略）。
 
         两个 Slot 重载让 QML 既能 `runGate(id)` 也能 `runGate(id, book)`。
         """
@@ -238,8 +238,12 @@ class StudioFacade(QObject):
             except Exception as exc:  # noqa: BLE001 - 门禁线程不让异常崩 UI
                 md, ok = f"> 门禁执行异常：{type(exc).__name__}: {exc}\n", False
             QMetaObject.invokeMethod(
-                self, "deliverResult", Qt.QueuedConnection,
-                Q_ARG(str, gate_id), Q_ARG(str, md), Q_ARG(bool, ok),
+                self,
+                "deliverResult",
+                Qt.QueuedConnection,  # type: ignore[arg-type]
+                Q_ARG(str, gate_id),
+                Q_ARG(str, md),
+                Q_ARG(bool, ok),
             )
 
         threading.Thread(target=worker, name=f"gate-{gate_id}", daemon=True).start()
@@ -250,19 +254,23 @@ class StudioFacade(QObject):
     # 自检改用独立临时 facade，真实 directives/ 零污染；③ 后台线程算完
     # 经 QueuedConnection 回主线程 emit（与门禁同一条纪律，坑位 77）。
     @Slot(str, str, str, str, str, bool, result=str)
-    def placeOrder(self, title: str, words: str, author: str, shape: str,
-                   desc: str, cover_first: bool) -> str:
+    def placeOrder(
+        self, title: str, words: str, author: str, shape: str, desc: str, cover_first: bool
+    ) -> str:
         """原子落盘订书单，返回 order_id（失败返回空串）。"""
         fields = {
-            "title": str(title), "words": str(words), "author": str(author),
-            "shape": str(shape), "desc": str(desc), "cover_first": bool(cover_first),
+            "title": str(title),
+            "words": str(words),
+            "author": str(author),
+            "shape": str(shape),
+            "desc": str(desc),
+            "cover_first": bool(cover_first),
         }
         try:
             _path, oid, _payload = order_core.write_order(self._order_root, fields)
         except (OSError, ValueError, TypeError) as exc:
             self.orderStarted.emit("")
-            self.orderFinished.emit(
-                "", f"> 订书单落盘失败：{type(exc).__name__}: {exc}\n", False)
+            self.orderFinished.emit("", f"> 订书单落盘失败：{type(exc).__name__}: {exc}\n", False)
             return ""
         self.orderStarted.emit(oid)
         self._enqueue_scan()  # 真机等 watcher 触发；自检模式同步排队保证闭环
@@ -284,7 +292,7 @@ class StudioFacade(QObject):
         self._debounce.setInterval(220)  # 去抖：等原子写 / 写入稳定再读
         self._debounce.timeout.connect(self._flush_pending)
         self._watch_enabled = True
-        self._enqueue_scan()  # 启动补齐：重启后未处理订单不丢
+        self._enqueue_scan()
 
     def _on_dir_changed(self, _path: str) -> None:
         self._enqueue_scan()
@@ -331,8 +339,7 @@ class StudioFacade(QObject):
                 p = order_core.directives_dir(self._order_root) / f"{oid}.md"
                 data = order_core.parse_order(p)
                 if data is None:
-                    md = (f"> 订单 `{oid}` 尚未写完（缺结束标记 / 契约块），"
-                          "等待下一次变更…\n")
+                    md = f"> 订单 `{oid}` 尚未写完（缺结束标记 / 契约块），等待下一次变更…\n"
                     ok = False
                 else:
                     entry = order_core.process_order(self._order_root, oid, data)
@@ -341,8 +348,12 @@ class StudioFacade(QObject):
             except Exception as exc:  # noqa: BLE001 - 订单线程不让异常崩 UI
                 md, ok = f"> 订单处理异常：{type(exc).__name__}: {exc}\n", False
             QMetaObject.invokeMethod(
-                self, "deliverOrder", Qt.QueuedConnection,
-                Q_ARG(str, oid), Q_ARG(str, md), Q_ARG(bool, ok),
+                self,
+                "deliverOrder",
+                Qt.QueuedConnection,  # type: ignore[arg-type]
+                Q_ARG(str, oid),
+                Q_ARG(str, md),
+                Q_ARG(bool, ok),
             )
 
         threading.Thread(target=worker, name=f"order-{oid}", daemon=True).start()
@@ -353,7 +364,6 @@ class StudioFacade(QObject):
         self._order_running.discard(oid)
         self.ordersChanged.emit()
         self.orderFinished.emit(oid, md, ok)
-        # 半截文件：仅在真机 watcher 下等下一次变更重试（上限 5 次），
         # 自检未启动 watcher 时不重排，避免同步递归。
         if not ok and self._watch_enabled and self._debounce is not None:
             n = self._retries.get(oid, 0) + 1
@@ -453,13 +463,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     root = engine.rootObjects()[0]
-    _apply_app_icon(app, root)
-    facade.bind_window(root)
+    _apply_app_icon(app, root)  # type: ignore[arg-type]
+    facade.bind_window(root)  # type: ignore[arg-type]
     facade.startWatching()  # 订书台目录监视（真机专用；--verify 不启动，零污染）
-    set_titlebar_dark(root, True)  # 启动即暗色：系统标题栏同步（坑位 86）
-    server.newConnection.connect(lambda: (
-        root.show(), root.raise_(), root.requestActivate()
-    ))
+    set_titlebar_dark(root, True)  # type: ignore[arg-type] # 启动即暗色：系统标题栏同步（坑位 86）
+    server.newConnection.connect(lambda: (root.show(), root.raise_(), root.requestActivate()))  # type: ignore[arg-type]
     return app.exec()
 
 

@@ -791,7 +791,7 @@
   },
   "book20261201_01": {
     "target": 30000,
-    "source_total": 34755,
+    "source_total": 35267,
     "source_file_count": 18,
     "gap": 0,
     "reached": true,
@@ -854,7 +854,7 @@
       },
       {
         "path": "books/book20261201_01/05-卷五_画廊/第09章_组件Usage画廊.md",
-        "han": 1932
+        "han": 2444
       },
       {
         "path": "books/book20261201_01/05-卷五_画廊/第10章_从截图到可跑.md",
@@ -871,7 +871,7 @@
     ],
     "merged": {
       "path": "articles/book20261201_01_AllInOne.md",
-      "han": 35020
+      "han": 35532
     }
   }
 }
