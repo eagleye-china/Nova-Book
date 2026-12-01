@@ -18,7 +18,7 @@
 
 ```bash
 python scripts/wordcount.py --check          # 账实一致（防虚报）
-python scripts/wordcount.py --target all     # 六书达标门禁
+python scripts/wordcount.py --target all     # 七书达标门禁（第七部续写中，达标前 exit 1 属预期）
 python scripts/md_checker.py --all           # 书稿零空壳扫描
 python scripts/build_book.py --book book20261129_01 --fast --no-docx
 ```

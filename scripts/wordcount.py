@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""六书汉字数统一机检（唯一事实源，禁止虚报）。
+"""七书汉字数统一机检（唯一事实源，禁止虚报）。
 
 口径（与 books/book20261128_01/tools/WRITING_SPEC.md、README.md 既有统计一致）：
   - 汉字 = 正则 [\\u4e00-\\u9fff] 命中数，不含标点、英文、数字与代码。
@@ -10,7 +10,9 @@
 目标：book20261127_01 >= 50,000；book20261128_01 >= 700,000；book20261129_01 >= 100,000；
       book20261130_01 >= 65,000；book20261130_02 >= 65,000；
       book20261130_03《夜里生花》>= 40,000（CSA 11-30 零约束授权「数量、书名不限」，
-      著者自主厘定四卷十二章；门槛为保守下界，篇幅以实测为准，零虚报零注水、不预先编数）。
+      著者自主厘定四卷十二章；门槛为保守下界，篇幅以实测为准，零虚报零注水、不预先编数）；
+      book20261201_01《PySide-Nova——QML 世界的新星》>= 30,000（CSA 12-01 明示著书，
+      六卷十二章 + 卷首六篇；门槛同为保守下界，第 7~12 章续写中，实测为准）。
 原则：终版以实测为准，不虚报、不注水、不以字符数冒充字数。
 
 用法：
@@ -38,6 +40,7 @@ TARGETS = {
     "book20261130_01": 65_000,
     "book20261130_02": 65_000,
     "book20261130_03": 40_000,
+    "book20261201_01": 30_000,
 }
 
 
@@ -99,7 +102,7 @@ def snapshot() -> dict:
 
 def print_report(data: dict) -> None:
     print("=" * 78)
-    print("六书汉字数实测报告（口径：[\\u4e00-\\u9fff]，不含标点/英文/代码）")
+    print("七书汉字数实测报告（口径：[\\u4e00-\\u9fff]，不含标点/英文/代码）")
     print("=" * 78)
     for book, info in data.items():
         print(f"\n[{book}]  目标 {info['target']:,} 汉字")
@@ -119,11 +122,11 @@ def print_report(data: dict) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="六书汉字数机检（唯一事实源）")
+    parser = argparse.ArgumentParser(description="七书汉字数机检（唯一事实源）")
     parser.add_argument("--write", action="store_true", help="落盘 reports/wordcount.json")
     parser.add_argument("--check", action="store_true", help="校验账本与实盘一致")
     parser.add_argument(
-        "--target", choices=["all", "book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03"],
+        "--target", choices=["all", "book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01"],
         help="严格达标门禁，未达标 exit 1",
     )
     args = parser.parse_args()

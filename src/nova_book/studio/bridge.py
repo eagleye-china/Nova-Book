@@ -66,6 +66,7 @@ COVER_SOURCES = [
     ("cover20261130_01.png", "book20261130_01"),
     ("cover20261130_02.png", "book20261130_02"),
     ("cover20261130_03.png", "book20261130_03"),
+    ("cover20261201_01.png", "book20261201_01"),
 ]
 COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
 
@@ -76,7 +77,7 @@ COVER_ASSET_REL = "images"
 COVER_GENERATED_FULL = "cover20261127_01.png"
 # 非 CSA 资产（程序化生成）的封皮：供 covers() 的 origin 如实登记，零臆造。
 # 与上面单值不同——cover20261130_01 由 book20261130_01/tools/make_cover.py 首创，不需本脚本重绘。
-COVER_PROGRAMMATIC = ("cover20261127_01.png", "cover20261130_01.png", "cover20261130_02.png", "cover20261130_03.png")
+COVER_PROGRAMMATIC = ("cover20261127_01.png", "cover20261130_01.png", "cover20261130_02.png", "cover20261130_03.png", "cover20261201_01.png")
 # 备用封皮（未使用，命名 = 同日 _02），零引用、留作后备
 COVER_BACKUPS = ("cover20261128_02.png", "cover20261129_02.png")
 
@@ -120,6 +121,12 @@ BOOK_META = {
         "volumes": "四卷 · 12 章",
         "accent": "#D9A441",
     },
+    "book20261201_01": {
+        "title": "PySide-Nova——QML 世界的新星",
+        "subtitle": "PySide-Nova，QML 世界的 Quasar。",
+        "volumes": "六卷 · 12 章",
+        "accent": "#4FC3F7",
+    },
 }
 
 # 工具台清单：只登记磁盘上真实存在的脚本，命令只读/幂等，零发布动作。
@@ -128,14 +135,14 @@ TOOLS = [
         "id": "wordcheck",
         "name": "字数账实机检",
         "icon": "count",
-        "desc": "六书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
+        "desc": "七书汉字数实测 + 账本一致性（--check），唯一事实源，零虚报。",
         "cmd": "wordcount.py --check",
     },
     {
         "id": "target",
         "name": "达标门禁",
         "icon": "target",
-        "desc": "六书目标字数硬门禁（--target all），未达标 exit 1。",
+        "desc": "七书目标字数硬门禁（--target all），未达标 exit 1。",
         "cmd": "wordcount.py --target all",
     },
     {
@@ -171,7 +178,7 @@ TOOL_DOCS = {
     ),
     "target": (
         "## 达标门禁\n\n"
-        "对六本书分别执行目标字数硬门禁：book20261127_01 ≥ 50,000、book20261128_01 ≥ 700,000、book20261129_01 ≥ 100,000、book20261130_01 ≥ 65,000、book20261130_02 ≥ 65,000、book20261130_03 ≥ 40,000（篇幅由著者自主厘定、以实测为准）。\n\n"
+        "对七本书分别执行目标字数硬门禁：book20261127_01 ≥ 50,000、book20261128_01 ≥ 700,000、book20261129_01 ≥ 100,000、book20261130_01 ≥ 65,000、book20261130_02 ≥ 65,000、book20261130_03 ≥ 40,000、book20261201_01 ≥ 30,000（篇幅由著者自主厘定、以实测为准）。\n\n"
         "- 未达标 EXIT=1，达标 EXIT=0\n"
         "- 绝不虚报、不注水、不以字符数冒充字数\n"
     ),
@@ -179,7 +186,7 @@ TOOL_DOCS = {
         "## 空壳扫描\n\n"
         "`md_checker.py --all` 扫描全库 Markdown：空壳文件、标题层级、表格合法性。\n\n"
         "- 通过：零空壳、EXIT=0\n"
-        "- 覆盖范围：六本书 + articles/ + docs/\n"
+        "- 覆盖范围：七本书 + articles/ + docs/\n"
     ),
     "anthology": (
         "## 合订本幂等\n\n"
@@ -218,7 +225,7 @@ COMMAND_GATES = {
         "script": SCRIPTS_DIR / "md_checker.py",
         "args": ["--all"],
         "readonly": True,
-        "doc": "扫描全库 Markdown（六书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
+        "doc": "扫描全库 Markdown（七书 + articles/ + docs/）：空壳文件、标题层级、表格合法性；只读，EXIT=0 通过。",
     },
     "buildbook": {
         "name": "合订本构建",
@@ -293,7 +300,7 @@ class StudioBridge:
 
     def _build_books(self) -> list[dict]:
         out: list[dict] = []
-        for book_id in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03"):
+        for book_id in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01"):
             row = self._ledger.get(book_id)
             if not isinstance(row, dict):
                 continue
@@ -410,7 +417,7 @@ class StudioBridge:
         if gate_id in COMMAND_GATES:
             g = COMMAND_GATES[gate_id]
             script = g["script"]
-            book = arg if arg in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03") else "book20261127_01"
+            book = arg if arg in ("book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01") else "book20261127_01"
             args = [a.replace("{book}", book) for a in g["args"]]
             name = g["name"]
             cmd_text = g["cmd"].replace("{book}", book)
@@ -573,6 +580,12 @@ def press_manifest() -> dict:
         "author": "小诺（Nova）",
         "editorial": "CSA（方向 / 标准 / 验收 / 发布）",
         "motto": "小诺出马 翰墨生花",
+        # 著作寄语：唯一品牌事实源 = nova-book/docs/PUBLISH.md「九、双寄语」。
+        # 顶栏红框现由库组件 NovaBanner 承载，徽标语由 studio.manifest.motto 按空格
+        # 拆分注入（左前半 / 中工作室徽标 / 右后半，QML 零硬编码）；epigram 从顶栏
+        # 退位、仍作品牌事实源守恒、不删不改；工作室徽标语仍为 motto、不替换；
+        # verify_studio.py §27 做双源机检（现行呈现口径见其 §28 注记）。
+        "epigram": "小诺执笔，心织锦绣",
         "boundary": "commit / push / tag / PyPI / 站点上线 —— 全部归 CSA；工作室只做本地事实核对、门禁运行与呈现。",
         "method": "构想 · 实现 · 打磨 · 封版（CARF） · 六维：功能 / 质量 / 观感 / 友好度 / 四性",
         "dogfooding": "吃自己的狗粮：自家应用优先使用自家 pyside-nova 库组件，在真实使用中验收、发现问题、反哺打磨。",

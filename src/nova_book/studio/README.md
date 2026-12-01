@@ -598,8 +598,25 @@ python -m nova_book.studio.main --verify     # 数据注入 13 项（含 covers 
                                              # 二次确认 / ① ② 报表隔离 / 门禁 UI 全链路 /
                                              # Qt 坏消息 0
 python -m nova_book.studio.main --dump-data  # 数据快照（含 covers / facilities / orders / 品质信条）
-qmllint -I <pyside-nova>/src/pyside_nova/qml  qml/*.qml   # 零 Error
+qmllint -I <pyside-nova>/src/pyside_nova/qml  qml/*.qml   # 零 Error（顶栏直接用库组件 NovaBanner）
 ```
+
+**§27〔史料 · 12-01 09:45，现行口径见下方 §28，本段逐字不回改〕著作寄语落位**：`verify_studio.py` 静态校验 `NovaBabber.qml` 存在且以库组件
+`NovaBanner` 为骨架、`Main.qml` 有 `epigramBabber` 实例且经 `studio.manifest.epigram` / `motto`
+注入（QML 与组件零硬编码）、`bridge.py::press_manifest()` 的 `epigram` 与 `docs/PUBLISH.md`
+「九、双寄语」同源；真机 `findChild(QObject, "epigramBabber")` 读回两句。**工作室徽标语
+`motto` = 「小诺出马 翰墨生花」不替换**，底栏 `mottoChip` / 总览 `mottoSeal` 零改动。
+
+**§28（12-01 现行 · CSA「红框的内容去掉 / 小诺出马 工作室徽标 翰墨生花」）**：顶栏红框由
+09:45 的本地 `NovaBabber` 两行横幅改为**直接用库组件 `NovaBanner` 三槽横排** —— `avatar` 槽
+= 徽标语前半「小诺出马」、`content` 槽 = 工作室徽标图（`StudioTheme.logo`，qrc 承载、坑位 85）、
+`action` 槽 = 徽标语后半「翰墨生花」；文字由 `studio.manifest.motto` 按空格 `split(" ")` 注入，
+**QML 零硬编码**、唯一事实源不变。原 content 两行文字（整句 motto +「工作室徽标 · Nova Studio」）
+整体退场；本地 `NovaBabber.qml` **删除**（退场不留残影），`epigramBabber` 实例退出；著作寄语
+`epigram` 仍作品牌事实源守恒（`docs/PUBLISH.md`「九、双寄语」/ `bridge.py::press_manifest()`），
+不删不改；底栏 `mottoChip` / 总览 `mottoSeal` 零改动。`verify_studio.py §27` 按新契约真实重写：
+静态反向断言 `NovaBabber.qml` 不存在 + 三槽齐备 + QML 零硬编码，真机
+`findChild(QObject, "studioMottoBanner")` 读回三段文字与徽标图、确认旧对象零残影。
 
 自检产出**七张** 1360×860 截图：`studio_dark.png`（默认暗色 · 垂直三行首页）、
 `studio_light.png`（亮色对照）、`studio_toolbench.png`（暗色工具台 + 真实门禁结果）、

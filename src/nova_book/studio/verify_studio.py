@@ -157,16 +157,16 @@
     书数 5→6 全链同步，判据逐项真实校准并**收紧**（非放宽）：
       ① 数据层 bridge.py（COVER_SOURCES / BOOK_META / COVER_PROGRAMMATIC /
          _build_books / run_gate 白名单 / TOOLS·TOOL_DOCS·FACILITIES 文案）；
-         wordcount.py 六书 TARGETS（第六部 40,000 为保守下界、实测 42,455）。
+         wordcount.py 七书 TARGETS（第六部 40,000 / 第七部 30,000 为保守下界）。
       ② 资产层 make_cover.py 首创书皮 → make_covers.py 派生第 6 张 qrc 缩略
          （既有 5 张 sha256 零漂移）→ resources_rc.qrc 登记 → pyside6-rcc 重编译。
       ③ QML 层 CommandPage.qml 补第 6 个 NovaCarouselSlide（**首轮 --verify 真实
          FAIL 的根因**：count = _slides.length，只写 5 张时运行时 count=5）、
          选书说明与合订本清单注释 5→6、订单边界「三书」→「正式书目」。
       ④ 自检层 _QRC_ASSETS 由 3 张扩到 6 张（收紧）、carousel count==6、
-         qrc 6/6 可读、covers/src/origin/asset 六值精确机检、六书卷首三件套
+         qrc 7/7 可读、covers/src/origin/asset 七值精确机检、七书卷首三件套
          1536×2048 实测、carousel_static 新增 `NovaCarouselSlide {` ×6 静态锁。
-      ⑤ 账本层 wordcount.json --write 六书合计 1,166,571（旧五书 1,124,116
+      ⑤ 账本层 wordcount.json --write 七书合计 1,188,548（旧六书 1,166,571
          史料不回改 + 42,455）、合订本 articles/book20261130_03_AllInOne.md
          与分卷源零漂移。
     门禁：--verify EXIT=0（全绿 / 坏消息 0 / 10 张截图）· qmllint 0 error ·
@@ -177,6 +177,22 @@
     **史料不回改**：§11/§14/§16/§17/§22 等段中的「三书 / 四张 / 五书 / 五张」
     均为各时点真实快照，另立本条为现行口径；UI 组件数 ==5 / 订书单 5卷20章
     等非书数判据一概不动。**零发布**（四仓 HEAD 未动）。
+27. 〔CSA 12-01 09:45〕顶栏红框处由工作室本地 `NovaBabber`（内部用库组件
+    `NovaBanner` 三槽 / dense / rounded 作骨架，不进 pyside-nova 库、不动冻结面）
+    呈现著作寄语 `小诺执笔，心织锦绣`；**工作室徽标语 `小诺出马 翰墨生花` 保持不动**
+    （底栏 `mottoChip` / 总览 `mottoSeal` / `bridge.py::press_manifest()` 均不替换）。
+    两句唯一品牌事实源 = `docs/PUBLISH.md`「九、双寄语」；运行时经
+    `studio.manifest.epigram` / `motto` 注入，QML 与组件零硬编码，§27 静态 + 真机双源机检。
+    〔史料不回改：以上为 12-01 09:45 时点口径〕
+28. 〔CSA 12-01 现行 · 覆盖 §27 的顶栏呈现方式，§27 史料逐字不回改〕
+    「红框的内容去掉 + 小诺出马 工作室徽标 翰墨生花」：顶栏红框改用库组件
+    `NovaBanner` 三槽横排 —— avatar=徽标语前半 / content=工作室徽标图 /
+    action=徽标语后半，文字由 `studio.manifest.motto` 按空格拆分注入（QML 零硬编码）。
+    本地 `NovaBabber.qml` 删除（退场不留残影），`epigramBabber` 实例退出；
+    著作寄语 `epigram` 仍作品牌事实源守恒（PUBLISH.md / bridge.py），不删不改；
+    底栏 `mottoChip` / 总览 `mottoSeal` 零改动。§27 自检按新契约真实校准：
+    静态反向断言 `NovaBabber.qml` 不存在 + 三槽契约齐备 + QML 零硬编码，
+    真机 `findChild(QObject, "studioMottoBanner")` 读回三段并确认旧对象零残影。
 """
 from __future__ import annotations
 
@@ -629,23 +645,23 @@ def run() -> int:
     print(f"  {'PASS' if narrow_ok else 'FAIL'} ② 三书信息在书名下方 · 容器在位"
           f" · 进度条固定 96px 收窄 · delegate 结构源码机检")
 
-    # ③ 一书一封皮：6 张 qrc 内存资源 + 受控写回 + 左右按钮 + 书名标注
-    #    T52（11-30 深夜著第六部《夜里生花》）书数由 5 → 6，判据逐项真实校准、
+    # ③ 一书一封皮：7 张 qrc 内存资源 + 受控写回 + 左右按钮 + 书名标注
+    #    T52（11-30 深夜著第六部《夜里生花》）书数由 5 → 6；T60（12-01 著第七部《PySide-Nova——QML 世界的新星》）6 → 7，判据逐项真实校准、
     #    并补全第六部全链校验（更严格，非放宽）。UI 组件数 / 订书单规格的 == 5 不动。
     carousel = root.findChild(QObject, "commandCoverCarousel")
     covers = facade.covers
     qrc_urls = [c["url"].replace("qrc:", ":") for c in covers]
-    qrc_readable = len(qrc_urls) == 6 and all(QFile(u).exists() for u in qrc_urls)
+    qrc_readable = len(qrc_urls) == 7 and all(QFile(u).exists() for u in qrc_urls)
     carousel_runtime = (
         carousel is not None
-        and int(carousel.property("count") or 0) == 6
+        and int(carousel.property("count") or 0) == 7
         and bool(carousel.property("autoRunning"))
         and float(carousel.property("width") or 0) < float(carousel.property("height") or 0)
     )
     cover_data_ok = (
-        len(covers) == 6
+        len(covers) == 7
         and all(c["url"].startswith("qrc:/nova_book/studio/images/") for c in covers)
-        and [c["bookId"] for c in covers] == ["book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03"]
+        and [c["bookId"] for c in covers] == ["book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01"]
         and all(c["bookTitle"] for c in covers)
         # T40 命名归一：src 精确等于 ASCII 主封皮名，书目录与封皮同名对应；
         # origin 区分程序化（4 张）/ CSA（2 张），两处目录同名、零臆造。
@@ -653,19 +669,21 @@ def run() -> int:
         and [c["src"] for c in covers] == [
             "images/cover20261127_01.png", "images/cover20261128_01.png",
             "images/cover20261129_01.png", "images/cover20261130_01.png",
-            "images/cover20261130_02.png", "images/cover20261130_03.png"]
-        and [c["origin"] for c in covers] == ["generated", "csa", "csa", "generated", "generated", "generated"]
+            "images/cover20261130_02.png", "images/cover20261130_03.png",
+            "images/cover20261201_01.png"]
+        and [c["origin"] for c in covers] == ["generated", "csa", "csa", "generated", "generated", "generated", "generated"]
         and [c["asset"] for c in covers] == [
             "resources/images/cover20261127_01.png",
             "resources/images/cover20261128_01.png",
             "resources/images/cover20261129_01.png",
             "resources/images/cover20261130_01.png",
             "resources/images/cover20261130_02.png",
-            "resources/images/cover20261130_03.png"]
+            "resources/images/cover20261130_03.png",
+            "resources/images/cover20261201_01.png"]
         and "COVER_BACKUPS" in bridge_src
         and "COVER_PROGRAMMATIC" in bridge_src
         and "NovaCarousel {" in cmd_src
-        and cmd_src.count("NovaCarouselSlide {") == 6   # T52：5→6 真实校准，收紧判据防漏张
+        and cmd_src.count("NovaCarouselSlide {") == 7   # T60：6→7 真实校准，收紧判据防漏张
         and "COVER_SOURCES" in bridge_src
     )
     # 轮播「真正实现」：受控写回 + 显式左右按钮 + 页码（书名标注 CSA 20:09 退场）
@@ -714,6 +732,7 @@ def run() -> int:
         "book20261130_01": nb_root / "books" / "book20261130_01" / "00-卷首",
         "book20261130_02": nb_root / "books" / "book20261130_02" / "00-卷首",
         "book20261130_03": nb_root / "books" / "book20261130_03" / "00-卷首",
+        "book20261201_01": nb_root / "books" / "book20261201_01" / "00-卷首",
     }
     trio = ("00_封面.md", "01_扉页.md", "02_版权页.md")
     trio_ok = all((d / n).is_file() for d in vol.values() for n in trio)
@@ -724,6 +743,7 @@ def run() -> int:
         "book20261130_01": "images/cover20261130_01.png",
         "book20261130_02": "images/cover20261130_02.png",
         "book20261130_03": "images/cover20261130_03.png",
+        "book20261201_01": "images/cover20261201_01.png",
     }
     cover_ref_ok = True
     full_ok = True
@@ -763,7 +783,7 @@ def run() -> int:
         for f in (nb_root / "images").iterdir() for ch in f.name
     )
     quartet_ok = trio_ok and cover_ref_ok and full_ok and backup_ok and no_cjk
-    print(f"  {'PASS' if quartet_ok else 'FAIL'} ④ 六书卷首三件套齐备"
+    print(f"  {'PASS' if quartet_ok else 'FAIL'} ④ 七书卷首三件套齐备"
           f" · 00_封面.md 引用 cover<日期>_<序号>.png 全尺寸原图（纯 ASCII）"
           f" · 实测 {' / '.join(dims)}"
           f" · 备用 2 张零引用 · images/ 零中文名")
@@ -780,6 +800,62 @@ def run() -> int:
     )
     print(f"  {'PASS' if motto_ok else 'FAIL'} ⑤ 标语换新 · 底栏 NovaChip 印鉴 · 总览翰墨印鉴块")
     ok &= motto_ok
+
+    # §27（CSA 12-01 现行 · 文档字符串 §28）顶栏红框「小诺出马 | 徽标 | 翰墨生花」
+    # 09:45 的 NovaBabber / epigramBabber 契约已由 CSA 最新指令覆盖，按「退场不留残影」
+    # 真实反向机检：文件不存在 + 实例不存在 + 旧文案不在源码。史料不回改、见文档 §27。
+    print("== §27 顶栏徽标横幅（库 NovaBanner 三槽 · 双寄语守恒）==")
+    epigram = "小诺执笔，心织锦绣"
+    publish_md = (nb_root / "docs" / "PUBLISH.md").read_text(encoding="utf-8")
+    motto_banner = root.findChild(QObject, "studioMottoBanner")
+    old_babber = root.findChild(QObject, "epigramBabber")
+    babber_file = qml_dir / "NovaBabber.qml"
+    # 静态：新三槽契约齐备 + 旧组件与旧文案零残影 + QML 零硬编码
+    banner_static = (
+        "NovaBanner {" in main_qml
+        and 'objectName: "studioMottoBanner"' in main_qml
+        and "StudioTheme.logo" in main_qml         # 徽标走 qrc（坑位 85）
+        and "avatar: Text {" in main_qml           # 左：徽标语前半
+        and "action: Text {" in main_qml           # 右：徽标语后半
+        and "String(studio.manifest.motto).split" in main_qml
+        and main_qml.count("studio.manifest.motto") >= 2
+        and "inlineActions: true" in main_qml
+        # 精确判据：只锁「作为 QML text 属性字面量硬编码」。注释中提及旧文案 /
+        # 底栏 11-29 史料注释含整句 motto 均属史料、不算硬编码（逐行核实同 T53 口径）。
+        and 'text: "工作室徽标 · Nova Studio"' not in main_qml
+        and "NovaBabber {" not in main_qml
+        and 'objectName: "epigramBabber"' not in main_qml
+        and not babber_file.exists()               # 本地组件文件已删除（零残影）
+        and epigram not in main_qml                # QML 零硬编码著作寄语
+        and 'text: "小诺出马 翰墨生花"' not in main_qml
+        and "text: studio.manifest.motto" in main_qml  # 正向锁：底栏仍走门面注入
+    )
+    # 品牌事实源守恒：两句不改、epigram 仍在 PUBLISH.md / bridge.py
+    brand_static = (
+        facade.manifest.get("epigram") == epigram
+        and facade.manifest.get("motto") == "小诺出马 翰墨生花"
+        and epigram in publish_md
+        and "小诺出马 翰墨生花" in publish_md
+        and 'objectName: "mottoChip"' in main_qml
+        and 'objectName: "mottoSeal"' in (qml_dir / "OverviewPage.qml").read_text(encoding="utf-8")
+    )
+    # 真机：横幅存在 + 旧对象零残影 + 三段文字与徽标图真实渲染
+    banner_children = motto_banner.findChildren(QObject) if motto_banner is not None else []
+    banner_texts = [str(o.property("text") or "") for o in banner_children]
+    banner_sources = [str(o.property("source") or "") for o in banner_children]
+    banner_runtime = (
+        motto_banner is not None
+        and old_babber is None
+        and "小诺出马" in banner_texts
+        and "翰墨生花" in banner_texts
+        and any("nova-studio" in s for s in banner_sources)
+        and str(facade.manifest.get("motto")) in str(motto_banner.property("a11yLabel") or "")
+    )
+    banner_ok = banner_static and brand_static and banner_runtime
+    print(f"  {'PASS' if banner_ok else 'FAIL'} §27 三槽横幅「小诺出马 | 工作室徽标 | 翰墨生花」"
+          f" · NovaBabber 零残影 · 双寄语守恒"
+          f"  [static={banner_static} brand={brand_static} runtime={banner_runtime}]")
+    ok &= banner_ok
 
     # ── 〔史料：§22 已覆盖〕原「右边缘细长竖排状态条」→ 面板头部横向 NovaChip ──
     print("== 状态胶囊（横向 NovaChip · CSA 11-30 17:28 改判）==")

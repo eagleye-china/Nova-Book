@@ -473,23 +473,93 @@ ApplicationWindow {
                         monochrome: false
                         a11yLabel: "当前工作区"
                     }
-                    ColumnLayout {
+                    // 顶栏中段（CSA 12-01 现行）：左=工作区标题，右=工作室徽标横幅。
+                    // 红框用库组件 NovaBanner 三槽契约，按 CSA 最新指令「内容去掉 +
+                    // 小诺出马 / 工作室徽标 / 翰墨生花」重排为一行三段：
+                    //   avatar 槽 = 徽标语前半、content 槽 = 工作室徽标图、action 槽 = 后半。
+                    // 徽标语唯一事实源 studio.manifest.motto，按空格拆分注入，QML 零硬编码；
+                    // 原 content 槽两行文字（整句 motto +「工作室徽标 · Nova Studio」）已退场。
+                    // 著作寄语仍在 PUBLISH.md「九、双寄语」与 bridge.py::press_manifest().epigram
+                    // 作为品牌事实源守恒，仅从顶栏退位、不删不改（字面值零硬编码）。
+                    // 本地包装组件 NovaBabber.qml 已删除（退场不留残影）。
+                    // 底栏 mottoChip / 总览 mottoSeal 保持不动、零替换。
+                    RowLayout {
                         Layout.fillWidth: true
-                        spacing: 2
-                        Text {
+                        spacing: NovaTheme.spacingM
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            text: win.navItems[win.navIndex].name + "  ·  " + win.navItems[win.navIndex].sub
-                            font.family: NovaTheme.fontFamily
-                            font.pixelSize: NovaTheme.fontL
-                            font.bold: true
-                            color: StudioTheme.textColor
+                            spacing: 2
+                            Text {
+                                Layout.fillWidth: true
+                                text: win.navItems[win.navIndex].name + "  ·  " + win.navItems[win.navIndex].sub
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontL
+                                font.bold: true
+                                color: StudioTheme.textColor
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: "真实账本 · 真实门禁 · 零编造 · 零发布动作（发布归 CSA）"
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontXS
+                                color: StudioTheme.textMuted
+                            }
                         }
-                        Text {
-                            Layout.fillWidth: true
-                            text: "真实账本 · 真实门禁 · 零编造 · 零发布动作（发布归 CSA）"
-                            font.family: NovaTheme.fontFamily
-                            font.pixelSize: NovaTheme.fontXS
-                            color: StudioTheme.textMuted
+                        // 工作室徽标横幅（CSA 12-01 现行）：直接用库组件 NovaBanner，
+                        // 三槽横排「小诺出马 | 工作室徽标 | 翰墨生花」；库组件 tint 未绑
+                        // Rectangle.color，此处实例层显式覆写背景 / 描边，不改库组件任何 API。
+                        NovaBanner {
+                            objectName: "studioMottoBanner"
+                            Layout.alignment: Qt.AlignVCenter
+                            Layout.preferredWidth: 300
+                            dense: true
+                            rounded: true
+                            inlineActions: true
+                            color: Qt.rgba(StudioTheme.brand.r, StudioTheme.brand.g, StudioTheme.brand.b, 0.12)
+                            border.width: 1
+                            border.color: Qt.rgba(StudioTheme.brand.r, StudioTheme.brand.g, StudioTheme.brand.b, 0.38)
+                            a11yLabel: "工作室徽标 · " + studio.manifest.motto
+
+                            // avatar 槽（左）：徽标语前半，唯一事实源按空格拆分、QML 零硬编码
+                            avatar: Text {
+                                width: implicitWidth
+                                text: String(studio.manifest.motto).split(" ")[0]
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontM
+                                font.weight: Font.Medium
+                                color: StudioTheme.textColor
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            // content 槽（中）：工作室徽标图（新星启卷主徽标，qrc 承载，坑位 85）
+                            // 原两行文字已按 CSA「红框的内容去掉」整体退场；Column 子项不能
+                            // 用 anchors 定位，故外包 Item 撑满宽度、Image 在内部居中。
+                            Item {
+                                width: parent.width
+                                height: 30
+                                Image {
+                                    anchors.centerIn: parent
+                                    width: 30
+                                    height: 30
+                                    source: StudioTheme.logo
+                                    sourceSize.width: 60
+                                    sourceSize.height: 60
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                    mipmap: true
+                                }
+                            }
+
+                            // action 槽（右）：徽标语后半
+                            action: Text {
+                                width: implicitWidth
+                                text: String(studio.manifest.motto).split(" ")[1]
+                                font.family: NovaTheme.fontFamily
+                                font.pixelSize: NovaTheme.fontM
+                                font.weight: Font.Medium
+                                color: StudioTheme.textColor
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
                     }
                     NovaChip {

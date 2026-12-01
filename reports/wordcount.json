@@ -788,5 +788,90 @@
       "path": "articles/book20261130_03_AllInOne.md",
       "han": 42455
     }
+  },
+  "book20261201_01": {
+    "target": 30000,
+    "source_total": 34755,
+    "source_file_count": 18,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261201_01/00-卷首/00_封面.md",
+        "han": 20
+      },
+      {
+        "path": "books/book20261201_01/00-卷首/01_扉页.md",
+        "han": 5
+      },
+      {
+        "path": "books/book20261201_01/00-卷首/02_版权页.md",
+        "han": 718
+      },
+      {
+        "path": "books/book20261201_01/00-卷首/全书纲领.md",
+        "han": 2323
+      },
+      {
+        "path": "books/book20261201_01/00-卷首/卷首语.md",
+        "han": 1464
+      },
+      {
+        "path": "books/book20261201_01/00-卷首/开篇寄语.md",
+        "han": 1079
+      },
+      {
+        "path": "books/book20261201_01/01-卷一_缘起/第01章_一颗新星的命名.md",
+        "han": 2844
+      },
+      {
+        "path": "books/book20261201_01/01-卷一_缘起/第02章_来龙去脉.md",
+        "han": 3296
+      },
+      {
+        "path": "books/book20261201_01/02-卷二_底座/第03章_Qt给的底气.md",
+        "han": 2546
+      },
+      {
+        "path": "books/book20261201_01/02-卷二_底座/第04章_Python给的想象力.md",
+        "han": 3038
+      },
+      {
+        "path": "books/book20261201_01/03-卷三_体系/第05章_157个类型与五个qmldir.md",
+        "han": 2347
+      },
+      {
+        "path": "books/book20261201_01/03-卷三_体系/第06章_生成器链与指纹.md",
+        "han": 2408
+      },
+      {
+        "path": "books/book20261201_01/04-卷四_舞台/第07章_二十一到二十三组合根.md",
+        "han": 2639
+      },
+      {
+        "path": "books/book20261201_01/04-卷四_舞台/第08章_prescript孵化器.md",
+        "han": 2425
+      },
+      {
+        "path": "books/book20261201_01/05-卷五_画廊/第09章_组件Usage画廊.md",
+        "han": 1932
+      },
+      {
+        "path": "books/book20261201_01/05-卷五_画廊/第10章_从截图到可跑.md",
+        "han": 2036
+      },
+      {
+        "path": "books/book20261201_01/06-卷六_纪律与上手/第11章_门禁坑位与诚实边界.md",
+        "han": 1964
+      },
+      {
+        "path": "books/book20261201_01/06-卷六_纪律与上手/第12章_三十分钟上手.md",
+        "han": 1671
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261201_01_AllInOne.md",
+      "han": 35020
+    }
   }
 }

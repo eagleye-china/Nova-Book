@@ -15,7 +15,8 @@
            cover20261127_01=book20261127_01 / cover20261128_01=book20261128_01 /
            cover20261129_01=book20261129_01 / cover20261130_01=book20261130_01 /
            cover20261130_02=book20261130_02《共生之道》（首创书皮，程序化绘制）/
-           cover20261130_03=book20261130_03《夜里生花》（T52 首创书皮，程序化绘制）；
+           cover20261130_03=book20261130_03《夜里生花》（T52 首创书皮，程序化绘制）/
+           cover20261201_01=book20261201_01《PySide-Nova——QML 世界的新星》（T60 首创书皮，程序化绘制）；
            COVER_SOURCES 两列显式登记、零臆造。 -->
   <qresource prefix="/nova_book/studio">
     <file alias="icons/nova-studio.svg">icons/nova-studio.svg</file>
@@ -29,6 +30,7 @@
     <file alias="images/cover20261130_01.png">images/cover20261130_01.png</file>
     <file alias="images/cover20261130_02.png">images/cover20261130_02.png</file>
     <file alias="images/cover20261130_03.png">images/cover20261130_03.png</file>
+    <file alias="images/cover20261201_01.png">images/cover20261201_01.png</file>
     <file alias="images/nova-avatar.svg">images/nova-avatar.svg</file>
   </qresource>
 </RCC>

@@ -53,7 +53,7 @@
 //      draftMd / auditMd / publishMd 与按 gateId 分流逻辑零改动。
 //   ③ 顺带美化：表单行高 56→64、按钮行 32→40、封皮轮播 116→168、
 //      进度条 64→96、出书选书由 5 钮挤一行改竖排列表、③ 初始报表补
-//      六书合订本清单（T52 由 5→6 校准）；每面板新增「工序标题 + 副题 + 状态胶囊」头部，
+//      七书合订本清单（T52 由 5→6、T60 由 6→7 校准）；每面板新增「工序标题 + 副题 + 状态胶囊」头部，
 //      工序名不再只靠报表内 Markdown 大标题承重。
 //   ④ 全部 objectName / 函数名 / 属性名保持兼容，自检口径按新结构真实
 //      重写（verify_studio.py §22），禁以放宽断言圆场。
@@ -97,7 +97,7 @@ Item {
         "# ③ 出书 · 合订成书\n\n"
         + "> 对应 `scripts/build_book.py`，结果在本页右侧以 Markdown 呈现。\n\n"
         + "## 操作\n\n"
-        + "1. 左侧选书（book20261127_01 / book20261128_01 / book20261129_01 / book20261130_01 / book20261130_02 / book20261130_03）。\n"
+        + "1. 左侧选书（book20261127_01 / book20261128_01 / book20261129_01 / book20261130_01 / book20261130_02 / book20261130_03 / book20261201_01）。\n"
         + "2. 点「合订本构建 · 预演」查看将执行的命令与边界。\n"
         + "3. **二次确认**「确认执行」后才会真正运行 `build_book.py --fast --no-docx`。\n\n"
         + "## 边界\n\n"
@@ -154,7 +154,7 @@ Item {
         lines.push("- 巡检只读，不改账本、不发布；结果**就在本页**以 Markdown 呈现。\n")
         root.auditMd = lines.join("")
 
-        // ③ 出书初始报表补六书合订本清单（T52 由 5→6 校准，清单由账本动态派生；本轮美化：面板全高，初始信息不空；
+        // ③ 出书初始报表补七书合订本清单（T52 由 5→6、T60 由 6→7 校准，清单由账本动态派生；本轮美化：面板全高，初始信息不空；
         // 全部由 reports/wordcount.json 派生，零编造、零虚报）。
         var pub = [
             "\n## 合订本清单（账本现读）\n\n",
@@ -1057,6 +1057,10 @@ Item {
                                                                     NovaCarouselSlide {
                                                                         name: studio.covers.length > 5 ? studio.covers[5].bookId : "cover20261130_03"
                                                                         imgSrc: studio.covers.length > 5 ? studio.covers[5].url : ""
+                                                                    }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 6 ? studio.covers[6].bookId : "cover20261201_01"
+                                                                        imgSrc: studio.covers.length > 6 ? studio.covers[6].url : ""
                                                                     }
                                                                 }
 
