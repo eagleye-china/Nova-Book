@@ -8,11 +8,19 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 
 ## Catalogue
 
-| ID | Title | Subject | Measured Han characters | Status |
+> This table is generated from `books/catalog.json` + `reports/wordcount.json` via `scripts/gen_catalog.py`. Do not hand-edit.
+
+<!-- CATALOG:BEGIN -->
+| ID | Title | Subject | Measured Han characters / target | Status |
 | --- | --- | --- | ---: | --- |
-| book20261127_01 | *Prescript Paradigm & Contract-Driven Development* | Prescript · CARF · contracts | 53,858 / 50,000 | Sealed |
-| book20261128_01 | *Aluminium Foundation: 600kA Cognitive Revolution & Industrial Superbrain* | Mechanism + data + control | 825,404 / 700,000 | Sealed |
-| book20261129_01 | *Smart Factory: From Automation Silos to Autonomous Operation* | Manufacturing architecture · data bedrock · autonomous loop | see `books/book20261129_01/PROGRESS.md` | In writing |
+| book20261127_01 | *Prescript Paradigm & Contract-Driven Development* | Prescript · CARF · contracts | 53,922 / 50,000 | Sealed |
+| book20261128_01 | *Aluminium Foundation: 600kA Cognitive Revolution & Industrial Superbrain* | Mechanism + data + control | 825,392 / 700,000 | Sealed |
+| book20261129_01 | *Smart Factory: From Automation Silos to Autonomous Operation* | Manufacturing architecture · data bedrock · autonomous loop | 100,088 / 100,000 | Sealed |
+| book20261130_01 | *Ten Seconds to Liftoff* | Aerospace spirit · the ten-second ignition window | 65,965 / 65,000 | Sealed |
+| book20261130_02 | *The Way of Symbiosis* | Human-AI collaboration · double-helix engineering | 78,749 / 65,000 | Sealed |
+| book20261130_03 | *Blossoms at Night* | Night-watch notes · reliability when unseen | 42,455 / 40,000 | Sealed |
+| book20261201_01 | *PySide-Nova: A New Star in the QML World* | PySide6 · QML components · enterprise architecture | 35,267 / 30,000 | Sealed |
+<!-- CATALOG:END -->
 
 ## Positioning
 

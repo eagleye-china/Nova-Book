@@ -39,10 +39,12 @@
 ```
 GitHub repo (eagleye-china/nova-book, main)
 ├── books/                    ← docs_dir：206 md + index.md（首页）
-│   ├── index.md              站点首页（七书书目 + 阅读入口）
+│   ├── index.md              站点首页（七书书目 + 阅读入口，生成区）
+│   ├── catalog.json          书目元数据单一事实源（书名/主题/状态/入口）
 │   └── book<YYYYMMDD>_NN/    七书，目录自动成侧边栏（awesome-pages）
 ├── images/                   ← 仓库根图片（280）
 ├── docs/hooks.py             ← MkDocs hook：构建期注入 images/ → 站点 /images/
+├── scripts/gen_catalog.py    ← 书目生成器 + --check 门禁（四处展示面同源）
 ├── scripts/check_site_links.py ← 独立链接门禁（按仓库文件系统口径）
 ├── mkdocs.yml                ← 站点配置（本文件派生）
 └── .github/workflows/
@@ -97,16 +99,17 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 
 ---
 
-## 四、构建与门禁（本地实跑记录 · 2026-12-01 T73）
+## 四、构建与门禁（本地实跑记录 · 2026-12-01 T73，T76 补书目门禁）
 
 | 门禁 | 命令 | 实测结果 |
 | --- | --- | --- |
+| **书目门禁（T76）** | `python scripts/gen_catalog.py --check` | **EXIT=0** · 7 书 / 1,201,838 汉字 · 四处展示面 4/4 同源；篡改一处即 EXIT=1 拦截 |
 | 链接门禁 | `python scripts/check_site_links.py` | **EXIT=0** · 引用 171 / 断链 0 / 通过 171 |
 | 严格构建 | `mkdocs build --strict` | **EXIT=0** · 9.47 秒 · 0 warning |
 | 产物完整性 | 统计 `site/` | **208 HTML / 280 图片 / 36 JS** · 首页 170,204 B · 封面 542,538 B |
 | 字数据门禁 | `python scripts/wordcount.py --check` | **EXIT=0** · 账实逐项一致 |
 | 书稿零漂移 | `git status --short books/` | 仅新增 `books/index.md`；`README.md` 变更为存量 |
-| 新增文件 ruff | `ruff check docs/hooks.py scripts/check_site_links.py` | **All checks passed** |
+| 新增文件 ruff | `ruff check docs/hooks.py scripts/check_site_links.py scripts/gen_catalog.py` | **All checks passed** |
 
 > 本地验证用隔离环境 `.cache/mkdocs-venv/`（mkdocs 1.6.1），构建输出到系统临时目录，**不污染仓库、不产生站点产物入库**。CI 侧以工作流声明的固定版本为准。
 
@@ -116,7 +119,7 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 
 1. **本地预检**（小诺已做）：上表五道门禁全绿；
 2. **CSA 审阅**：确认 `mkdocs.yml` / `hooks.py` / `index.md` / `deploy-docs.yml` 四个新增文件与本文档；
-3. **CSA 提交与推送**：`git add && git commit && git push origin main`（小诺不代执行）；
+3. **CSA 提交与推送**：`git add && git commit && git push origin main`（T76 CSA 已明示授权小诺代为 commit+push）；
 4. **首次 Pages 设置**：仓库 **Settings → Pages → Build and deployment → Source 选 `GitHub Actions`**（不是 `Deploy from a branch`；本工作流用官方 Actions 部署，无需 `gh-pages` 分支）；
 5. **自动部署**：push 触发工作流 → build（strict + 链接门禁）→ deploy；约两分钟后访问 `https://eagleye-china.github.io/Nova-Book/`；
 6. **验收**：首页七书书目可见、侧边栏目录完整、搜索可用、明暗切换正常、封面/画廊图不裂。
@@ -151,3 +154,4 @@ MkDocs 校验器把 `docs_dir=books` 下的 `../../../images/` 判为越界（�
 | 版本 | 日期 | 变更 |
 | --- | --- | --- |
 | v1.0 | 2026-12-01 T73 | 首版封版：七书事实基线、hook 图片注入、独立链接门禁、官方 Pages Actions、五道门禁实测全绿 |
+| v1.1 | 2026-12-01 T76 | 新增书目自动同步：`books/catalog.json` 单一事实源 + `scripts/gen_catalog.py --check` 门禁接入 CI；四处展示面（README 中英 / PUBLISHER / index）七书同源，旧字数 53,858 / 825,404 校准为实测 53,922 / 825,392；`site_url` 大写 `Nova-Book` 修正 |

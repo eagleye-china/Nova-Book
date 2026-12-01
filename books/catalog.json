@@ -1,0 +1,69 @@
+{
+  "schema": "nova-book-catalog/1.0",
+  "note": "书目元数据单一事实源。字数一律取 reports/wordcount.json 的 source_total/target，不得在此重复存储。新增书：先在此登记，再建目录、跑 wordcount --write，最后跑 gen_catalog.py 同步四个展示面。状态变更须 CSA 拍板（PUBLISHER.md 第八条）。",
+  "books": [
+    {
+      "id": "book20261127_01",
+      "title_zh": "预构范式与契约驱动开发",
+      "title_en": "Prescript Paradigm & Contract-Driven Development",
+      "subject_zh": "Prescript 范式 · CARF · 契约驱动",
+      "subject_en": "Prescript · CARF · contracts",
+      "status": "sealed",
+      "entry": "book20261127_01/00_卷首/著书宣言.md"
+    },
+    {
+      "id": "book20261128_01",
+      "title_zh": "大国铝基：600kA 铝电解认知革命与工业超脑实践",
+      "title_en": "Aluminium Foundation: 600kA Cognitive Revolution & Industrial Superbrain",
+      "subject_zh": "机理 + 数据 + 控制 铁三角",
+      "subject_en": "Mechanism + data + control",
+      "status": "sealed",
+      "entry": "book20261128_01/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261129_01",
+      "title_zh": "智慧工厂：从自动化孤岛到自主运行",
+      "title_en": "Smart Factory: From Automation Silos to Autonomous Operation",
+      "subject_zh": "智能制造架构 · 数据底座 · 自主闭环",
+      "subject_en": "Manufacturing architecture · data bedrock · autonomous loop",
+      "status": "sealed",
+      "entry": "book20261129_01/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261130_01",
+      "title_zh": "飞天10秒",
+      "title_en": "Ten Seconds to Liftoff",
+      "subject_zh": "航天精神 · 火箭点火十秒意象",
+      "subject_en": "Aerospace spirit · the ten-second ignition window",
+      "status": "sealed",
+      "entry": "book20261130_01/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261130_02",
+      "title_zh": "共生之道",
+      "title_en": "The Way of Symbiosis",
+      "subject_zh": "人机协作 · 双螺旋工程思想",
+      "subject_en": "Human-AI collaboration · double-helix engineering",
+      "status": "sealed",
+      "entry": "book20261130_02/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261130_03",
+      "title_zh": "夜里生花",
+      "title_en": "Blossoms at Night",
+      "subject_zh": "守夜人手记 · 无人处的可靠性",
+      "subject_en": "Night-watch notes · reliability when unseen",
+      "status": "sealed",
+      "entry": "book20261130_03/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261201_01",
+      "title_zh": "PySide-Nova——QML 世界的新星",
+      "title_en": "PySide-Nova: A New Star in the QML World",
+      "subject_zh": "PySide6 · QML 组件库 · 企业级架构",
+      "subject_en": "PySide6 · QML components · enterprise architecture",
+      "status": "sealed",
+      "entry": "book20261201_01/00-卷首/卷首语.md"
+    }
+  ]
+}

@@ -44,6 +44,11 @@ jobs:
           pip install mkdocs==1.6.1 mkdocs-material mkdocs-awesome-pages-plugin
 
       # 门禁：strict 模式把断链/裂图当错误，任何 red 都阻断部署
+      # 书目门禁：四处展示面必须与 catalog.json + wordcount.json 一致，
+      # 手改书目表或漏登记新书都会阻断部署。
+      - name: Check catalogue sync
+        run: python scripts/gen_catalog.py --check
+
       - name: Build site (strict)
         run: mkdocs build --strict
 
