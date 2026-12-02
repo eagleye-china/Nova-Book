@@ -20,3 +20,6 @@ articles/cover.tex
 
 # MkDocs 站点产物（T73/T74：mkdocs build --strict 输出，由 GitHub Actions 现场重建）
 site/
+
+# 预览构建（mkdocs -d，仅供本地看稿，不入库）
+.site-preview/
