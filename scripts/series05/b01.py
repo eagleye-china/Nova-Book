@@ -5,6 +5,10 @@
 
 章稿体例：一章一文件（`b01cMM.py`，各导出 `CHAPTER`），按文件序自动装配。
 `PLANNED_CHAPTERS` 是硬闸：章稿不齐一律拒绝渲染——**半成品不入库**。
+
+协叙第二声部：`b01x? / b01y? / b01z1.py` 导出 `EXTRA`（插叙节，
+按位置插入主章各节之间），`b01z2 / b01z3.py` 导出 `APPEND`（余绪，续写到
+每章最后一个「间」节末尾，不新增节数）。十六章原稿逐字不动。
 """
 
 from __future__ import annotations
@@ -14,6 +18,12 @@ from pathlib import Path
 
 PLANNED_CHAPTERS = 16
 PLANNED_HAN = 80_000
+
+_EXTRA_MODULES = (
+    "b01x1", "b01x2", "b01x3", "b01x4",
+    "b01y1", "b01y2", "b01y3", "b01z1",
+)
+_APPEND_MODULES = ("b01z2", "b01z3")
 
 
 def _load_chapters() -> list[dict]:
@@ -28,7 +38,38 @@ def _load_chapters() -> list[dict]:
             f"[FAIL] 《风雨送单骑》章稿 {len(chapters)}/{PLANNED_CHAPTERS} 章，"
             f"预估体量 {PLANNED_HAN:,} 汉字为目标下限；章稿未齐不得渲染（半成品不入库）。"
         )
-    return chapters
+
+    extra: dict[int, list[tuple[int, str, list[str]]]] = {}
+    for name in _EXTRA_MODULES:
+        mod = import_module(f"{pkg}.{name}")
+        for no, items in mod.EXTRA.items():
+            extra.setdefault(no, []).extend(items)
+    append: dict[int, list[str]] = {}
+    for name in _APPEND_MODULES:
+        for no, paras in import_module(f"{pkg}.{name}").APPEND.items():
+            append.setdefault(no, []).extend(paras)
+
+    merged: list[dict] = []
+    for ch in chapters:
+        secs = list(ch["sections"])
+        base = len(secs)
+        pending = []
+        for pos, head, paras in extra.get(ch["no"], []):
+            idx = pos if pos >= 0 else max(0, base + pos)
+            pending.append((idx, head, list(paras)))
+        # 索引降序插入，先算好的绝对位置不会因前面的插入而漂移
+        for idx, head, paras in sorted(pending, key=lambda it: -it[0]):
+            secs.insert(idx, (head, paras))
+        if ch["no"] in append:
+            for j in range(len(secs) - 1, -1, -1):
+                if secs[j][0].startswith("间 · "):
+                    h, ps = secs[j]
+                    secs[j] = (h, list(ps) + list(append[ch["no"]]))
+                    break
+        new_ch = dict(ch)
+        new_ch["sections"] = secs
+        merged.append(new_ch)
+    return merged
 
 
 BOOK = {
