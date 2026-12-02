@@ -83,6 +83,7 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_57 | *Riding Alone Through Wind and Rain* | Urban trades · Novel · Nuozhang Ten, book 1 | 80,051 / 80,000 | In writing |
 | book20261202_58 | *A Landscape at the Fingertips* | Programming · Novel · Nuozhang Ten, book 2 | 90,048 / 90,000 | In writing |
 | book20261202_59 | *Neon Lights the Night Walk* | Urban night watch · Novel · Nuozhang Ten, book 3 | 65,169 / 65,000 | In writing |
+| book20261202_60 | *One Day, There and Back Across the Hills* | High-speed rail · Novel · Nuozhang Ten, book 4 | 70,190 / 70,000 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning
