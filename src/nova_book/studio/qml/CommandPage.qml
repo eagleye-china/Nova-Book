@@ -1134,6 +1134,10 @@ Item {
                                                                         name: studio.covers.length > 20 ? studio.covers[20].bookId : "coverbook20261202_10"
                                                                         imgSrc: studio.covers.length > 20 ? studio.covers[20].url : ""
                                                                     }
+                                                                    NovaCarouselSlide {
+                                                                        name: studio.covers.length > 21 ? studio.covers[21].bookId : "coverbook20261202_11"
+                                                                        imgSrc: studio.covers.length > 21 ? studio.covers[21].url : ""
+                                                                    }
                                                                 }
 
                                                                 // 底部叠加控制条：‹ 页码 ›（叠加不占封面高度）

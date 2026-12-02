@@ -24,16 +24,17 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261201_03 | *Aluminium Electrolysis Cell State Diagnosis: Mechanism, Data and an Explainable Engineering Loop* | Cell state diagnosis · mechanism + data + explainability | 21,825 / 21,000 | Sealed |
 | book20261201_04 | *Programming Languages: Beginning with a Single Line of Hello, World!* | Programming intro · comprehensive · fun-driven | 17,661 / 17,000 | Sealed |
 | book20261201_05 | *The Definitive Edition: Sealing, Fingerprints, and Deterministic Delivery* | Release governance · frozen surface/fingerprint · idempotent deterministic delivery | 29,688 / 29,000 | Sealed |
-| book20261202_01 | *The First Chapter* | Series 01 · general outline · the first chapter sets the key | 23,781 / 20,000 | In writing |
-| book20261202_02 | *A Record of the Unparalleled* | Series 01 · biography · a record of the unparalleled | 24,092 / 20,000 | In writing |
-| book20261202_03 | *Once Sealed, the Order Stands* | Series 01 · order · once sealed, the order stands | 24,320 / 20,000 | In writing |
-| book20261202_04 | *No Identical Chapter* | Series 01 · formal experiment · no identical chapter | 24,095 / 20,000 | In writing |
-| book20261202_05 | *The Book of Nuo* | Series 01 · dialogue · questions reveal the method | 24,092 / 20,000 | In writing |
-| book20261202_06 | *No Second Volume Under Heaven* | Series 01 · civilizational history · no second volume | 24,376 / 20,000 | In writing |
-| book20261202_07 | *The Unique Copy* | Series 01 · methodology · the unique copy | 23,956 / 20,000 | In writing |
-| book20261202_08 | *After the Final Chapter* | Series 01 · futures · after the final chapter | 24,108 / 20,000 | In writing |
-| book20261202_09 | *The Author Being Written* | Series 01 · authorship · the author being written | 24,092 / 20,000 | In writing |
-| book20261202_10 | *No Chapter Shall Repeat* | Series 01 · closing volume · no chapter shall repeat | 24,240 / 20,000 | In writing |
+| book20261202_01 | *The First Chapter* | Series 01 · general outline · the first chapter sets the key | 23,781 / 20,000 | Sealed |
+| book20261202_02 | *A Record of the Unparalleled* | Series 01 · biography · a record of the unparalleled | 24,092 / 20,000 | Sealed |
+| book20261202_03 | *Once Sealed, the Order Stands* | Series 01 · order · once sealed, the order stands | 24,320 / 20,000 | Sealed |
+| book20261202_04 | *No Identical Chapter* | Series 01 · formal experiment · no identical chapter | 24,095 / 20,000 | Sealed |
+| book20261202_05 | *The Book of Nuo* | Series 01 · dialogue · questions reveal the method | 24,092 / 20,000 | Sealed |
+| book20261202_06 | *No Second Volume Under Heaven* | Series 01 · civilizational history · no second volume | 24,376 / 20,000 | Sealed |
+| book20261202_07 | *The Unique Copy* | Series 01 · methodology · the unique copy | 23,956 / 20,000 | Sealed |
+| book20261202_08 | *After the Final Chapter* | Series 01 · futures · after the final chapter | 24,108 / 20,000 | Sealed |
+| book20261202_09 | *The Author Being Written* | Series 01 · authorship · the author being written | 24,092 / 20,000 | Sealed |
+| book20261202_10 | *No Chapter Shall Repeat* | Series 01 · closing volume · no chapter shall repeat | 24,240 / 20,000 | Sealed |
+| book20261202_11 | *Zhuangzi: Twelve Plates of the Inner Chapters* | Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates | 15,331 / 15,000 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning

@@ -107,7 +107,7 @@
       "title_en": "The First Chapter",
       "subject_zh": "清单01 书系 · 总纲 · 立书写之元，定万章之始",
       "subject_en": "Series 01 · general outline · the first chapter sets the key",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_01/00-卷首/卷首语.md"
     },
     {
@@ -116,7 +116,7 @@
       "title_en": "A Record of the Unparalleled",
       "subject_zh": "清单01 书系 · 人物志 · 为无双者立谱",
       "subject_en": "Series 01 · biography · a record of the unparalleled",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_02/00-卷首/卷首语.md"
     },
     {
@@ -125,7 +125,7 @@
       "title_en": "Once Sealed, the Order Stands",
       "subject_zh": "清单01 书系 · 秩序论 · 定既定之法则",
       "subject_en": "Series 01 · order · once sealed, the order stands",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_03/00-卷首/卷首语.md"
     },
     {
@@ -134,7 +134,7 @@
       "title_en": "No Identical Chapter",
       "subject_zh": "清单01 书系 · 文体实验 · 终止重复之章",
       "subject_en": "Series 01 · formal experiment · no identical chapter",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_04/00-卷首/卷首语.md"
     },
     {
@@ -143,7 +143,7 @@
       "title_en": "The Book of Nuo",
       "subject_zh": "清单01 书系 · 答问录 · 以问答见自性",
       "subject_en": "Series 01 · dialogue · questions reveal the method",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_05/00-卷首/卷首语.md"
     },
     {
@@ -152,7 +152,7 @@
       "title_en": "No Second Volume Under Heaven",
       "subject_zh": "清单01 书系 · 文明史 · 一卷观天下",
       "subject_en": "Series 01 · civilizational history · no second volume",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_06/00-卷首/卷首语.md"
     },
     {
@@ -161,7 +161,7 @@
       "title_en": "The Unique Copy",
       "subject_zh": "清单01 书系 · 方法论 · 方法之外留孤本",
       "subject_en": "Series 01 · methodology · the unique copy",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_07/00-卷首/卷首语.md"
     },
     {
@@ -170,7 +170,7 @@
       "title_en": "After the Final Chapter",
       "subject_zh": "清单01 书系 · 未来学 · 写终章之后",
       "subject_en": "Series 01 · futures · after the final chapter",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_08/00-卷首/卷首语.md"
     },
     {
@@ -179,7 +179,7 @@
       "title_en": "The Author Being Written",
       "subject_zh": "清单01 书系 · 创作论 · 作者亦被书写",
       "subject_en": "Series 01 · authorship · the author being written",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_09/00-卷首/卷首语.md"
     },
     {
@@ -188,8 +188,17 @@
       "title_en": "No Chapter Shall Repeat",
       "subject_zh": "清单01 书系 · 封笔书 · 封笔即重启",
       "subject_en": "Series 01 · closing volume · no chapter shall repeat",
-      "status": "writing",
+      "status": "sealed",
       "entry": "book20261202_10/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_11",
+      "title_zh": "庄子",
+      "title_en": "Zhuangzi: Twelve Plates of the Inner Chapters",
+      "subject_zh": "图文并茂 · 六卷十二章 · 每章一图 · 确定性矢量图版",
+      "subject_en": "Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates",
+      "status": "writing",
+      "entry": "book20261202_11/00-卷首/卷首语.md"
     }
   ]
 }
