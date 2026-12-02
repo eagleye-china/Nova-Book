@@ -1,9 +1,10 @@
 # 小诺（Nova）AI 出版社章程
 
 > 本文件是出版社身份、署名口径、书目治理与质量红线的**唯一法源**。
+> **上位法源（12-02 起）**：《著书宪法》[docs/BOOK_CONSTITUTION.md](docs/BOOK_CONSTITUTION.md) 为本社最高法源，本章程与《宪法》冲突时以《宪法》为准；本章程继续负责选题卡、书号、流程与运营细则。
 > 修订本章程需 CSA 拍板；书稿内容、字数账本以各书 `PROGRESS.md` 与 `reports/wordcount.json` 为准。
-> 品牌识别与宣言见 [docs/PUBLISH.md](docs/PUBLISH.md)，优化路线见 [docs/AI_PUBLISHER_ROADMAP.md](docs/AI_PUBLISHER_ROADMAP.md)。
-> 定稿：2026-11-29。
+> 品牌识别与宣言见 [docs/PUBLISH.md](docs/PUBLISH.md)，书体与排版刻度见 [docs/BOOK_TYPE.md](docs/BOOK_TYPE.md)，优化路线见 [docs/AI_PUBLISHER_ROADMAP.md](docs/AI_PUBLISHER_ROADMAP.md)。
+> 定稿：2026-11-29（12-02 追加上位法源指引，正文不回改）。
 
 ## 第一条　社名与署名
 
