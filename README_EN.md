@@ -35,7 +35,7 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_09 | *The Author Being Written* | Series 01 · authorship · the author being written | 24,092 / 20,000 | Sealed |
 | book20261202_10 | *No Chapter Shall Repeat* | Series 01 · closing volume · no chapter shall repeat | 24,240 / 20,000 | Sealed |
 | book20261202_11 | *Zhuangzi: Twelve Plates of the Inner Chapters* | Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates | 15,331 / 15,000 | Sealed |
-| book20261202_12 | *Eight Faces of One Building* | 都市群像 · 长篇 · Changjie Fifteen, book 1 | 8,400 / 7,000 | In writing |
+| book20261202_12 | *Eight Faces of One Building* | 都市群像 · 长篇 · Changjie Fifteen, book 1 | 47,889 / 42,000 | In writing |
 | book20261202_13 | *Thirty Metres* | 体育成长 · 长篇 · Changjie Fifteen, book 2 | 5,516 / 5,200 | In writing |
 | book20261202_14 | *Bring Them Back* | 山地救援 · 长篇 · Changjie Fifteen, book 3 | 5,127 / 4,800 | In writing |
 | book20261202_15 | *In Between, People* | 工程纪实 · 长篇 · Changjie Fifteen, book 4 | 4,504 / 4,300 | In writing |
@@ -66,7 +66,7 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_40 | *Door Facing Door* | 市井手艺 · 中篇 · Shanhai Fifteen, book 14 | 2,722 / 1,700 | In writing |
 | book20261202_41 | *Three Tonnes a Day* | 市井群像 · 短篇 · Shanhai Fifteen, book 15 | 2,295 / 1,300 | In writing |
 | book20261202_42 | *One Pass, All the Way* | 工业题材 · 中篇 · Yexing Fifteen, book 1 | 4,438 / 3,160 | In writing |
-| book20261202_43 | *Listening for Leaks* | 城市水务 · 中篇 · Yexing Fifteen, book 2 | 4,275 / 3,040 | In writing |
+| book20261202_43 | *Listening for Leaks* | 城市水务 · 中篇 · Yexing Fifteen, book 2 | 23,724 / 20,500 | In writing |
 | book20261202_44 | *The Door Was Fine* | 市井推理 · 中篇 · Yexing Fifteen, book 3 | 3,540 / 2,360 | In writing |
 | book20261202_45 | *The Same Hands* | 医疗题材 · 中篇 · Yexing Fifteen, book 4 | 3,568 / 2,360 | In writing |
 | book20261202_46 | *Keys, a Folding Bike, and Rain* | 夜行职业 · 中篇 · Yexing Fifteen, book 5 | 3,275 / 2,100 | In writing |
@@ -79,7 +79,7 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_53 | *One Name on the Stone* | 地方档案 · 中篇 · Yexing Fifteen, book 12 | 3,349 / 2,200 | In writing |
 | book20261202_54 | *One Gram of Iron* | 手艺与来客 · 短篇 · Yexing Fifteen, book 13 | 2,614 / 1,540 | In writing |
 | book20261202_55 | *Twenty-Three* | 民间救援 · 中篇 · Yexing Fifteen, book 14 | 3,239 / 2,090 | In writing |
-| book20261202_56 | *The Crescent Sickle* | 草原打草 · 短篇 · Yexing Fifteen, book 15 | 2,061 / 1,060 | In writing |
+| book20261202_56 | *The Crescent Sickle* | 草原打草 · 短篇 · Yexing Fifteen, book 15 | 11,999 / 11,100 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning

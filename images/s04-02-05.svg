@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" role="img" aria-label="空着的屋子">
-<title>空着的屋子</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" role="img" aria-label="报修单与笔">
+<title>报修单与笔</title>
 
     <defs>
       <filter id="grain" x="0" y="0" width="100%" height="100%">
@@ -20,86 +20,31 @@
       </linearGradient>
     </defs>
     <rect width="900" height="620" fill="rgba(233,236,238,1.0)" filter="url(#grain)"/>
-<rect x="0" y="0" width="900" height="620" fill="rgba(104,118,132,0.06)"/>
-<path d="M667 83 L657 122" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M885 64 L875 100" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M8 377 L-2 395" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M76 437 L66 478" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M843 125 L833 171" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M68 528 L58 573" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M89 319 L79 343" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M200 562 L190 606" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M115 223 L105 262" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M897 479 L887 521" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M677 269 L667 312" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M479 122 L469 165" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M940 53 L930 78" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M438 2 L428 39" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M505 404 L495 427" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M875 236 L865 281" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M565 206 L555 227" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M483 455 L473 492" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M133 82 L123 104" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M384 331 L374 359" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M82 25 L72 47" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M411 209 L401 247" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M939 123 L929 150" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M73 178 L63 213" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M253 311 L243 334" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M406 445 L396 487" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M591 392 L581 435" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M283 409 L273 448" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M446 515 L436 551" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M405 383 L395 417" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M74 428 L64 466" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M510 504 L500 543" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M3 208 L-7 239" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M191 103 L181 148" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M427 106 L417 130" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M578 426 L568 458" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M312 383 L302 415" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M732 277 L722 314" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M785 434 L775 458" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M419 194 L409 221" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M386 355 L376 378" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M345 375 L335 411" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M226 64 L216 86" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M838 463 L828 486" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M693 381 L683 423" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M307 545 L297 564" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M195 205 L185 231" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M342 351 L332 389" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M624 513 L614 553" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M145 309 L135 339" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M673 128 L663 159" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M529 562 L519 582" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M18 494 L8 534" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M715 418 L705 458" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M667 211 L657 235" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M621 134 L611 171" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M154 347 L144 386" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M594 304 L584 325" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M445 299 L435 330" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M699 458 L689 476" stroke="rgba(104,118,132,0.35)" stroke-width="1.2"/>
-<path d="M0 500 H900" stroke="rgba(22,26,32,0.45)" stroke-width="2"/>
-<path d="M120 500 V330" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><path d="M104 330 H136" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><circle cx="120" cy="322" r="10" fill="rgba(58,116,150,0.55)"/>
-<path d="M330 500 V330" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><path d="M314 330 H346" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><circle cx="330" cy="322" r="10" fill="rgba(58,116,150,0.55)"/>
-<path d="M540 500 V330" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><path d="M524 330 H556" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><circle cx="540" cy="322" r="10" fill="rgba(58,116,150,0.55)"/>
-<path d="M750 500 V330" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><path d="M734 330 H766" stroke="rgba(22,26,32,0.4)" stroke-width="4"/><circle cx="750" cy="322" r="10" fill="rgba(58,116,150,0.55)"/>
-<g transform="translate(430 452)"><circle cx="0" cy="34" r="26" fill="none" stroke="rgba(22,26,32,0.7)" stroke-width="4"/><circle cx="96" cy="34" r="26" fill="none" stroke="rgba(22,26,32,0.7)" stroke-width="4"/><path d="M0 34 L34 0 H76 L96 34" fill="none" stroke="rgba(22,26,32,0.7)" stroke-width="4"/><rect x="-18" y="-56" width="60" height="52" rx="8" fill="rgba(58,116,150,0.55)" stroke="rgba(22,26,32,0.6)" stroke-width="2"/><circle cx="-8" cy="-104" r="16" fill="rgba(22,26,32,0.8)"/><path d="M-2 -88 L34 -60" stroke="rgba(22,26,32,0.8)" stroke-width="6"/></g>
-<circle cx="536" cy="440" r="7" fill="rgba(58,116,150,0.95)"/>
-<path d="M540 440 H620" stroke="rgba(58,116,150,0.2)" stroke-width="6"/>
-<path d="M566 442 H646" stroke="rgba(58,116,150,0.17)" stroke-width="6"/>
-<path d="M592 444 H672" stroke="rgba(58,116,150,0.14)" stroke-width="6"/>
-<path d="M618 446 H698" stroke="rgba(58,116,150,0.11000000000000001)" stroke-width="6"/>
-<path d="M644 448 H724" stroke="rgba(58,116,150,0.08000000000000002)" stroke-width="6"/>
+<rect x="0" y="470" width="900" height="150" fill="rgba(104,118,132,0.12)"/>
+<rect x="92" y="112" width="330" height="246" fill="rgba(104,118,132,0.13)" stroke="rgba(22,26,32,0.42)" stroke-width="2"/>
+<path d="M100 124 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 148 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 172 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 196 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 220 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 244 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 268 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 292 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 316 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M100 340 H414" stroke="rgba(22,26,32,0.26)" stroke-width="5"/>
+<path d="M430 112 L556 470 L286 470 Z" fill="rgba(58,116,150,0.1)"/>
+<g stroke="rgba(22,26,32,0.52)" fill="none" stroke-width="3"><path d="M520 356 H752 V414 H520Z" fill="rgba(104,118,132,0.16)"/><path d="M552 414 V470 M724 414 V470"/></g>
+<g transform="translate(604 296)" stroke="rgba(22,26,32,0.48)" fill="none" stroke-width="3"><rect x="0" y="0" width="92" height="60" rx="6"/><path d="M12 16 H80 M12 32 H66 M12 46 H56"/></g>
+<g stroke="rgba(22,26,32,0.38)" fill="none" stroke-width="2.4"><path d="M168 402 q0 -44 42 -44 q42 0 42 44"/><path d="M210 402 V462 M186 462 H234"/></g>
+<path d="M700 150 q34 34 -12 66 q-40 28 -6 62" fill="none" stroke="rgba(104,118,132,0.4)" stroke-width="1.6"/>
+<path d="M0 470 H900" stroke="rgba(22,26,32,0.32)" stroke-width="1.6"/>
 <rect width="900" height="620" fill="url(#vig)"/>
 <rect x="786" y="26" width="88" height="568" fill="rgba(233,236,238,0.94)"/>
 <rect x="26" y="510" width="848" height="84" fill="rgba(233,236,238,0.78)"/>
 <path d="M786 26 V594" stroke="rgba(22,26,32,0.16)" stroke-width="1"/>
-<text x="830" y="150" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">只</text><text x="830" y="184" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">带</text><text x="830" y="218" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">眼</text><text x="830" y="252" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">睛</text>
+<text x="830" y="150" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">白</text><text x="830" y="184" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">联</text><text x="830" y="218" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">给</text><text x="830" y="252" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">施</text><text x="830" y="286" font-family="serif" font-size="27" text-anchor="middle" fill="rgba(22,26,32,0.72)">工</text>
 <rect x="26" y="26" width="848" height="568" fill="none" stroke="rgba(22,26,32,0.3)" stroke-width="1"/>
-<text x="58" y="556" font-family="serif" font-size="25" fill="rgba(22,26,32,0.88)">空着的屋子</text>
+<text x="58" y="556" font-family="serif" font-size="25" fill="rgba(22,26,32,0.88)">报修单与笔</text>
 <text x="58" y="586" font-family="serif" font-size="13" fill="rgba(22,26,32,0.55)">图版 05 · 小诺（Nova）AI 出版社</text>
 <g transform="translate(686 502)"><rect x="0" y="0" width="58" height="58" rx="4" fill="rgba(58,116,150,0.92)"/><rect x="5" y="5" width="48" height="48" rx="2" fill="none" stroke="rgba(233,236,238,0.85)" stroke-width="1.4"/><text x="29" y="41" text-anchor="middle" font-family="serif" font-size="31" fill="rgba(233,236,238,0.95)">漏</text></g>
 </svg>
