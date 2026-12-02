@@ -197,8 +197,143 @@
       "title_en": "Zhuangzi: Twelve Plates of the Inner Chapters",
       "subject_zh": "图文并茂 · 六卷十二章 · 每章一图 · 确定性矢量图版",
       "subject_en": "Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates",
-    "status": "sealed",
-    "entry": "book20261202_11/00-卷首/卷首语.md"
+      "status": "sealed",
+      "entry": "book20261202_11/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_12",
+      "title_zh": "天龙八部",
+      "title_en": "Eight Departments of the Heaven Dragon Tower",
+      "subject_zh": "都市群像 · 长篇 · 八个部门，一栋楼，一次交割",
+      "subject_en": "都市群像 · 长篇 · fifteen-book series, book 1",
+      "status": "writing",
+      "entry": "book20261202_12/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_13",
+      "title_zh": "射雕英雄传",
+      "title_en": "The Archery Range on the Roof",
+      "subject_zh": "体育成长 · 长篇 · 三十米，一张弓，一个不肯走的孩子",
+      "subject_en": "体育成长 · 长篇 · fifteen-book series, book 2",
+      "status": "writing",
+      "entry": "book20261202_13/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_14",
+      "title_zh": "神雕侠侣",
+      "title_en": "The Kite and the Two Who Fly It",
+      "subject_zh": "山地救援 · 长篇 · 一台机器，两个人，一条断了的路",
+      "subject_en": "山地救援 · 长篇 · fifteen-book series, book 3",
+      "status": "writing",
+      "entry": "book20261202_14/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_15",
+      "title_zh": "倚天屠龙记",
+      "title_en": "A Record of Going Up and Going Down",
+      "subject_zh": "工程纪实 · 长篇 · 两种极端，同一套常识",
+      "subject_en": "工程纪实 · 长篇 · fifteen-book series, book 4",
+      "status": "writing",
+      "entry": "book20261202_15/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_16",
+      "title_zh": "笑傲江湖",
+      "title_en": "The Little Theatre on Lane Nine",
+      "subject_zh": "曲艺传承 · 长篇 · 一百二十个座位，三代人，一块醒木",
+      "subject_en": "曲艺传承 · 长篇 · fifteen-book series, book 5",
+      "status": "writing",
+      "entry": "book20261202_16/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_17",
+      "title_zh": "鹿鼎记",
+      "title_en": "The Ledger of Luding Market",
+      "subject_zh": "基层纪实 · 长篇 · 一个刚入职的干事，一片要拆的市场",
+      "subject_en": "基层纪实 · 长篇 · fifteen-book series, book 6",
+      "status": "writing",
+      "entry": "book20261202_17/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_18",
+      "title_zh": "雪山飞狐",
+      "title_en": "Avalanche, Twenty-Seven Minutes",
+      "subject_zh": "雪场救援 · 中篇 · 雪面之下，只剩二十七分钟",
+      "subject_en": "雪场救援 · 中篇 · fifteen-book series, book 7",
+      "status": "writing",
+      "entry": "book20261202_18/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_19",
+      "title_zh": "飞狐外传",
+      "title_en": "The Making of a Search Dog",
+      "subject_zh": "动物纪实 · 中篇 · 它被淘汰过两次，才学会找人",
+      "subject_en": "动物纪实 · 中篇 · fifteen-book series, book 8",
+      "status": "writing",
+      "entry": "book20261202_19/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_20",
+      "title_zh": "连城诀",
+      "title_en": "The Four Lines of Chenghai Tower",
+      "subject_zh": "古建修复 · 中篇 · 一根榫头，三厘米，和一句口诀",
+      "subject_en": "古建修复 · 中篇 · fifteen-book series, book 9",
+      "status": "writing",
+      "entry": "book20261202_20/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_21",
+      "title_zh": "书剑恩仇录",
+      "title_en": "The Bookshop and the Fencing Club",
+      "subject_zh": "市井人情 · 中篇 · 半间书店，半间剑馆，中间一堵墙",
+      "subject_en": "市井人情 · 中篇 · fifteen-book series, book 10",
+      "status": "writing",
+      "entry": "book20261202_21/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_22",
+      "title_zh": "碧血剑",
+      "title_en": "Twelve Units",
+      "subject_zh": "医疗纪实 · 中篇 · 一个人身上有多少血，能救几个人",
+      "subject_en": "医疗纪实 · 中篇 · fifteen-book series, book 11",
+      "status": "writing",
+      "entry": "book20261202_22/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_23",
+      "title_zh": "侠客行",
+      "title_en": "Night Riders",
+      "subject_zh": "城市夜班 · 中篇 · 系统给二十八分钟，人给一碗粥",
+      "subject_en": "城市夜班 · 中篇 · fifteen-book series, book 12",
+      "status": "writing",
+      "entry": "book20261202_23/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_24",
+      "title_zh": "白马啸西风",
+      "title_en": "The White Horse and the West Wind",
+      "subject_zh": "边地抒情 · 短篇 · 一个人，一匹马，三十七台风机",
+      "subject_en": "边地抒情 · 短篇 · fifteen-book series, book 13",
+      "status": "writing",
+      "entry": "book20261202_24/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_25",
+      "title_zh": "鸳鸯刀",
+      "title_en": "Two Woks, One Cleaver",
+      "subject_zh": "市井烟火 · 短篇 · 一把菜刀切了三十年面",
+      "subject_en": "市井烟火 · 短篇 · fifteen-book series, book 14",
+      "status": "writing",
+      "entry": "book20261202_25/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_26",
+      "title_zh": "越女剑",
+      "title_en": "The Last Sword Dance",
+      "subject_zh": "戏曲 · 短篇 · 一个武旦，一身本事，一座要关的剧场",
+      "subject_en": "戏曲 · 短篇 · fifteen-book series, book 15",
+      "status": "writing",
+      "entry": "book20261202_26/00-卷首/卷首语.md"
     }
   ]
 }

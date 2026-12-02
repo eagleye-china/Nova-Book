@@ -35,6 +35,21 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_09 | *The Author Being Written* | Series 01 · authorship · the author being written | 24,092 / 20,000 | Sealed |
 | book20261202_10 | *No Chapter Shall Repeat* | Series 01 · closing volume · no chapter shall repeat | 24,240 / 20,000 | Sealed |
 | book20261202_11 | *Zhuangzi: Twelve Plates of the Inner Chapters* | Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates | 15,331 / 15,000 | Sealed |
+| book20261202_12 | *Eight Departments of the Heaven Dragon Tower* | 都市群像 · 长篇 · fifteen-book series, book 1 | 7,623 / 7,000 | In writing |
+| book20261202_13 | *The Archery Range on the Roof* | 体育成长 · 长篇 · fifteen-book series, book 2 | 5,504 / 5,200 | In writing |
+| book20261202_14 | *The Kite and the Two Who Fly It* | 山地救援 · 长篇 · fifteen-book series, book 3 | 5,097 / 4,800 | In writing |
+| book20261202_15 | *A Record of Going Up and Going Down* | 工程纪实 · 长篇 · fifteen-book series, book 4 | 4,508 / 4,300 | In writing |
+| book20261202_16 | *The Little Theatre on Lane Nine* | 曲艺传承 · 长篇 · fifteen-book series, book 5 | 4,241 / 4,100 | In writing |
+| book20261202_17 | *The Ledger of Luding Market* | 基层纪实 · 长篇 · fifteen-book series, book 6 | 5,027 / 4,800 | In writing |
+| book20261202_18 | *Avalanche, Twenty-Seven Minutes* | 雪场救援 · 中篇 · fifteen-book series, book 7 | 3,540 / 3,400 | In writing |
+| book20261202_19 | *The Making of a Search Dog* | 动物纪实 · 中篇 · fifteen-book series, book 8 | 3,216 / 3,100 | In writing |
+| book20261202_20 | *The Four Lines of Chenghai Tower* | 古建修复 · 中篇 · fifteen-book series, book 9 | 3,419 / 3,300 | In writing |
+| book20261202_21 | *The Bookshop and the Fencing Club* | 市井人情 · 中篇 · fifteen-book series, book 10 | 3,198 / 3,100 | In writing |
+| book20261202_22 | *Twelve Units* | 医疗纪实 · 中篇 · fifteen-book series, book 11 | 3,271 / 3,200 | In writing |
+| book20261202_23 | *Night Riders* | 城市夜班 · 中篇 · fifteen-book series, book 12 | 3,198 / 3,100 | In writing |
+| book20261202_24 | *The White Horse and the West Wind* | 边地抒情 · 短篇 · fifteen-book series, book 13 | 2,614 / 2,600 | In writing |
+| book20261202_25 | *Two Woks, One Cleaver* | 市井烟火 · 短篇 · fifteen-book series, book 14 | 2,454 / 2,400 | In writing |
+| book20261202_26 | *The Last Sword Dance* | 戏曲 · 短篇 · fifteen-book series, book 15 | 1,993 / 1,900 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning
