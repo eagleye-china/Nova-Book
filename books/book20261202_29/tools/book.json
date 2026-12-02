@@ -1,12 +1,12 @@
 {
   "id": "book20261202_29",
-  "title": "萍踪侠影录",
+  "title": "一千八百公里",
   "subtitle_en": "Eighteen Hundred Kilometres",
-  "subtitle_cn": "萍踪侠影录：一千八百公里的冷鲜线",
+  "subtitle_cn": "一千八百公里：一千八百公里的冷鲜线",
   "position": "一个人一辆车，一个月跑六趟，家在车上",
   "genre": "公路纪实 · 中篇",
-  "scale_ref": "原题名体量约 40 万字 → 本书 2 卷 4 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 40 万字 → 本书 2 卷 4 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 40,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       104,
       72
     ],
-    "seal": "萍",
+    "seal": "路",
     "bg1": [
       18,
       22,

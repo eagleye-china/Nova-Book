@@ -1,12 +1,12 @@
 {
   "id": "book20261202_25",
-  "title": "鸳鸯刀",
-  "subtitle_en": "Two Woks, One Cleaver",
-  "subtitle_cn": "鸳鸯刀：一把刀，两口锅，三十年",
+  "title": "一刀一刀",
+  "subtitle_en": "Cut by Cut",
+  "subtitle_cn": "一刀一刀：一把刀，两口锅，三十年",
   "position": "一把菜刀切了三十年面",
   "genre": "市井烟火 · 短篇",
-  "scale_ref": "原题名体量约 4 万字 → 本书 3 卷 3 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 4 万字 → 本书 3 卷 3 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 36,
   "volumes": [
     [
@@ -45,7 +45,7 @@
       57,
       43
     ],
-    "seal": "鸳",
+    "seal": "刀",
     "bg1": [
       28,
       20,

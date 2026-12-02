@@ -1,12 +1,12 @@
 {
   "id": "book20261202_36",
-  "title": "慧剑心魔",
-  "subtitle_en": "Eight Lines at Night",
-  "subtitle_cn": "慧剑心魔：八部电话和一整夜",
+  "title": "接住",
+  "subtitle_en": "Catch",
+  "subtitle_cn": "接住：八部电话和一整夜",
   "position": "她不劝人，她只做一件事：把话接住",
   "genre": "心理援助 · 中篇",
-  "scale_ref": "原题名体量约 34 万字 → 本书 2 卷 4 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 34 万字 → 本书 2 卷 4 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 47,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       110,
       160
     ],
-    "seal": "慧",
+    "seal": "手",
     "bg1": [
       20,
       20,

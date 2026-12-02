@@ -1,12 +1,12 @@
 {
   "id": "book20261202_27",
-  "title": "七剑下天山",
+  "title": "七把扳手",
   "subtitle_en": "Seven Wrenches",
-  "subtitle_cn": "七剑下天山：七个维保工和六台电梯",
+  "subtitle_cn": "七把扳手：七个维保工和六台电梯",
   "position": "七个人，六台梯子，一次过不去的验收",
   "genre": "城市运维 · 长篇",
-  "scale_ref": "原题名体量约 60 万字 → 本书 3 卷 5 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 60 万字 → 本书 3 卷 5 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 38,
   "volumes": [
     [
@@ -45,7 +45,7 @@
       96,
       84
     ],
-    "seal": "七",
+    "seal": "梯",
     "bg1": [
       18,
       22,

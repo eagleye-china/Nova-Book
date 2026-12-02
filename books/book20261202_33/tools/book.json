@@ -1,12 +1,12 @@
 {
   "id": "book20261202_33",
-  "title": "江湖三女侠",
-  "subtitle_en": "Three Women, One Bridge",
-  "subtitle_cn": "江湖三女侠：三个人和一座桥",
+  "title": "各守一段",
+  "subtitle_en": "Each Keeps a Stretch",
+  "subtitle_cn": "各守一段：三个人和一座桥",
   "position": "三十七层上的、白车里的、水面上的，三个人各守一段",
   "genre": "三线群像 · 长篇",
-  "scale_ref": "原题名体量约 45 万字 → 本书 3 卷 5 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 45 万字 → 本书 3 卷 5 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 44,
   "volumes": [
     [
@@ -45,7 +45,7 @@
       98,
       88
     ],
-    "seal": "三",
+    "seal": "桥",
     "bg1": [
       18,
       22,

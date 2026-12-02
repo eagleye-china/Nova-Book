@@ -1,12 +1,12 @@
 {
   "id": "book20261202_38",
-  "title": "剑网尘丝",
-  "subtitle_en": "Two Hundred and Eighty Eight",
-  "subtitle_cn": "剑网尘丝：二百八十八根纤芯",
+  "title": "九微米",
+  "subtitle_en": "Nine Microns",
+  "subtitle_cn": "九微米：二百八十八根纤芯",
   "position": "一铲子下去，半座城断网，一个人蹲在路边接了九个小时",
   "genre": "通信抢修 · 中篇",
-  "scale_ref": "原题名体量约 32 万字 → 本书 2 卷 4 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 32 万字 → 本书 2 卷 4 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 49,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       100,
       76
     ],
-    "seal": "丝",
+    "seal": "芯",
     "bg1": [
       18,
       22,

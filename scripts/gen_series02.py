@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""十五部曲著书工厂（清单02）· 15 部当代长篇/中篇/短篇。
+"""长街十五部著书工厂（清单02）· 15 部当代长篇/中篇/短篇。
 
 法源链（实现见 `scripts/series_common.py`）::
 
@@ -12,7 +12,7 @@
     → images/s02-NN-MM.svg         每章一图
     → images/cover<id>.png         每部一封面
 
-清单口径：只取 `book-list002-金庸.md` 的**书名**与**体量刻度**（原书字数量级），
+清单口径：只取清单所给**题名刻度**与**体量刻度**（字数数量级）；成书一律改用原创新题名，
 人物、情节、场景、语言全部当代原创，不取材、不改编、不影射任何既有作品。
 
 运行::
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CFG = SeriesConfig(
     module="series02",
-    label="十五部曲",
+    label="长街十五部",
     series_noun="十五部书",
     list_name="清单02",
     list_path=ROOT / "list-of-books-authored" / "book-list002-金庸.md",

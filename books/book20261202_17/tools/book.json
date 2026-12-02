@@ -1,12 +1,12 @@
 {
   "id": "book20261202_17",
-  "title": "鹿鼎记",
-  "subtitle_en": "The Ledger of Luding Market",
-  "subtitle_cn": "鹿鼎记：三十六个摊位和一双手",
+  "title": "一户一户",
+  "subtitle_en": "Door by Door",
+  "subtitle_cn": "一户一户：三十六个摊位和一双手",
   "position": "一个刚入职的干事，一片要拆的市场",
   "genre": "基层纪实 · 长篇",
-  "scale_ref": "原题名体量约 120 万字 → 本书 6 卷 6 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 120 万字 → 本书 6 卷 6 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 28,
   "volumes": [
     [
@@ -57,7 +57,7 @@
       85,
       58
     ],
-    "seal": "鹿",
+    "seal": "摊",
     "bg1": [
       24,
       20,

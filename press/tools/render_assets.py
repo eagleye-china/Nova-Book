@@ -237,6 +237,10 @@ def render() -> None:
     rows, m = load_rows()
     max_han = max(r["han"] for r in rows)
     SPINES.mkdir(parents=True, exist_ok=True)
+    # 书名进入文件名：改名后旧文件必须一并退场，否则 spines/ 会残留两代书脊。
+    for stale in SPINES.glob("*"):
+        if stale.suffix in {".svg", ".png"}:
+            stale.unlink()
 
     for row in rows:
         width = width_of(row["han"], max_han)

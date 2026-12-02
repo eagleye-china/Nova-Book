@@ -1,12 +1,12 @@
 {
   "id": "book20261202_41",
-  "title": "草莽龙蛇传",
-  "subtitle_en": "Four at the Scrap Yard",
-  "subtitle_cn": "草莽龙蛇传：废品站的四个人",
+  "title": "一天三吨",
+  "subtitle_en": "Three Tonnes a Day",
+  "subtitle_cn": "一天三吨：废品站的四个人",
   "position": "一斤纸八毛，一台空调八十，四个人一天过手三吨",
   "genre": "市井群像 · 短篇",
-  "scale_ref": "原题名体量约 26 万字 → 本书 2 卷 3 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 26 万字 → 本书 2 卷 3 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 52,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       108,
       68
     ],
-    "seal": "草",
+    "seal": "秤",
     "bg1": [
       22,
       21,

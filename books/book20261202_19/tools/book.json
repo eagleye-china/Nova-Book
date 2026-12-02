@@ -1,12 +1,12 @@
 {
   "id": "book20261202_19",
-  "title": "飞狐外传",
-  "subtitle_en": "The Making of a Search Dog",
-  "subtitle_cn": "飞狐外传：一条不合格的狗",
+  "title": "一条狗的两年",
+  "subtitle_en": "Two Years of a Dog",
+  "subtitle_cn": "一条狗的两年：一条不合格的狗",
   "position": "它被淘汰过两次，才学会找人",
   "genre": "动物纪实 · 中篇",
-  "scale_ref": "原题名体量约 42 万字 → 本书 4 卷 4 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 42 万字 → 本书 4 卷 4 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 30,
   "volumes": [
     [
@@ -49,7 +49,7 @@
       90,
       60
     ],
-    "seal": "狐",
+    "seal": "犬",
     "bg1": [
       16,
       20,

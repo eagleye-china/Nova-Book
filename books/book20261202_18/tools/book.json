@@ -1,12 +1,12 @@
 {
   "id": "book20261202_18",
-  "title": "雪山飞狐",
-  "subtitle_en": "Avalanche, Twenty-Seven Minutes",
-  "subtitle_cn": "雪山飞狐：一条狗和二十七分钟",
+  "title": "二十七分钟",
+  "subtitle_en": "Twenty-Seven Minutes",
+  "subtitle_cn": "二十七分钟：一条狗和二十七分钟",
   "position": "雪面之下，只剩二十七分钟",
   "genre": "雪场救援 · 中篇",
-  "scale_ref": "原题名体量约 17 万字 → 本书 4 卷 4 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 17 万字 → 本书 4 卷 4 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 29,
   "volumes": [
     [

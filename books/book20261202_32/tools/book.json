@@ -1,12 +1,12 @@
 {
   "id": "book20261202_32",
-  "title": "冰川天女传",
-  "subtitle_en": "Eight Thousand Winters",
-  "subtitle_cn": "冰川天女传：一根断了的冰芯",
+  "title": "八千年",
+  "subtitle_en": "Eight Thousand Years",
+  "subtitle_cn": "八千年：一根断了的冰芯",
   "position": "三个人，一台钻机，一根断在深处的冰芯",
   "genre": "极地科考 · 中篇",
-  "scale_ref": "原题名体量约 40 万字 → 本书 2 卷 4 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 40 万字 → 本书 2 卷 4 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 43,
   "volumes": [
     [

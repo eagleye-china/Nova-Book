@@ -1,12 +1,12 @@
 {
   "id": "book20261202_45",
-  "title": "绝代双骄",
-  "subtitle_en": "The Two of Them",
-  "subtitle_cn": "绝代双骄：两个一模一样的人",
+  "title": "一模一样的手",
+  "subtitle_en": "The Same Hands",
+  "subtitle_cn": "一模一样的手：两个一模一样的人",
   "position": "一个在省城拿麻醉枪，一个在县城开货车，他们的手一模一样",
   "genre": "医疗题材 · 中篇",
-  "scale_ref": "原题名体量约 100 万字 → 本书 2 卷 4 章",
-  "edition": "古龙十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 100 万字 → 本书 2 卷 4 章",
+  "edition": "夜行十五部版 v1.0.0",
   "ordinal": 56,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       132,
       170
     ],
-    "seal": "双",
+    "seal": "胎",
     "bg1": [
       16,
       20,

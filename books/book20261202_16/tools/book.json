@@ -1,12 +1,12 @@
 {
   "id": "book20261202_16",
-  "title": "笑傲江湖",
-  "subtitle_en": "The Little Theatre on Lane Nine",
-  "subtitle_cn": "笑傲江湖：巷子里的小剧场",
+  "title": "包袱",
+  "subtitle_en": "The Punchline",
+  "subtitle_cn": "包袱：巷子里的小剧场",
   "position": "一百二十个座位，三代人，一块醒木",
   "genre": "曲艺传承 · 长篇",
-  "scale_ref": "原题名体量约 98 万字 → 本书 5 卷 5 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 98 万字 → 本书 5 卷 5 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 27,
   "volumes": [
     [

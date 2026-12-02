@@ -1,12 +1,12 @@
 {
   "id": "book20261202_28",
-  "title": "白发魔女传",
-  "subtitle_en": "The Woman Who Would Not Sign",
-  "subtitle_cn": "白发魔女传：一道没过的焊缝",
+  "title": "白点",
+  "subtitle_en": "The White Spot",
+  "subtitle_cn": "白点：一道没过的焊缝",
   "position": "二十六岁开始白头的女焊工，和一张她不肯签的单",
   "genre": "制造业纪实 · 长篇",
-  "scale_ref": "原题名体量约 45 万字 → 本书 3 卷 5 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 45 万字 → 本书 3 卷 5 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 39,
   "volumes": [
     [

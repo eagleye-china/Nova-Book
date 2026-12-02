@@ -1,12 +1,12 @@
 {
   "id": "book20261202_40",
-  "title": "龙虎斗京华",
-  "subtitle_en": "Two Studios on One Street",
-  "subtitle_cn": "龙虎斗京华：一条街上的两家照相馆",
+  "title": "门对门",
+  "subtitle_en": "Door Facing Door",
+  "subtitle_cn": "门对门：一条街上的两家照相馆",
   "position": "一家拍证件照，一家拍全家福，隔着一堵墙开了三十七年",
   "genre": "市井手艺 · 中篇",
-  "scale_ref": "原题名体量约 30 万字 → 本书 2 卷 4 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 30 万字 → 本书 2 卷 4 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 51,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       96,
       72
     ],
-    "seal": "京",
+    "seal": "门",
     "bg1": [
       24,
       20,

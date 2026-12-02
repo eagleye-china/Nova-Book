@@ -1,12 +1,12 @@
 {
   "id": "book20261202_51",
-  "title": "欢乐英雄",
-  "subtitle_en": "Four on the Fourth Floor",
-  "subtitle_cn": "欢乐英雄：四楼的四个人",
+  "title": "谁有钱谁先垫",
+  "subtitle_en": "Whoever Has It, Pays",
+  "subtitle_cn": "谁有钱谁先垫：四楼的四个人",
   "position": "两室一厅，四个人，一个月房租一千八，谁有钱谁先垫",
   "genre": "合租群像 · 短篇",
-  "scale_ref": "原题名体量约 60 万字 → 本书 2 卷 3 章",
-  "edition": "古龙十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 60 万字 → 本书 2 卷 3 章",
+  "edition": "夜行十五部版 v1.0.0",
   "ordinal": 62,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       118,
       62
     ],
-    "seal": "乐",
+    "seal": "租",
     "bg1": [
       24,
       21,

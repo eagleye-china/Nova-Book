@@ -1,12 +1,12 @@
 {
   "id": "book20261202_43",
-  "title": "楚留香传奇",
-  "subtitle_en": "The Night Listener",
-  "subtitle_cn": "楚留香传奇：夜里听水的人",
+  "title": "听漏",
+  "subtitle_en": "Listening for Leaks",
+  "subtitle_cn": "听漏：夜里听水的人",
   "position": "一公里管线，三处暗漏，他一夜走完",
   "genre": "城市水务 · 中篇",
-  "scale_ref": "原题名体量约 100 万字 → 本书 2 卷 5 章",
-  "edition": "古龙十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 100 万字 → 本书 2 卷 5 章",
+  "edition": "夜行十五部版 v1.0.0",
   "ordinal": 54,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       116,
       150
     ],
-    "seal": "楚",
+    "seal": "漏",
     "bg1": [
       14,
       18,

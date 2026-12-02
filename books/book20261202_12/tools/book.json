@@ -1,12 +1,12 @@
 {
   "id": "book20261202_12",
-  "title": "天龙八部",
-  "subtitle_en": "Eight Departments of the Heaven Dragon Tower",
-  "subtitle_cn": "天龙八部：一栋楼里的八种活法",
+  "title": "楼有八面",
+  "subtitle_en": "Eight Faces of One Building",
+  "subtitle_cn": "楼有八面：一栋楼里的八种活法",
   "position": "八个部门，一栋楼，一次交割",
   "genre": "都市群像 · 长篇",
-  "scale_ref": "原题名体量约 121 万字 → 本书 8 卷 8 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 121 万字 → 本书 8 卷 8 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 23,
   "volumes": [
     [
@@ -65,7 +65,7 @@
       164,
       74
     ],
-    "seal": "龙",
+    "seal": "楼",
     "bg1": [
       10,
       15,

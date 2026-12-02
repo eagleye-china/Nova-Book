@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""十五部曲 · 程序化封皮（确定性、零外部素材）。
+"""夜行十五部 · 程序化封皮（确定性、零外部素材）。
 
 一部一色系：``tools/book.json`` 的 palette 决定底与字，title 竖排为唯一主视觉，
 单字朱印落在右下。与 `plates02.py` 共用同一套色，于是封面与内页图版同源。
@@ -79,7 +79,7 @@ def build() -> Path:
     f_series = ImageFont.truetype(F_EN, 26)
     f_ord = ImageFont.truetype(F_BODY, 30)
     spaced(d, (768 - 210, 168), "NOVA  PRESS  ·  SERIES  II", f_series, (*PRIMARY, 210), 4)
-    d.text((768, 214), f"小诺（Nova）AI 出版社 · 十五部曲 · 第 {META['ordinal']} 部",
+    d.text((768, 214), f"小诺（Nova）AI 出版社 · 夜行十五部 · 第 {META['ordinal']} 部",
            font=f_ord, fill=(*TEXT, 150), anchor="mm")
 
     title = META["title"]

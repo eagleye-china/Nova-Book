@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""十五部曲 · 章节渲染器（数据法源 → Markdown → 合订本）。
+"""长街十五部 · 章节渲染器（数据法源 → Markdown → 合订本）。
 
 与既有著书工厂同一纪律：元数据单一事实源 ``tools/book.json``，章节法源
 ``tools/chapters/chNN.py``（各导出 ``CHAPTER`` dict），本渲染器把二者投影成
 章节 md、``README.md`` 与 ``articles/<id>_AllInOne.md``。**生成物禁手改**。
 
-体例（十五部曲专用）：
+体例（长街十五部专用）：
     每章 = 题图（一幅确定性矢量图版）+ 题诗（一至两节短诗）+ 正文若干节。
     图版路径 ``../../../images/s02-NN-MM.svg``，合订本改写为 ``../images/``。
 

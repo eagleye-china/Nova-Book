@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""古龙十五部著书工厂（清单04）· 15 部当代长篇/中篇/短篇。
+"""夜行十五部著书工厂（清单04）· 15 部当代长篇/中篇/短篇。
 
 法源链（实现见 `scripts/series_common.py`）::
 
@@ -12,7 +12,7 @@
     → images/s04-NN-MM.svg         每章一图
     → images/cover<id>.png         每部一封面
 
-清单口径：只取 `book-list004-古龙.md` 的**书名**与**体量刻度**（原书字数量级），
+清单口径：只取清单所给**题名刻度**与**体量刻度**（字数数量级）；成书一律改用原创新题名，
 人物、情节、场景、语言全部当代原创，不取材、不改编、不影射任何既有作品。
 
 运行::
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CFG = SeriesConfig(
     module="series04",
-    label="古龙十五部",
+    label="夜行十五部",
     series_noun="十五部书",
     list_name="清单04",
     list_path=ROOT / "list-of-books-authored" / "book-list004-古龙.md",

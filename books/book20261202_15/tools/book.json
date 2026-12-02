@@ -1,12 +1,12 @@
 {
   "id": "book20261202_15",
-  "title": "倚天屠龙记",
-  "subtitle_en": "A Record of Going Up and Going Down",
-  "subtitle_cn": "倚天屠龙记：一个上天，一个入海",
+  "title": "中间是人",
+  "subtitle_en": "In Between, People",
+  "subtitle_cn": "中间是人：一个上天，一个入海",
   "position": "两种极端，同一套常识",
   "genre": "工程纪实 · 长篇",
-  "scale_ref": "原题名体量约 96 万字 → 本书 5 卷 5 章",
-  "edition": "十五部曲版 v1.0.0",
+  "scale_ref": "题名刻度约 96 万字 → 本书 5 卷 5 章",
+  "edition": "长街十五部版 v1.0.0",
   "ordinal": 26,
   "volumes": [
     [
@@ -53,7 +53,7 @@
       198,
       216
     ],
-    "seal": "天",
+    "seal": "舱",
     "bg1": [
       10,
       12,

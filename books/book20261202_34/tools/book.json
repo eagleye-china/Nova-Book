@@ -1,12 +1,12 @@
 {
   "id": "book20261202_34",
-  "title": "侠骨丹心",
-  "subtitle_en": "Twelve Units",
-  "subtitle_cn": "侠骨丹心：一个人身上有多少血",
+  "title": "把话说完",
+  "subtitle_en": "Say It to the End",
+  "subtitle_cn": "把话说完：一个人身上有多少血",
   "position": "她做的是最难的一种谈话：把死说清楚，再问一句愿不愿意",
   "genre": "医疗人文 · 中篇",
-  "scale_ref": "原题名体量约 38 万字 → 本书 2 卷 4 章",
-  "edition": "梁羽生十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 38 万字 → 本书 2 卷 4 章",
+  "edition": "山海十五部版 v1.0.0",
   "ordinal": 45,
   "volumes": [
     [
@@ -41,7 +41,7 @@
       96,
       92
     ],
-    "seal": "心",
+    "seal": "话",
     "bg1": [
       20,
       20,

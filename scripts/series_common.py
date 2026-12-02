@@ -44,7 +44,7 @@ class SeriesConfig:
     """一个书系的全部可变口径；其余实现一律共用。"""
 
     module: str  # 包名：series02 / series03
-    label: str  # 书系自称：十五部曲
+    label: str  # 书系自称：长街十五部
     series_noun: str  # 叙述用：十五部书
     list_name: str  # 清单名：清单02
     list_path: Path  # 清单文件
@@ -105,15 +105,15 @@ def front_matter(cfg: SeriesConfig, book: dict, chapters: list[dict]) -> dict[st
             f"- 英文题名：{book['subtitle_en']}\n"
             f"- 书号：`{bid}`（本社第 {book['ordinal']} 部·{cfg.label}第 {book['seq']} 部）\n"
             f"- 体裁：{book['genre']}\n"
-            f"- 体量刻度：{book['scale_ref']}\n"
+            f"- 体量参照：{book['scale_ref']}\n"
             f"- 版次：{book['edition']}\n"
             "- 著者：小诺（Nova） · 唯一署名\n"
             "- 出版：小诺（Nova）AI 出版社\n"
             f"- 结构：{len(book['volumes'])} 卷 · {len(chapters)} 章 · 卷首六篇 · "
             f"{len(chapters)} 幅图版\n\n"
-            "**原创声明**：本书仅取清单所给书名与体量刻度，人物、情节、场景、语言"
+            "**原创声明**：本书仅取清单所给题名刻度与体量刻度，人物、情节、场景、语言"
             "全部为当代背景下的原创虚构，不取材、不改编、不影射任何既有作品，"
-            "与同名旧作无人物、情节、设定上的承袭关系。\n\n"
+            "与任何既有作品无人物、情节、设定上的承袭关系；书名为原创，不与既有作品重名。\n\n"
             f"**图版声明**：插图由 `{cfg.plates_script}` 确定性生成，"
             "纯 SVG 矢量、零外部素材、零随机数，重跑字节一致；每章一图，图侧竖排"
             "该章题诗首句，右下单字印为本书印记。\n\n"
@@ -122,8 +122,8 @@ def front_matter(cfg: SeriesConfig, book: dict, chapters: list[dict]) -> dict[st
         "00-卷首/开篇寄语.md": (
             f"# 开篇寄语 · 为什么写《{title}》\n\n"
             + (opening + "\n\n" if opening else "")
-            + f"{cfg.series_noun}共用一条纪律：只取书名与体量刻度，其余一概重写。"
-            "于是同名不是改编，而是一次同题作文——题目一样，人事全非。\n\n"
+            + f"{cfg.series_noun}共用一条纪律：只取题名刻度与体量刻度，其余一概重写。"
+            "于是书成之后既不借题，也不借名——只借一个体量的重量，人事全非。\n\n"
             "每章先给一幅图，再给一首诗，然后才是正文。图不定调，诗不解释，"
             "它们只是把这一章要说的话，先放在一个可以回看的位置上。\n"
         ),
@@ -137,7 +137,7 @@ def front_matter(cfg: SeriesConfig, book: dict, chapters: list[dict]) -> dict[st
         "00-卷首/全书纲领.md": (
             "# 全书纲领\n\n"
             f"**一句话**：{book['tagline']}\n\n"
-            f"**体量刻度**：{book['scale_ref']}。本书按此量级取 {len(book['volumes'])} 卷 "
+            f"**体量参照**：{book['scale_ref']}。本书按此量级取 {len(book['volumes'])} 卷 "
             f"{len(chapters)} 章，实际汉字数由 `scripts/wordcount.py` 实测，不预编造。\n\n"
             "## 一、卷目\n\n"
             "| 卷 | 章次 |\n| --- | --- |\n" + vol_rows + "\n\n"
@@ -301,10 +301,13 @@ def series_main(cfg: SeriesConfig, motifs: dict, render, argv: list[str] | None 
         print(f"[FAIL] 未找到任何书稿法源（{cfg.tpl_dir.name}/bNN.py）")
         return 1
     if cfg.list_path.is_file():
+        # 清单是选题史料，留原题名；成书用 `title`，此处按 `source_title` 回查，
+        # 保证「史料留痕、成品去痕」两侧各说各话而不脱钩。
         listing = cfg.list_path.read_text(encoding="utf-8")
         for book in books:
-            if f"《{book['title']}》" not in listing:
-                print(f"[FAIL] {cfg.list_name} 未收录《{book['title']}》")
+            origin = book.get("source_title", book["title"])
+            if f"《{origin}》" not in listing:
+                print(f"[FAIL] {cfg.list_name} 未收录史料题名《{origin}》（成书题名《{book['title']}》）")
                 return 1
     targets = [b for b in books if args.only in (0, b["seq"])]
     for book in targets:

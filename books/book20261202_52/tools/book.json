@@ -1,12 +1,12 @@
 {
   "id": "book20261202_52",
-  "title": "七种武器",
+  "title": "七样工具",
   "subtitle_en": "Seven Tools",
-  "subtitle_cn": "七种武器：一条街的七样工具",
+  "subtitle_cn": "七样工具：一条街的七样工具",
   "position": "七个店，七样工具，七件小事，一条街",
   "genre": "街巷七题 · 短篇集",
-  "scale_ref": "原题名体量约 50 万字 → 本书 3 卷 7 章",
-  "edition": "古龙十五部版 v1.0.0",
+  "scale_ref": "题名刻度约 50 万字 → 本书 3 卷 7 章",
+  "edition": "夜行十五部版 v1.0.0",
   "ordinal": 63,
   "volumes": [
     [
@@ -45,7 +45,7 @@
       104,
       66
     ],
-    "seal": "七",
+    "seal": "具",
     "bg1": [
       22,
       20,

@@ -1,7 +1,7 @@
 # Nova · AI 出版社 · 品牌资产包（`press/`）
 
 <!-- AUTOGEN:BASELINE:BEGIN -->
-> 账实随事实源自动派生：**六十七部 · 1,707,427 汉字 · 22 部已封版 · 45 部著述中**（`python scripts/sync_metrics.py --check` 守门，禁手改数字）。
+> 账实随事实源自动派生：**六十七部 · 1,709,456 汉字 · 22 部已封版 · 45 部著述中**（`python scripts/sync_metrics.py --check` 守门，禁手改数字）。
 > 由 CSA「建文件夹 / 出横版 PNG 与书脊套系 / 接入 about 页」明示建立；13:2x 追加 CSA 拍板《庄子》封版，全套资产按全封版重渲。
 > 本目录为出版社品牌资产的**单一收敛点**；`pyside-nova/lacks/` 下的 v1.0.0 手机版稿与 `NovaAI.png` 属史料，逐字不回改。
 <!-- AUTOGEN:BASELINE:END -->
@@ -23,14 +23,14 @@
 
 <!-- AUTOGEN:SHELF_NOTE:BEGIN -->
 **书脊厚度映射**：`w = 34 + 76 × sqrt(实测汉字 / 最大实测汉字)`，一册一厚度；
-第 02 部《大国铝基》825,392 字最厚，第 37 部《越女剑》1,993 字最薄；22 部已封版 / 45 部著述中。
+第 02 部《大国铝基》825,392 字最厚，第 37 部《一身功夫》2,023 字最薄；22 部已封版 / 45 部著述中。
 <!-- AUTOGEN:SHELF_NOTE:END -->
 
 ## 唯一事实源
 
 <!-- AUTOGEN:SOURCES:BEGIN -->
 - 书目与状态：`books/catalog.json`（67 册 / 22 `sealed`，45 部著述中）
-- 逐部实测汉字：`reports/wordcount.json` → `source_total`，合计 **1,707,427**
+- 逐部实测汉字：`reports/wordcount.json` → `source_total`，合计 **1,709,456**
 - 著作寄语：`docs/PUBLISH.md` §10.1（中英双语四句，现行）；UI 同源 `src/nova_book/studio/bridge.py`
 - 身份主色：pyside-nova `NovaTheme.primary` → `#5B6EF5`
 - 站点地址：`mkdocs.yml` → `https://eagleye-china.github.io/Nova-Book/`
