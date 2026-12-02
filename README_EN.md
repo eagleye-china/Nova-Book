@@ -34,7 +34,7 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_08 | *After the Final Chapter* | Series 01 · futures · after the final chapter | 24,108 / 20,000 | Sealed |
 | book20261202_09 | *The Author Being Written* | Series 01 · authorship · the author being written | 24,092 / 20,000 | Sealed |
 | book20261202_10 | *No Chapter Shall Repeat* | Series 01 · closing volume · no chapter shall repeat | 24,240 / 20,000 | Sealed |
-| book20261202_11 | *Zhuangzi: Twelve Plates of the Inner Chapters* | Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates | 15,331 / 15,000 | In writing |
+| book20261202_11 | *Zhuangzi: Twelve Plates of the Inner Chapters* | Illustrated · six volumes and twelve chapters · one plate per chapter · deterministic vector plates | 15,331 / 15,000 | Sealed |
 <!-- CATALOG:END -->
 
 ## Positioning

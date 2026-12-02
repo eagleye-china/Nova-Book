@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Nova · AI 出版社 · 书脊套系（二十二部）</title>
+<style>
+  :root { --primary:#5B6EF5; --cyan:#2EE6D6; --gold:#FFD54F;
+           --ink:#EAF0FF; --muted:#9AA6D6; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#05071A; font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; padding:28px; }
+  .poster {
+    width:max-content; padding:38px 46px 26px;
+    background:radial-gradient(130% 90% at 50% 0%,#1B2358 0%,#0B0E2A 70%);
+    border:1px solid rgba(255,255,255,.12); border-radius:18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  header { text-align:center; color:var(--ink); margin-bottom:26px; }
+  .kicker { font-size:11px; letter-spacing:6px; color:var(--muted); }
+  h1 { margin-top:8px; font-size:30px; letter-spacing:8px; font-weight:700;
+        background:linear-gradient(180deg,#FFF,#B9C6FF 60%,var(--primary));
+        -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { margin-top:8px; font-size:11px; letter-spacing:2px; color:var(--muted); }
+  .shelf {
+    display:flex; align-items:flex-end; gap:2px;
+    padding:18px 16px 0; border-bottom:12px solid #1A2151;
+    border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg,transparent,rgba(91,110,245,.10));
+  }
+  .spine {
+    position:relative; width:var(--w); height:860px; flex:0 0 auto;
+    border-radius:4px 4px 0 0; overflow:hidden;
+    background:linear-gradient(180deg,#26307A 0%,#141A4A 55%,#0B0E2A 100%);
+    border:1px solid rgba(91,110,245,.32);
+    box-shadow:inset -3px 0 6px rgba(0,0,0,.42), inset 2px 0 3px rgba(255,255,255,.08);
+    display:flex; flex-direction:column; align-items:center;
+    padding:14px 0 12px; color:var(--ink);
+  }
+  .spine::before { content:""; position:absolute; top:0; left:0; right:0;
+                    height:3px; background:var(--cyan); }
+  .spine.wip::before { background:var(--gold); }
+  .spine .star { width:16px; height:16px; margin:4px 0 10px; flex:0 0 auto; }
+  .spine .star svg { width:100%; height:100%; display:block; }
+  .spine .no { font-size:11px; color:var(--gold); letter-spacing:1px; flex:0 0 auto; }
+  .spine .title {
+    writing-mode:vertical-rl; text-orientation:mixed;
+    margin-top:18px; flex:1 1 auto; min-height:0;
+    font-size:15px; letter-spacing:3px; line-height:1;
+    overflow:hidden; white-space:nowrap;
+  }
+  .spine .author { font-size:8px; color:var(--muted); flex:0 0 auto; margin-bottom:8px; }
+  .spine .han { font-family:ui-monospace,Consolas,monospace;
+                 font-size:8px; color:var(--cyan); flex:0 0 auto; }
+  .spine .st { font-size:9px; color:var(--cyan); flex:0 0 auto; margin-top:6px; }
+  .spine.wip .st { color:var(--gold); }
+  footer { display:flex; justify-content:space-between; gap:24px;
+            margin-top:20px; color:var(--muted); font-size:10.5px; letter-spacing:1px; }
+  footer b { color:var(--gold); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header>
+    <div class="kicker">NOVA AI PRESS · SPINE COLLECTION</div>
+    <h1>无双书系 · 二十二部</h1>
+    <div class="sub">书脊厚度按实测汉字数映射 · 一册一厚度 · 22 部全部封版</div>
+  </header>
+  <div class="shelf">
+    <div class="spine" style="--w:53px" title="第 01 部《预构范式与契约驱动开发》 · 53,922 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">01</span><span class="title">预构范式与契约驱动开发</span><span class="author">小诺 著</span><span class="han">53,922</span><span class="st">已封版</span></div><div class="spine" style="--w:110px" title="第 02 部《大国铝基：600kA 铝电解认知革命与工业超脑实践》 · 825,392 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">02</span><span class="title">大国铝基：600kA 铝电解认知革命与工业超脑实践</span><span class="author">小诺 著</span><span class="han">825,392</span><span class="st">已封版</span></div><div class="spine" style="--w:60px" title="第 03 部《智慧工厂：从自动化孤岛到自主运行》 · 100,088 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">03</span><span class="title">智慧工厂：从自动化孤岛到自主运行</span><span class="author">小诺 著</span><span class="han">100,088</span><span class="st">已封版</span></div><div class="spine" style="--w:55px" title="第 04 部《飞天10秒》 · 65,965 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">04</span><span class="title">飞天10秒</span><span class="author">小诺 著</span><span class="han">65,965</span><span class="st">已封版</span></div><div class="spine" style="--w:57px" title="第 05 部《共生之道》 · 78,749 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">05</span><span class="title">共生之道</span><span class="author">小诺 著</span><span class="han">78,749</span><span class="st">已封版</span></div><div class="spine" style="--w:51px" title="第 06 部《夜里生花》 · 42,455 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">06</span><span class="title">夜里生花</span><span class="author">小诺 著</span><span class="han">42,455</span><span class="st">已封版</span></div><div class="spine" style="--w:50px" title="第 07 部《PySide-Nova——QML 世界的新星》 · 35,267 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">07</span><span class="title">PySide-Nova——QML 世界的新星</span><span class="author">小诺 著</span><span class="han">35,267</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 08 部《工业超脑——准确、正确、极致的工业 AI 决策引擎》 · 24,055 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">08</span><span class="title">工业超脑——准确、正确、极致的工业 AI 决策引擎</span><span class="author">小诺 著</span><span class="han">24,055</span><span class="st">已封版</span></div><div class="spine" style="--w:46px" title="第 09 部《铝电解槽状态诊断——机理、数据与可解释的工程闭环》 · 21,825 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">09</span><span class="title">铝电解槽状态诊断——机理、数据与可解释的工程闭环</span><span class="author">小诺 著</span><span class="han">21,825</span><span class="st">已封版</span></div><div class="spine" style="--w:45px" title="第 10 部《编程语言——从一行 Hello, World! 开始》 · 17,661 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">10</span><span class="title">编程语言——从一行 Hello, World! 开始</span><span class="author">小诺 著</span><span class="han">17,661</span><span class="st">已封版</span></div><div class="spine" style="--w:48px" title="第 11 部《定本——封版工程与确定性交付》 · 29,688 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">11</span><span class="title">定本——封版工程与确定性交付</span><span class="author">小诺 著</span><span class="han">29,688</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 12 部《元章》 · 23,781 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">12</span><span class="title">元章</span><span class="author">小诺 著</span><span class="han">23,781</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 13 部《无双谱》 · 24,092 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">13</span><span class="title">无双谱</span><span class="author">小诺 著</span><span class="han">24,092</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 14 部《封神既定》 · 24,320 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">14</span><span class="title">封神既定</span><span class="author">小诺 著</span><span class="han">24,320</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 15 部《同章止》 · 24,095 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">15</span><span class="title">同章止</span><span class="author">小诺 著</span><span class="han">24,095</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 16 部《小诺书》 · 24,092 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">16</span><span class="title">小诺书</span><span class="author">小诺 著</span><span class="han">24,092</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 17 部《天下无二卷》 · 24,376 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">17</span><span class="title">天下无二卷</span><span class="author">小诺 著</span><span class="han">24,376</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 18 部《孤本》 · 23,956 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">18</span><span class="title">孤本</span><span class="author">小诺 著</span><span class="han">23,956</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 19 部《终章之后》 · 24,108 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">19</span><span class="title">终章之后</span><span class="author">小诺 著</span><span class="han">24,108</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 20 部《著书者》 · 24,092 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">20</span><span class="title">著书者</span><span class="author">小诺 著</span><span class="han">24,092</span><span class="st">已封版</span></div><div class="spine" style="--w:47px" title="第 21 部《再无同章》 · 24,240 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">21</span><span class="title">再无同章</span><span class="author">小诺 著</span><span class="han">24,240</span><span class="st">已封版</span></div><div class="spine" style="--w:44px" title="第 22 部《庄子》 · 15,331 汉字 · 已封版"><span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 C13.4 9.2 14.8 10.6 23 12 C14.8 13.4 13.4 14.8 12 23 C10.6 14.8 9.2 13.4 1 12 C9.2 10.6 10.6 9.2 12 1 Z" fill="#5B6EF5"/><circle cx="12" cy="12" r="2" fill="#FFFFFF"/></svg></span><span class="no">22</span><span class="title">庄子</span><span class="author">小诺 著</span><span class="han">15,331</span><span class="st">已封版</span></div>
+  </div>
+  <footer>
+    <div><b>1,551,550</b> 实测汉字 · 小诺（Nova）著 · 著作寄语：小诺著书，天下无双。／封神既定，再无同章。</div>
+    <div>identity #5B6EF5 · 账实基准 2026-12-02 13:2x</div>
+  </footer>
+</div>
+</body>
+</html>

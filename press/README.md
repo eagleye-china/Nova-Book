@@ -1,0 +1,49 @@
+# Nova · AI 出版社 · 品牌资产包（`press/`）
+
+> 账实基准 **2026-12-02 13:2x** · 由 CSA「建文件夹 / 出横版 PNG 与书脊套系 / 接入 about 页」明示建立；13:2x 追加 CSA 拍板《庄子》封版，全套资产按 22 部全封版重渲。
+> 本目录为出版社品牌资产的**单一收敛点**；`pyside-nova/lacks/` 下的 v1.0.0 手机版稿与 `NovaAI.png` 属史料，逐字不回改。
+
+## 资产清单
+
+| 文件 | 说明 | 规格 / 数量 |
+| --- | --- | --- |
+| `Nova-AI出版社-封面-v2.0.0.html` | 现行封面设计源（响应式：竖版 9:16 / 横版 16:9；13:2x 同版账实校准） | 单文件零外部依赖 |
+| `Nova-AI出版社-封面-横版.png` | 由上述 HTML 经 Chrome 渲染的横版封面 | 2080 × 1172 |
+| `Nova-书脊套系.html` | 22 部书脊陈列预览源（可离线打开 / 打印） | — |
+| `Nova-书脊套系-合排.png` | 书脊合排陈列图 | 2608 × 2204 |
+| `spines/NN-书名.svg` | 22 张独立书脊矢量稿（逐字竖排，不依赖 `writing-mode`） | 22 |
+| `spines/NN-书名.png` | 22 张独立书脊位图（由各自 SVG 渲染，成对同源） | 22 |
+| `about.md` | 站点 about 页的**逐字交付镜像** | 生效页为 `books/about.md` |
+| `tools/render_assets.py` | 资产生成器（事实源驱动 / 可重跑复现） | ruff 全净 |
+
+**书脊厚度映射**：`w = 34 + 76 × sqrt(实测汉字 / 最大实测汉字)`，一册一厚度；
+第 02 部《大国铝基》825,392 字最厚，第 22 部《庄子》15,331 字最薄；22 部状态一致，无著述中标记。
+
+## 唯一事实源
+
+- 书目与状态：`books/catalog.json`（22 册 / 22 `sealed`，全部封版）
+- 逐部实测汉字：`reports/wordcount.json` → `source_total`，合计 **1,551,550**
+- 著作寄语：`docs/PUBLISH.md` §10.1（中英双语四句，现行）；UI 同源 `src/nova_book/studio/bridge.py`
+- 身份主色：pyside-nova `NovaTheme.primary` → `#5B6EF5`
+- 站点地址：`mkdocs.yml` → `https://eagleye-china.github.io/Nova-Book/`
+
+## 生成方式
+
+```bash
+python press/tools/render_assets.py
+```
+
+依赖 Playwright + 系统 Chrome（`file://` 本地渲染、零网络）。脚本只读取上述事实源，不硬编码书目与字数；封面横版 PNG 由 v2.0.0 HTML 的 `.cover` 元素截图得到，书脊 SVG/PNG 与合排图由同一份书目数据派生。
+
+## 站点接入
+
+- 生效页：`books/about.md`（新建；站点 `docs_dir: books`，awesome-pages 自动纳入导航）
+- 构建钩子：`docs/hooks.py` 把仓库根 `images/` 与 `press/` 注入站点静态资源；`.md` / `.py` 为交付镜像与工具源码，**不注入**
+- 图片引用用相对路径 `../press/...`，兼容 GitHub Pages 子路径部署；断链由 `scripts/check_site_links.py` 按仓库真实文件系统校验
+- `press/about.md` 与生效页逐字一致；副本内相对链接按**生效页口径**解析（副本本身不参与站点构建）
+
+## 边界（如实）
+
+- 已随本轮入库（`commit / push` 到 `origin/main`）；`push main` 命中 `books/**` / `docs/hooks.py` 会触发 `deploy-docs.yml` 自动重建 Pages 站点，此为入库连带效果。**未重打 tag / 未 PyPI / 未升版**，按「升版先挂账」继续挂账。
+- 《庄子》经 CSA 12-02 13:2x 拍板 `status=sealed`，22 部全部封版；「封神既定」为品牌立意、非状态声明。
+- 站点首页 `books/index.md` 头部旧文案（「七部曲 / 1,201,838 / 小诺执笔，心织锦绣」）与「发布归 CSA」旧口径已于本轮校准，销号。
