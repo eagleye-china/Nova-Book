@@ -129,7 +129,7 @@ Item {
 
                 Repeater {
                     model: [
-                        { "k": "汉字总数", "v": studio.metrics.totalHan.toLocaleString(), "d": "各书实测合计", "c": StudioTheme.brand },
+                        { "k": "汉字总数", "v": studio.metrics.totalHanText, "d": "各书实测合计", "c": StudioTheme.brand },
                         { "k": "达标书数", "v": studio.metrics.reached + "/" + studio.metrics.bookCount, "d": "目标字数硬门禁", "c": NovaTheme.positive },
                         { "k": "合订本一致", "v": studio.metrics.mergedOk + "/" + studio.metrics.bookCount, "d": "与分卷源零漂移", "c": NovaTheme.info },
                         { "k": "账本缺口", "v": studio.metrics.gap.toLocaleString(), "d": "账实一致为 0", "c": NovaTheme.warning }

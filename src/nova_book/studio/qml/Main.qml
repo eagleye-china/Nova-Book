@@ -488,36 +488,70 @@ ApplicationWindow {
                         spacing: NovaTheme.spacingM
                         ColumnLayout {
                             Layout.fillWidth: true
+                            // 允许被压缩：否则两个 Text 的 implicitWidth 会顶成 minimumWidth，
+                            // 把右侧横幅压到 242px（两翼 elide 截断的直接原因）。
+                            Layout.minimumWidth: 0
                             spacing: 2
                             Text {
                                 Layout.fillWidth: true
+                                Layout.minimumWidth: 0
                                 text: win.navItems[win.navIndex].name + "  ·  " + win.navItems[win.navIndex].sub
                                 font.family: NovaTheme.fontFamily
                                 font.pixelSize: NovaTheme.fontL
                                 font.bold: true
                                 color: StudioTheme.textColor
+                                elide: Text.ElideRight
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: "真实账本 · 真实门禁 · 零编造 · 零发布动作（发布归 CSA）"
+                                Layout.minimumWidth: 0
+                                text: "真实账本 · 真实门禁 · 零编造 · 零发布动作"
                                 font.family: NovaTheme.fontFamily
                                 font.pixelSize: NovaTheme.fontXS
                                 color: StudioTheme.textMuted
+                                elide: Text.ElideRight
                             }
                         }
-                        // 工作室徽标横幅（CSA 12-01 现行）：直接用库组件 NovaBanner，
-                        // 三槽横排「小诺出马 | 工作室徽标 | 翰墨生花」；库组件 tint 未绑
-                        // Rectangle.color，此处实例层显式覆写背景 / 描边，不改库组件任何 API。
+                        // 工作室徽标横幅（CSA 12-01 现行；12-02 14:5x 版面修正）：直接用库组件
+                        // NovaBanner，三槽横排「小诺著书，天下无双。| 徽标 | 封神既定，再无同章。」。
+                        // 库组件三槽是 Row + 内容宽自适应，300px 时 body 槽算出负宽 → 文字挤叠；
+                        // 现按「字号降一档 + 两翼定宽 elide + 宽度 330」保证三段互不侵占。
+                        // 背景：品牌三色水平渐变 + 胶囊圆角 + 品牌描边（Rectangle 派生，
+                        // 实例层覆写 gradient / radius / border，不改库组件任何 API）。
                         NovaBanner {
                             objectName: "studioMottoBanner"
                             Layout.alignment: Qt.AlignVCenter
-                            Layout.preferredWidth: 300
+                            Layout.preferredWidth: 340
+                            Layout.minimumWidth: 340
                             dense: true
                             rounded: true
                             inlineActions: true
-                            color: Qt.rgba(StudioTheme.brand.r, StudioTheme.brand.g, StudioTheme.brand.b, 0.12)
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop {
+                                    position: 0.0
+                                    color: Qt.rgba(StudioTheme.brandTop.r, StudioTheme.brandTop.g,
+                                                   StudioTheme.brandTop.b,
+                                                   StudioTheme.isDark ? 0.34 : 0.14)
+                                }
+                                GradientStop {
+                                    position: 0.52
+                                    color: Qt.rgba(StudioTheme.brandB.r, StudioTheme.brandB.g,
+                                                   StudioTheme.brandB.b,
+                                                   StudioTheme.isDark ? 0.20 : 0.10)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: Qt.rgba(StudioTheme.brand.r, StudioTheme.brand.g,
+                                                   StudioTheme.brand.b,
+                                                   StudioTheme.isDark ? 0.34 : 0.14)
+                                }
+                            }
+                            radius: height / 2
                             border.width: 1
-                            border.color: Qt.rgba(StudioTheme.brand.r, StudioTheme.brand.g, StudioTheme.brand.b, 0.38)
+                            border.color: Qt.rgba(StudioTheme.brand.r, StudioTheme.brand.g,
+                                                  StudioTheme.brand.b,
+                                                  StudioTheme.isDark ? 0.52 : 0.30)
                             a11yLabel: "工作室徽标 · " + studio.manifest.motto
 
                             // avatar 槽（左）：徽标语前半，唯一事实源按空格拆分、QML 零硬编码
@@ -525,10 +559,11 @@ ApplicationWindow {
                                 width: implicitWidth
                                 text: String(studio.manifest.motto).split(" ")[0]
                                 font.family: NovaTheme.fontFamily
-                                font.pixelSize: NovaTheme.fontM
+                                font.pixelSize: NovaTheme.fontXS
                                 font.weight: Font.Medium
                                 color: StudioTheme.textColor
                                 verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
                             }
 
                             // content 槽（中）：工作室徽标图（新星启卷主徽标，qrc 承载，坑位 85）
@@ -536,14 +571,15 @@ ApplicationWindow {
                             // 用 anchors 定位，故外包 Item 撑满宽度、Image 在内部居中。
                             Item {
                                 width: parent.width
-                                height: 30
+                                height: 24
                                 Image {
                                     anchors.centerIn: parent
-                                    width: 30
-                                    height: 30
+                                    width: 22
+                                    height: 22
                                     source: StudioTheme.logo
-                                    sourceSize.width: 60
-                                    sourceSize.height: 60
+                                    sourceSize.width: 44
+                                    sourceSize.height: 44
+                                    opacity: 0.96
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true
                                     mipmap: true
@@ -555,15 +591,16 @@ ApplicationWindow {
                                 width: implicitWidth
                                 text: String(studio.manifest.motto).split(" ")[1]
                                 font.family: NovaTheme.fontFamily
-                                font.pixelSize: NovaTheme.fontM
+                                font.pixelSize: NovaTheme.fontXS
                                 font.weight: Font.Medium
                                 color: StudioTheme.textColor
                                 verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
                             }
                         }
                     }
                     NovaChip {
-                        text: "藏书 " + studio.metrics.bookCount + " 部 · " + studio.metrics.totalHan.toLocaleString() + " 汉字"
+                        text: "藏书 " + studio.metrics.bookCount + " 部 · " + studio.metrics.totalHanText + " 汉字"
                         outlined: true
                         dense: true
                         tint: StudioTheme.brand

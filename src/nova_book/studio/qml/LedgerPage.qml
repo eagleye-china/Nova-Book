@@ -33,7 +33,7 @@ Item {
         lines.push("")
         lines.push("| 指标 | 数值 |")
         lines.push("| --- | --- |")
-        lines.push("| 合计汉字 | " + studio.metrics.totalHan.toLocaleString() + " |")
+        lines.push("| 合计汉字 | " + studio.metrics.totalHanText + " |")
         lines.push("| 合计目标 | " + studio.metrics.totalTarget.toLocaleString() + " |")
         lines.push("| 整体达成率 | " + studio.metrics.ratio + "% |")
         lines.push("| 达标书数 | " + studio.metrics.reached + "/" + studio.metrics.bookCount + " |")

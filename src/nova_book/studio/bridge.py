@@ -378,6 +378,9 @@ class StudioBridge:
         merged_ok = sum(1 for b in self.books if b["mergedHan"] == b["han"] and b["han"] > 0)
         return {
             "totalHan": total,
+            # 供 UI 直接展示：QML 里 int 会退化成 double，`toLocaleString()` 输出
+            # `1.55155e+06`（顶栏藏书胶囊实测），千分位改由 Python 侧定型。
+            "totalHanText": f"{total:,}",
             "totalTarget": target,
             "reached": reached,
             "bookCount": len(self.books),

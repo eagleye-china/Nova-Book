@@ -145,7 +145,7 @@ Item {
                        + (b.mergedHan === b.han ? "一致" : "待校准") + " | "
                        + (b.reached ? "达标" : "未达标") + " |\n")
         }
-        lines.push("\n合计 **" + studio.metrics.totalHan.toLocaleString() + "** 汉字 · 达标 "
+        lines.push("\n合计 **" + studio.metrics.totalHanText + "** 汉字 · 达标 "
                    + studio.metrics.reached + "/" + studio.metrics.bookCount
                    + " · 合订本一致 " + studio.metrics.mergedOk + "/" + studio.metrics.bookCount
                    + " · 账本缺口 **" + studio.metrics.gap + "**。\n\n")
