@@ -1,13 +1,13 @@
 {
   "schema": "nova-gallery-b-plan/1",
-  "source": "nova-api-1.16.0.json",
-  "fingerprint": "d7a35b44aabff803",
+  "source": "nova-api-1.17.0.json",
+  "fingerprint": "4c72a4ba13283ed3",
   "size": [
     640,
     360
   ],
-  "total_types": 157,
-  "planned": 140,
+  "total_types": 168,
+  "planned": 151,
   "skipped_singleton": 17,
   "entries": [
     {
@@ -760,6 +760,27 @@
       ]
     },
     {
+      "type": "Nova.Controls.NovaAudio",
+      "name": "NovaAudio",
+      "module": "Nova.Controls",
+      "a11y": "semantic",
+      "status": "planned",
+      "props": [
+        {
+          "name": "disable",
+          "value": "true"
+        },
+        {
+          "name": "a11yLabel",
+          "value": "\"示例\""
+        },
+        {
+          "name": "autoPlay",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "type": "Nova.Controls.NovaAvatar",
       "name": "NovaAvatar",
       "module": "Nova.Controls",
@@ -1160,6 +1181,27 @@
       ]
     },
     {
+      "type": "Nova.Controls.NovaCircularProgress",
+      "name": "NovaCircularProgress",
+      "module": "Nova.Controls",
+      "a11y": "semantic",
+      "status": "planned",
+      "props": [
+        {
+          "name": "size",
+          "value": "0.5"
+        },
+        {
+          "name": "rounded",
+          "value": "true"
+        },
+        {
+          "name": "disable",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "type": "Nova.Controls.NovaCol",
       "name": "NovaCol",
       "module": "Nova.Controls",
@@ -1197,6 +1239,27 @@
         },
         {
           "name": "readonly",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "Nova.Controls.NovaContextMenu",
+      "name": "NovaContextMenu",
+      "module": "Nova.Controls",
+      "a11y": "semantic",
+      "status": "planned",
+      "props": [
+        {
+          "name": "disable",
+          "value": "true"
+        },
+        {
+          "name": "a11yLabel",
+          "value": "\"示例\""
+        },
+        {
+          "name": "fit",
           "value": "true"
         }
       ]
@@ -1240,6 +1303,27 @@
         {
           "name": "tint",
           "value": "NovaTheme.primary"
+        }
+      ]
+    },
+    {
+      "type": "Nova.Controls.NovaDateTime",
+      "name": "NovaDateTime",
+      "module": "Nova.Controls",
+      "a11y": "interactive",
+      "status": "planned",
+      "props": [
+        {
+          "name": "disable",
+          "value": "true"
+        },
+        {
+          "name": "readonly",
+          "value": "true"
+        },
+        {
+          "name": "a11yLabel",
+          "value": "\"示例\""
         }
       ]
     },
@@ -1391,6 +1475,27 @@
       ]
     },
     {
+      "type": "Nova.Controls.NovaFile",
+      "name": "NovaFile",
+      "module": "Nova.Controls",
+      "a11y": "interactive",
+      "status": "planned",
+      "props": [
+        {
+          "name": "label",
+          "value": "\"标签\""
+        },
+        {
+          "name": "dense",
+          "value": "true"
+        },
+        {
+          "name": "disable",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "type": "Nova.Controls.NovaFooter",
       "name": "NovaFooter",
       "module": "Nova.Controls",
@@ -1429,6 +1534,27 @@
         {
           "name": "greedy",
           "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "Nova.Controls.NovaGrid",
+      "name": "NovaGrid",
+      "module": "Nova.Controls",
+      "a11y": "decorative",
+      "status": "planned",
+      "props": [
+        {
+          "name": "autoFlow",
+          "value": "true"
+        },
+        {
+          "name": "columns",
+          "value": "1"
+        },
+        {
+          "name": "gutter",
+          "value": "0.5"
         }
       ]
     },
@@ -1816,6 +1942,23 @@
       ]
     },
     {
+      "type": "Nova.Controls.NovaPageContainer",
+      "name": "NovaPageContainer",
+      "module": "Nova.Controls",
+      "a11y": "decorative",
+      "status": "planned",
+      "props": [
+        {
+          "name": "clipContent",
+          "value": "true"
+        },
+        {
+          "name": "padding",
+          "value": "1"
+        }
+      ]
+    },
+    {
       "type": "Nova.Controls.NovaPageScroller",
       "name": "NovaPageScroller",
       "module": "Nova.Controls",
@@ -1875,6 +2018,27 @@
       ]
     },
     {
+      "type": "Nova.Controls.NovaPanel",
+      "name": "NovaPanel",
+      "module": "Nova.Controls",
+      "a11y": "decorative",
+      "status": "planned",
+      "props": [
+        {
+          "name": "title",
+          "value": "\"标题\""
+        },
+        {
+          "name": "bordered",
+          "value": "true"
+        },
+        {
+          "name": "borderColor",
+          "value": "NovaTheme.primary"
+        }
+      ]
+    },
+    {
       "type": "Nova.Controls.NovaParallax",
       "name": "NovaParallax",
       "module": "Nova.Controls",
@@ -1892,6 +2056,27 @@
         {
           "name": "speed",
           "value": "0.5"
+        }
+      ]
+    },
+    {
+      "type": "Nova.Controls.NovaPopover",
+      "name": "NovaPopover",
+      "module": "Nova.Controls",
+      "a11y": "semantic",
+      "status": "planned",
+      "props": [
+        {
+          "name": "disable",
+          "value": "true"
+        },
+        {
+          "name": "modelValue",
+          "value": "true"
+        },
+        {
+          "name": "tint",
+          "value": "NovaTheme.primary"
         }
       ]
     },
@@ -2115,6 +2300,27 @@
         {
           "name": "scrollEvent",
           "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "Nova.Controls.NovaSection",
+      "name": "NovaSection",
+      "module": "Nova.Controls",
+      "a11y": "decorative",
+      "status": "planned",
+      "props": [
+        {
+          "name": "title",
+          "value": "\"标题\""
+        },
+        {
+          "name": "dividerColor",
+          "value": "NovaTheme.primary"
+        },
+        {
+          "name": "padding",
+          "value": "1"
         }
       ]
     },
@@ -2719,6 +2925,27 @@
         },
         {
           "name": "defaultExpandAll",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "Nova.Controls.NovaUploader",
+      "name": "NovaUploader",
+      "module": "Nova.Controls",
+      "a11y": "interactive",
+      "status": "planned",
+      "props": [
+        {
+          "name": "label",
+          "value": "\"标签\""
+        },
+        {
+          "name": "bordered",
+          "value": "true"
+        },
+        {
+          "name": "disable",
           "value": "true"
         }
       ]
