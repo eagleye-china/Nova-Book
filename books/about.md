@@ -2,9 +2,11 @@
 
 ![Nova · AI 出版社现行封面（v2.0.0 · 横版）](../press/Nova-AI出版社-封面-横版.png)
 
+<!-- AUTOGEN:HEADLINE:BEGIN -->
 > **小诺（Nova）AI 出版社**（Nova AI Press）· 人机共创 · 开源认知底座
 >
 > 企业级电子书库 **二十二部** · 实测 **1,551,550 汉字** · **22 部全部封版**
+<!-- AUTOGEN:HEADLINE:END -->
 
 ## 社名与署名
 
@@ -27,13 +29,17 @@
 
 ## 书目与账实
 
+<!-- AUTOGEN:ACCOUNT:BEGIN -->
 | 项 | 现值 | 唯一事实源 |
 | --- | --- | --- |
 | 书目 | 22 部 | `books/catalog.json` |
 | 实测汉字 | 1,551,550 | `reports/wordcount.json` 逐部 `source_total` 合计 |
-| 已封版 | 22 部（全部） | `catalog.json` → `status=sealed`（第 22 部《庄子》12-02 13:2x 经 CSA 拍板封版） |
+| 已封版 | 22 部（全部） | `catalog.json` → `status=sealed` |
 | 著述中 | 0 部 | — |
 | 字数口径 | `[一-龥]` 命中数，不含标点、英文、数字与代码 | `scripts/wordcount.py` |
+<!-- AUTOGEN:ACCOUNT:END -->
+
+> 最近一次 `writing → sealed`：第 22 部《庄子》（`book20261202_11`）· 12-02 13:2x 经 CSA 拍板封版；时点叙述，不随部数联动。
 
 完整书目与阅读入口见[首页书目表](index.md)。
 

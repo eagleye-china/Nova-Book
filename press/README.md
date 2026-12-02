@@ -1,10 +1,14 @@
 # Nova · AI 出版社 · 品牌资产包（`press/`）
 
-> 账实基准 **2026-12-02 13:2x** · 由 CSA「建文件夹 / 出横版 PNG 与书脊套系 / 接入 about 页」明示建立；13:2x 追加 CSA 拍板《庄子》封版，全套资产按 22 部全封版重渲。
+<!-- AUTOGEN:BASELINE:BEGIN -->
+> 账实随事实源自动派生：**二十二部 · 1,551,550 汉字 · 22 部全部封版**（`python scripts/sync_metrics.py --check` 守门，禁手改数字）。
+> 由 CSA「建文件夹 / 出横版 PNG 与书脊套系 / 接入 about 页」明示建立；13:2x 追加 CSA 拍板《庄子》封版，全套资产按全封版重渲。
 > 本目录为出版社品牌资产的**单一收敛点**；`pyside-nova/lacks/` 下的 v1.0.0 手机版稿与 `NovaAI.png` 属史料，逐字不回改。
+<!-- AUTOGEN:BASELINE:END -->
 
 ## 资产清单
 
+<!-- AUTOGEN:ASSET_ROWS:BEGIN -->
 | 文件 | 说明 | 规格 / 数量 |
 | --- | --- | --- |
 | `Nova-AI出版社-封面-v2.0.0.html` | 现行封面设计源（响应式：竖版 9:16 / 横版 16:9；13:2x 同版账实校准） | 单文件零外部依赖 |
@@ -15,25 +19,35 @@
 | `spines/NN-书名.png` | 22 张独立书脊位图（由各自 SVG 渲染，成对同源） | 22 |
 | `about.md` | 站点 about 页的**逐字交付镜像** | 生效页为 `books/about.md` |
 | `tools/render_assets.py` | 资产生成器（事实源驱动 / 可重跑复现） | ruff 全净 |
+<!-- AUTOGEN:ASSET_ROWS:END -->
 
+<!-- AUTOGEN:SHELF_NOTE:BEGIN -->
 **书脊厚度映射**：`w = 34 + 76 × sqrt(实测汉字 / 最大实测汉字)`，一册一厚度；
-第 02 部《大国铝基》825,392 字最厚，第 22 部《庄子》15,331 字最薄；22 部状态一致，无著述中标记。
+第 02 部《大国铝基》825,392 字最厚，第 22 部《庄子》15,331 字最薄；22 部全部封版。
+<!-- AUTOGEN:SHELF_NOTE:END -->
 
 ## 唯一事实源
 
+<!-- AUTOGEN:SOURCES:BEGIN -->
 - 书目与状态：`books/catalog.json`（22 册 / 22 `sealed`，全部封版）
 - 逐部实测汉字：`reports/wordcount.json` → `source_total`，合计 **1,551,550**
 - 著作寄语：`docs/PUBLISH.md` §10.1（中英双语四句，现行）；UI 同源 `src/nova_book/studio/bridge.py`
 - 身份主色：pyside-nova `NovaTheme.primary` → `#5B6EF5`
 - 站点地址：`mkdocs.yml` → `https://eagleye-china.github.io/Nova-Book/`
+<!-- AUTOGEN:SOURCES:END -->
 
 ## 生成方式
 
 ```bash
-python press/tools/render_assets.py
+python scripts/sync_metrics.py             # 口径同步（幂等）
+python scripts/sync_metrics.py --check     # 漂移校验（门禁，应并入周巡）
+python press/tools/render_assets.py        # 出图（内部先跑一次 sync）
 ```
 
-依赖 Playwright + 系统 Chrome（`file://` 本地渲染、零网络）。脚本只读取上述事实源，不硬编码书目与字数；封面横版 PNG 由 v2.0.0 HTML 的 `.cover` 元素截图得到，书脊 SVG/PNG 与合排图由同一份书目数据派生。
+依赖 Playwright + 系统 Chrome（`file://` 本地渲染、零网络）。脚本只读事实源，不硬编码书目与字数：
+封面、书脊、站点首页、about、`mkdocs.yml`、本 README 里的**部数 / 总汉字 / 封版状态**统一由
+`scripts/nova_metrics.py` 派生，改 `catalog.json` 或重跑 `wordcount.py` 后跑一次即全链更新。
+`<!-- AUTOGEN:* -->` 区内禁手改（区外史料叙述不受影响）。
 
 ## 站点接入
 

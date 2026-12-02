@@ -14,15 +14,22 @@
 
 from __future__ import annotations
 
-import json
 import math
 import re
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import nova_metrics as nm  # noqa: E402
+import sync_metrics  # noqa: E402
+
 PRESS = ROOT / "press"
 SPINES = PRESS / "spines"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -36,21 +43,20 @@ SPINE_H = 860
 FONT = '"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif'
 
 
-def load_rows() -> list[dict]:
-    cat = json.loads((ROOT / "books/catalog.json").read_text(encoding="utf-8"))
-    wc = json.loads((ROOT / "reports/wordcount.json").read_text(encoding="utf-8"))
-    rows = []
-    for no, book in enumerate(cat["books"], 1):
-        rows.append(
-            {
-                "no": no,
-                "id": book["id"],
-                "title": book["title_zh"],
-                "han": wc[book["id"]]["source_total"],
-                "status": book["status"],
-            }
-        )
-    return rows
+def load_rows() -> tuple[list[dict], nm.Metrics]:
+    """书目 / 字数 / 状态一律经 scripts/nova_metrics.py 派生，本脚本不读原始 JSON。"""
+    metrics = nm.load()
+    rows = [
+        {
+            "no": b.no,
+            "id": b.book_id,
+            "title": b.title,
+            "han": b.han,
+            "status": b.status,
+        }
+        for b in metrics.books
+    ]
+    return rows, metrics
 
 
 def width_of(han: int, max_han: int) -> int:
@@ -120,7 +126,7 @@ def spine_svg(row: dict, width: int) -> str:
     return "\n".join(out)
 
 
-def shelf_html(rows: list[dict], max_han: int) -> str:
+def shelf_html(rows: list[dict], max_han: int, m: nm.Metrics) -> str:
     items = []
     for row in rows:
         width = width_of(row["han"], max_han)
@@ -144,18 +150,12 @@ def shelf_html(rows: list[dict], max_han: int) -> str:
             f'<span class="st">{state}</span>'
             "</div>"
         )
-    total = sum(r["han"] for r in rows)
-    sealed = sum(1 for r in rows if r["status"] == "sealed")
-    wip_n = len(rows) - sealed
-    status_note = (
-        f"{sealed} 部全部封版" if not wip_n
-        else f"{sealed} 部已封版 / {wip_n} 部著述中"
-    )
+    status_note = m.status_note
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Nova · AI 出版社 · 书脊套系（二十二部）</title>
+<title>Nova · AI 出版社 · 书脊套系（{m.cn_count}部）</title>
 <style>
   :root {{ --primary:{PRIMARY}; --cyan:{CYAN}; --gold:{GOLD};
            --ink:{INK}; --muted:{MUTED}; }}
@@ -214,15 +214,15 @@ def shelf_html(rows: list[dict], max_han: int) -> str:
 <div class="poster">
   <header>
     <div class="kicker">NOVA AI PRESS · SPINE COLLECTION</div>
-    <h1>无双书系 · 二十二部</h1>
+    <h1>无双书系 · {m.cn_count}部</h1>
     <div class="sub">书脊厚度按实测汉字数映射 · 一册一厚度 · {status_note}</div>
   </header>
   <div class="shelf">
     {''.join(items)}
   </div>
   <footer>
-    <div><b>{total:,}</b> 实测汉字 · 小诺（Nova）著 · 著作寄语：小诺著书，天下无双。／封神既定，再无同章。</div>
-    <div>identity {PRIMARY} · 账实基准 2026-12-02 13:2x</div>
+    <div><b>{m.total:,}</b> 实测汉字 · 小诺（Nova）著 · 著作寄语：小诺著书，天下无双。／封神既定，再无同章。</div>
+    <div>identity {PRIMARY} · 口径随事实源自动派生</div>
   </footer>
 </div>
 </body>
@@ -231,7 +231,10 @@ def shelf_html(rows: list[dict], max_han: int) -> str:
 
 
 def render() -> None:
-    rows = load_rows()
+    # 先同步展示面（封面 HTML / about / README / site_description），再出图，避免图与文案脱节
+    if sync_metrics.main([]) != 0:
+        raise SystemExit("[err] 展示面口径同步失败")
+    rows, m = load_rows()
     max_han = max(r["han"] for r in rows)
     SPINES.mkdir(parents=True, exist_ok=True)
 
@@ -242,7 +245,7 @@ def render() -> None:
         )
 
     shelf_path = PRESS / "Nova-书脊套系.html"
-    shelf_path.write_text(shelf_html(rows, max_han), encoding="utf-8")
+    shelf_path.write_text(shelf_html(rows, max_han, m), encoding="utf-8")
 
     cover_html = PRESS / "Nova-AI出版社-封面-v2.0.0.html"
     wide_png = PRESS / "Nova-AI出版社-封面-横版.png"
@@ -285,11 +288,11 @@ def render() -> None:
             svgs.nth(i).screenshot(path=str(SPINES / f"{safe_name(row)}.png"))
         browser.close()
 
-    print(f"[ok] 书目 {len(rows)} 部 / 合计 {sum(r['han'] for r in rows):,} 汉字")
+    print(f"[ok] 书目 {m.count} 部 / 合计 {m.total:,} 汉字 · {m.status_plain}")
     print(f"[ok] 横版封面 -> {wide_png.name}")
     print(f"[ok] 书脊合排 -> {shelf_png.name}")
     print(f"[ok] 独立书脊 -> spines/ {len(rows)} SVG + {len(rows)} PNG")
-    print("[ok] 事实源：books/catalog.json + reports/wordcount.json")
+    print("[ok] 事实源：books/catalog.json + reports/wordcount.json（经 scripts/nova_metrics.py）")
 
 
 if __name__ == "__main__":
