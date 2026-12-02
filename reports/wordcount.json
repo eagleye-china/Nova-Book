@@ -2978,7 +2978,7 @@
   },
   "book20261202_27": {
     "target": 3400,
-    "source_total": 4506,
+    "source_total": 4511,
     "source_file_count": 11,
     "gap": 0,
     "reached": true,
@@ -3017,20 +3017,20 @@
       },
       {
         "path": "books/book20261202_27/02-卷二_井道/第03章_二卷夜里两点.md",
-        "han": 568
+        "han": 572
       },
       {
         "path": "books/book20261202_27/03-卷三_交割/第04章_三卷交割.md",
-        "han": 761
+        "han": 760
       },
       {
         "path": "books/book20261202_27/03-卷三_交割/第05章_三卷一年之后.md",
-        "han": 534
+        "han": 536
       }
     ],
     "merged": {
       "path": "articles/book20261202_27_AllInOne.md",
-      "han": 4680
+      "han": 4685
     }
   },
   "book20261202_28": {
@@ -3145,7 +3145,7 @@
   },
   "book20261202_30": {
     "target": 2000,
-    "source_total": 3035,
+    "source_total": 3041,
     "source_file_count": 10,
     "gap": 0,
     "reached": true,
@@ -3184,7 +3184,7 @@
       },
       {
         "path": "books/book20261202_30/02-卷二_风向/第03章_二卷五点.md",
-        "han": 515
+        "han": 521
       },
       {
         "path": "books/book20261202_30/02-卷二_风向/第04章_二卷风向.md",
@@ -3193,7 +3193,7 @@
     ],
     "merged": {
       "path": "articles/book20261202_30_AllInOne.md",
-      "han": 3190
+      "han": 3196
     }
   },
   "book20261202_31": {
@@ -3520,7 +3520,7 @@
   },
   "book20261202_37": {
     "target": 1800,
-    "source_total": 2827,
+    "source_total": 2822,
     "source_file_count": 10,
     "gap": 0,
     "reached": true,
@@ -3551,7 +3551,7 @@
       },
       {
         "path": "books/book20261202_37/01-卷一_台风前/第01章_一卷台风前.md",
-        "han": 485
+        "han": 480
       },
       {
         "path": "books/book20261202_37/01-卷一_台风前/第02章_一卷八小时.md",
@@ -3568,12 +3568,12 @@
     ],
     "merged": {
       "path": "articles/book20261202_37_AllInOne.md",
-      "han": 2984
+      "han": 2979
     }
   },
   "book20261202_38": {
     "target": 1900,
-    "source_total": 2899,
+    "source_total": 2890,
     "source_file_count": 10,
     "gap": 0,
     "reached": true,
@@ -3608,7 +3608,7 @@
       },
       {
         "path": "books/book20261202_38/01-卷一_断点/第02章_一卷九微米.md",
-        "han": 484
+        "han": 475
       },
       {
         "path": "books/book20261202_38/02-卷二_一根丝/第03章_二卷二百八十八.md",
@@ -3621,7 +3621,7 @@
     ],
     "merged": {
       "path": "articles/book20261202_38_AllInOne.md",
-      "han": 3058
+      "han": 3049
     }
   },
   "book20261202_39": {

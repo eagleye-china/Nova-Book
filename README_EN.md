@@ -50,18 +50,18 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_24 | *The White Horse and the West Wind* | 边地抒情 · 短篇 · fifteen-book series, book 13 | 2,614 / 2,600 | In writing |
 | book20261202_25 | *Two Woks, One Cleaver* | 市井烟火 · 短篇 · fifteen-book series, book 14 | 2,454 / 2,400 | In writing |
 | book20261202_26 | *The Last Sword Dance* | 戏曲 · 短篇 · fifteen-book series, book 15 | 1,993 / 1,900 | In writing |
-| book20261202_27 | *Seven Wrenches* | 城市运维 · 长篇 · 梁羽生十五部, book 1 | 4,506 / 3,400 | In writing |
+| book20261202_27 | *Seven Wrenches* | 城市运维 · 长篇 · 梁羽生十五部, book 1 | 4,511 / 3,400 | In writing |
 | book20261202_28 | *The Woman Who Would Not Sign* | 制造业纪实 · 长篇 · 梁羽生十五部, book 2 | 4,152 / 3,100 | In writing |
 | book20261202_29 | *Eighteen Hundred Kilometres* | 公路纪实 · 中篇 · 梁羽生十五部, book 3 | 3,226 / 2,200 | In writing |
-| book20261202_30 | *Cloud Sea, Glass Bow* | 高原观测 · 中篇 · 梁羽生十五部, book 4 | 3,035 / 2,000 | In writing |
+| book20261202_30 | *Cloud Sea, Glass Bow* | 高原观测 · 中篇 · 梁羽生十五部, book 4 | 3,041 / 2,000 | In writing |
 | book20261202_31 | *The Wall That Waited* | 文保修复 · 中篇 · 梁羽生十五部, book 5 | 3,106 / 2,100 | In writing |
 | book20261202_32 | *Eight Thousand Winters* | 极地科考 · 中篇 · 梁羽生十五部, book 6 | 3,088 / 2,100 | In writing |
 | book20261202_33 | *Three Women, One Bridge* | 三线群像 · 长篇 · 梁羽生十五部, book 7 | 3,641 / 2,600 | In writing |
 | book20261202_34 | *Twelve Units* | 医疗人文 · 中篇 · 梁羽生十五部, book 8 | 2,924 / 1,900 | In writing |
 | book20261202_35 | *Three Hundred Kilometres* | 草原兽医 · 中篇 · 梁羽生十五部, book 9 | 2,900 / 1,900 | In writing |
 | book20261202_36 | *Eight Lines at Night* | 心理援助 · 中篇 · 梁羽生十五部, book 10 | 2,935 / 1,900 | In writing |
-| book20261202_37 | *Night of the Typhoon* | 电网抢修 · 中篇 · 梁羽生十五部, book 11 | 2,827 / 1,800 | In writing |
-| book20261202_38 | *Two Hundred and Eighty Eight* | 通信抢修 · 中篇 · 梁羽生十五部, book 12 | 2,899 / 1,900 | In writing |
+| book20261202_37 | *Night of the Typhoon* | 电网抢修 · 中篇 · 梁羽生十五部, book 11 | 2,822 / 1,800 | In writing |
+| book20261202_38 | *Two Hundred and Eighty Eight* | 通信抢修 · 中篇 · 梁羽生十五部, book 12 | 2,890 / 1,900 | In writing |
 | book20261202_39 | *The Flag That Faded* | 校园纪实 · 短篇 · 梁羽生十五部, book 13 | 2,361 / 1,400 | In writing |
 | book20261202_40 | *Two Studios on One Street* | 市井手艺 · 中篇 · 梁羽生十五部, book 14 | 2,718 / 1,700 | In writing |
 | book20261202_41 | *Four at the Scrap Yard* | 市井群像 · 短篇 · 梁羽生十五部, book 15 | 2,285 / 1,300 | In writing |
