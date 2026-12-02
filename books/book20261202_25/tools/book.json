@@ -67,5 +67,6 @@
       226
     ]
   },
-  "tagline": "日子是一刀一刀切出来的"
+  "tagline": "日子是一刀一刀切出来的",
+  "plates_ref": "scripts/series02/plates02.py"
 }

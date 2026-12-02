@@ -71,5 +71,6 @@
       240
     ]
   },
-  "tagline": "血是别人的　命是自己的"
+  "tagline": "血是别人的　命是自己的",
+  "plates_ref": "scripts/series02/plates02.py"
 }

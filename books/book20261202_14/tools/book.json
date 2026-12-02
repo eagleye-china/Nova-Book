@@ -79,5 +79,6 @@
       242
     ]
   },
-  "tagline": "机器能飞到人去不了的地方　但得有人让它起飞"
+  "tagline": "机器能飞到人去不了的地方　但得有人让它起飞",
+  "plates_ref": "scripts/series02/plates02.py"
 }

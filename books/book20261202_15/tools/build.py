@@ -121,7 +121,8 @@ def render_readme(chapters: list[dict]) -> str:
         "",
         "- 章节主稿数据法源：`tools/chapters/chNN.py`（导出 `CHAPTER` dict）。",
         "- 元数据（书名 / 副题 / 定位 / 版次 / 卷目录）：`tools/book.json`。",
-        "- 图版：`scripts/series02/plates02.py` 确定性生成（零外部素材、零随机数）。",
+        f"- 图版：`{META.get('plates_ref', 'scripts/series02/plates02.py')}` "
+        "确定性生成（零外部素材、零随机数）。",
         "- 渲染器：`tools/build.py`；封皮生成器：`tools/make_cover.py`。",
         f"- **渲染**：`python books/{BOOK_ID}/tools/build.py`；`--check` 为只读幂等门禁。",
         "- **生成物禁手改**：章节 Markdown、本 README、合订本均由渲染器派生。",

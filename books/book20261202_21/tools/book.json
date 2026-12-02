@@ -71,5 +71,6 @@
       230
     ]
   },
-  "tagline": "恩仇是没读完的信"
+  "tagline": "恩仇是没读完的信",
+  "plates_ref": "scripts/series02/plates02.py"
 }

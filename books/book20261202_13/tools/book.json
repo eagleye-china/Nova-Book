@@ -79,5 +79,6 @@
       226
     ]
   },
-  "tagline": "箭离弦之后　人只能站着看"
+  "tagline": "箭离弦之后　人只能站着看",
+  "plates_ref": "scripts/series02/plates02.py"
 }

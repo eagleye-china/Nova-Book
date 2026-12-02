@@ -75,5 +75,6 @@
       248
     ]
   },
-  "tagline": "往上九百公里　往下十一公里　中间是人"
+  "tagline": "往上九百公里　往下十一公里　中间是人",
+  "plates_ref": "scripts/series02/plates02.py"
 }

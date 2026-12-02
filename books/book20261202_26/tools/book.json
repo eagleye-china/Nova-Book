@@ -63,5 +63,6 @@
       244
     ]
   },
-  "tagline": "台拆了　功夫还在身上"
+  "tagline": "台拆了　功夫还在身上",
+  "plates_ref": "scripts/series02/plates02.py"
 }

@@ -75,5 +75,6 @@
       222
     ]
   },
-  "tagline": "台下有一个人笑　这活就没白说"
+  "tagline": "台下有一个人笑　这活就没白说",
+  "plates_ref": "scripts/series02/plates02.py"
 }

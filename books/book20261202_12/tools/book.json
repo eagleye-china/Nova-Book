@@ -87,5 +87,6 @@
       248
     ]
   },
-  "tagline": "一栋楼有八部电梯　八部电梯八个方向"
+  "tagline": "一栋楼有八部电梯　八部电梯八个方向",
+  "plates_ref": "scripts/series02/plates02.py"
 }

@@ -79,5 +79,6 @@
       226
     ]
   },
-  "tagline": "事情不是办成的　是一户一户谈成的"
+  "tagline": "事情不是办成的　是一户一户谈成的",
+  "plates_ref": "scripts/series02/plates02.py"
 }

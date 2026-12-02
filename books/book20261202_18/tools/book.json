@@ -71,5 +71,6 @@
       250
     ]
   },
-  "tagline": "雪崩埋人的时候　时间是可以数的"
+  "tagline": "雪崩埋人的时候　时间是可以数的",
+  "plates_ref": "scripts/series02/plates02.py"
 }
