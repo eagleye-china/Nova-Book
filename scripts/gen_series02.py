@@ -12,7 +12,7 @@
     → images/s02-NN-MM.svg         每章一图
     → images/cover<id>.png         每部一封面
 
-清单口径：只取 `book-list-金庸.md` 的**书名**与**体量刻度**（原书字数量级），
+清单口径：只取 `book-list002-金庸.md` 的**书名**与**体量刻度**（原书字数量级），
 人物、情节、场景、语言全部当代原创，不取材、不改编、不影射任何既有作品。
 
 运行::
@@ -39,7 +39,7 @@ from series02.plates02 import MOTIFS, render_plate  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = ROOT / "books"
 IMG_DIR = ROOT / "images"
-LIST_PATH = ROOT / "list-of-books-authored" / "book-list-金庸.md"
+LIST_PATH = ROOT / "list-of-books-authored" / "book-list002-金庸.md"
 TPL_DIR = Path(__file__).resolve().parent / "series02"
 
 MOTTO = [

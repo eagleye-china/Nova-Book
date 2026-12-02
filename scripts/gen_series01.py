@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""清单01 十部书系批量生成器（法源：list-of-books-authored/清单01.md）。
+"""清单01 十部书系批量生成器（法源：list-of-books-authored/book-list001.md）。
 
 按清单给出的「书名 / 体裁 / 著书定位 / 封神一句」生成十部书，沿用既有著书工厂：
 tools/build.py 与 tools/make_cover.py 从 book20261201_05 复制（md5 一致），
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIST_PATH = ROOT / "list-of-books-authored" / "清单01.md"
+LIST_PATH = ROOT / "list-of-books-authored" / "book-list001.md"
 REF_TOOLS = ROOT / "books" / "book20261201_05" / "tools"
 
 MOTTO_LINES = [
