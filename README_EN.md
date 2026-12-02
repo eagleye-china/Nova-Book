@@ -80,6 +80,7 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_54 | *One Gram of Iron* | 手艺与来客 · 短篇 · Yexing Fifteen, book 13 | 2,614 / 1,540 | In writing |
 | book20261202_55 | *Twenty-Three* | 民间救援 · 中篇 · Yexing Fifteen, book 14 | 3,239 / 2,090 | In writing |
 | book20261202_56 | *The Crescent Sickle* | 草原打草 · 短篇 · Yexing Fifteen, book 15 | 11,999 / 11,100 | In writing |
+| book20261202_57 | *Riding Alone Through Wind and Rain* | Urban trades · Novel · Nuozhang Ten, book 1 | 40,096 / 40,000 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning
