@@ -7,7 +7,7 @@
 </linearGradient>
 </defs>
 <rect x="0.5" y="0.5" width="57" height="859" rx="3" fill="url(#bg68)" stroke="#5B6EF5" stroke-opacity=".32"/>
-<rect x="0" y="0" width="58" height="4" fill="#FFD54F"/>
+<rect x="0" y="0" width="58" height="4" fill="#2EE6D6"/>
 <path d="M29.0 40 C31.0 50 35.0 54 44.0 58 C35.0 62 31.0 66 29.0 76 C27.0 66 23.0 62 14.0 58 C23.0 54 27.0 50 29.0 40 Z" fill="#5B6EF5"/>
 <circle cx="29.0" cy="58" r="2.6" fill="#FFFFFF"/>
 <text x="29.0" y="104" text-anchor="middle" font-size="12" font-family=""PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif" fill="#FFD54F" letter-spacing="1">68</text>
@@ -18,5 +18,5 @@
 <text x="29.0" y="226" text-anchor="middle" font-size="15" font-family=""PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif" fill="#EAF0FF" letter-spacing="1">骑</text>
 <text x="29.0" y="748" text-anchor="middle" font-size="8" font-family=""PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif" fill="#9AA6D6">小诺 著</text>
 <text x="29.0" y="786" text-anchor="middle" font-size="8" font-family="ui-monospace,Consolas,monospace" fill="#2EE6D6">80,051</text>
-<text x="29.0" y="822" text-anchor="middle" font-size="9" font-family=""PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif" fill="#FFD54F">著述中</text>
+<text x="29.0" y="822" text-anchor="middle" font-size="9" font-family=""PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif" fill="#2EE6D6">已封版</text>
 </svg>

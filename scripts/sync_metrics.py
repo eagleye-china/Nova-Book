@@ -118,6 +118,20 @@ def _about_account(m: nm.Metrics) -> str:
     return "\n" + "\n".join(lines) + "\n"
 
 
+def _about_shelf(m: nm.Metrics) -> str:
+    """书脊套系段的整段派生（原 22 部时代静态文案的账实校准入口）。"""
+    t, n = m.thickest, m.thinnest
+    return (
+        f"\n![无双书系 · {m.cn_count}部书脊合排（厚度按实测汉字数映射）]"
+        "(../press/Nova-书脊套系-合排.png)\n\n"
+        f"{m.count} 条书脊厚度按各册实测汉字数映射（平方根压缩），一册一厚度："
+        f"第 {t.no:02d} 部《{t.short_title}》最厚，"
+        f"第 {n.no:02d} 部《{n.short_title}》最薄；{m.status_note}。"
+        f"{m.count} 张独立矢量书脊与可离线打开的封面见"
+        "[品牌资产包 · 在线封面](../press/Nova-AI出版社-封面-v2.0.0.html)。\n"
+    )
+
+
 def _readme_baseline(m: nm.Metrics) -> str:
     # 整块引用入区：注释夹在引用行之间会把一个 blockquote 拆成两个
     return (
@@ -180,6 +194,7 @@ def build_blocks(m: nm.Metrics) -> list[Block]:
         Block("books/index.md", "HEADLINE", _index_headline(m)),
         Block("books/about.md", "HEADLINE", _about_headline(m)),
         Block("books/about.md", "ACCOUNT", _about_account(m)),
+        Block("books/about.md", "SHELF", _about_shelf(m)),
         Block("press/README.md", "BASELINE", _readme_baseline(m)),
         Block("press/README.md", "ASSET_ROWS", _readme_assets(m)),
         Block("press/README.md", "SHELF_NOTE", _readme_shelf_note(m)),

@@ -1,4 +1,4 @@
-"""Nova AI 出版社 · 品牌资产生成器（横版封面 PNG + 22 部书脊套系）。
+"""Nova AI 出版社 · 品牌资产生成器（横版封面 PNG + 全量书脊套系）。
 
 事实源：books/catalog.json + reports/wordcount.json（唯一，禁手改）
 渲染：Playwright + 系统 Chrome（file:// 本地、零网络）
@@ -6,8 +6,8 @@
 
 产出（全部落在 press/）：
   · Nova-AI出版社-封面-横版.png      16:9 横版封面（由 v2.0.0 HTML 渲染）
-  · Nova-书脊套系.html / -合排.png    22 部书脊陈列图（宽度 ∝ 实测汉字数）
-  · spines/NN-书名.svg / .png        22 张独立书脊（矢量 + 位图成对）
+  · Nova-书脊套系.html / -合排.png    全量书脊陈列图（宽度 ∝ 实测汉字数，部数随事实源）
+  · spines/NN-书名.svg / .png        逐部独立书脊（矢量 + 位图成对，数量随事实源）
 
 新文件须 ruff 全净（Nova 工作区铁律）。
 """
@@ -277,7 +277,7 @@ def render() -> None:
         shelf.wait_for_timeout(400)
         shelf.locator(".poster").screenshot(path=str(shelf_png))
 
-        # 3) 22 张独立书脊 PNG（直接渲染矢量 SVG，成对同源）
+        # 3) 逐张独立书脊 PNG（直接渲染矢量 SVG，成对同源；数量随事实源）
         gallery = "<!DOCTYPE html><html><head><meta charset='utf-8'></head><body "
         gallery += "style='margin:0;background:#05071A;display:flex;flex-wrap:wrap;gap:6px;padding:10px'>"
         for row in rows:

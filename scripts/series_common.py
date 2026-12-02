@@ -117,7 +117,7 @@ def front_matter(cfg: SeriesConfig, book: dict, chapters: list[dict]) -> dict[st
             f"**图版声明**：插图由 `{cfg.plates_script}` 确定性生成，"
             "纯 SVG 矢量、零外部素材、零随机数，重跑字节一致；每章一图，图侧竖排"
             "该章题诗首句，右下单字印为本书印记。\n\n"
-            "**状态**：著述中（`catalog.status=writing`）。封版须 CSA 拍板，本页不作状态声明。\n"
+            "**状态**：见账本（`catalog.json`）；封版须 CSA 拍板，本页不作状态声明。\n"
         ),
         "00-卷首/开篇寄语.md": (
             f"# 开篇寄语 · 为什么写《{title}》\n\n"
