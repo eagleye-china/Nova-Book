@@ -65,6 +65,21 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_39 | *The Flag That Faded* | 校园纪实 · 短篇 · 梁羽生十五部, book 13 | 2,361 / 1,400 | In writing |
 | book20261202_40 | *Two Studios on One Street* | 市井手艺 · 中篇 · 梁羽生十五部, book 14 | 2,718 / 1,700 | In writing |
 | book20261202_41 | *Four at the Scrap Yard* | 市井群像 · 短篇 · 梁羽生十五部, book 15 | 2,285 / 1,300 | In writing |
+| book20261202_42 | *One Pass, No Second* | 工业题材 · 中篇 · 古龙十五部, book 1 | 4,418 / 3,160 | In writing |
+| book20261202_43 | *The Night Listener* | 城市水务 · 中篇 · 古龙十五部, book 2 | 4,273 / 3,040 | In writing |
+| book20261202_44 | *The Locksmith of Old Street* | 市井推理 · 中篇 · 古龙十五部, book 3 | 3,526 / 2,360 | In writing |
+| book20261202_45 | *The Two of Them* | 医疗题材 · 中篇 · 古龙十五部, book 4 | 3,536 / 2,360 | In writing |
+| book20261202_46 | *Three Rides He Never Takes* | 夜行职业 · 中篇 · 古龙十五部, book 5 | 3,249 / 2,100 | In writing |
+| book20261202_47 | *Ranger Number Eleven* | 山林守护 · 中篇 · 古龙十五部, book 6 | 3,501 / 2,380 | In writing |
+| book20261202_48 | *The Third Son's Blade* | 竞技退役 · 中篇 · 古龙十五部, book 7 | 3,210 / 2,080 | In writing |
+| book20261202_49 | *The Watchmaker at the Border* | 口岸小城 · 中篇 · 古龙十五部, book 8 | 3,116 / 2,000 | In writing |
+| book20261202_50 | *The Empty Train at Four* | 铁路夜行 · 短篇 · 古龙十五部, book 9 | 2,588 / 1,530 | In writing |
+| book20261202_51 | *Four on the Fourth Floor* | 合租群像 · 短篇 · 古龙十五部, book 10 | 2,601 / 1,560 | In writing |
+| book20261202_52 | *Seven Tools* | 街巷七题 · 短篇集 · 古龙十五部, book 11 | 5,162 / 3,870 | In writing |
+| book20261202_53 | *The County Archive* | 地方档案 · 中篇 · 古龙十五部, book 12 | 3,323 / 2,200 | In writing |
+| book20261202_54 | *Three Hours at the Wheel* | 手艺与来客 · 短篇 · 古龙十五部, book 13 | 2,599 / 1,540 | In writing |
+| book20261202_55 | *The Faded Flag* | 民间救援 · 中篇 · 古龙十五部, book 14 | 3,219 / 2,090 | In writing |
+| book20261202_56 | *The Crescent Sickle* | 草原打草 · 短篇 · 古龙十五部, book 15 | 2,053 / 1,060 | In writing |
 <!-- CATALOG:END -->
 
 ## Positioning

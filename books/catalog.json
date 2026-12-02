@@ -469,6 +469,141 @@
       "subject_en": "市井群像 · 短篇 · 梁羽生十五部, book 15",
       "status": "writing",
       "entry": "book20261202_41/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_42",
+      "title_zh": "小李飞刀",
+      "title_en": "One Pass, No Second",
+      "subject_zh": "工业题材 · 中篇 · 一道缝，三毫米宽，一遍到底，中间不断",
+      "subject_en": "工业题材 · 中篇 · 古龙十五部, book 1",
+      "status": "writing",
+      "entry": "book20261202_42/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_43",
+      "title_zh": "楚留香传奇",
+      "title_en": "The Night Listener",
+      "subject_zh": "城市水务 · 中篇 · 一公里管线，三处暗漏，他一夜走完",
+      "subject_en": "城市水务 · 中篇 · 古龙十五部, book 2",
+      "status": "writing",
+      "entry": "book20261202_43/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_44",
+      "title_zh": "陆小凤传奇",
+      "title_en": "The Locksmith of Old Street",
+      "subject_zh": "市井推理 · 中篇 · 一条街三十七户，锁都没撬，东西却少了",
+      "subject_en": "市井推理 · 中篇 · 古龙十五部, book 3",
+      "status": "writing",
+      "entry": "book20261202_44/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_45",
+      "title_zh": "绝代双骄",
+      "title_en": "The Two of Them",
+      "subject_zh": "医疗题材 · 中篇 · 一个在省城拿麻醉枪，一个在县城开货车，他们的手一模一样",
+      "subject_en": "医疗题材 · 中篇 · 古龙十五部, book 4",
+      "status": "writing",
+      "entry": "book20261202_45/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_46",
+      "title_zh": "流星·蝴蝶·剑",
+      "title_en": "Three Rides He Never Takes",
+      "subject_zh": "夜行职业 · 中篇 · 一晚上四单，一单二十块，他把车钥匙递出去，再要回来",
+      "subject_en": "夜行职业 · 中篇 · 古龙十五部, book 5",
+      "status": "writing",
+      "entry": "book20261202_46/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_47",
+      "title_zh": "萧十一郎",
+      "title_en": "Ranger Number Eleven",
+      "subject_zh": "山林守护 · 中篇 · 一万一千公顷，一个人，一条狗，七棵被砍的红松",
+      "subject_en": "山林守护 · 中篇 · 古龙十五部, book 6",
+      "status": "writing",
+      "entry": "book20261202_47/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_48",
+      "title_zh": "三少爷的剑",
+      "title_en": "The Third Son's Blade",
+      "subject_zh": "竞技退役 · 中篇 · 一天剖两百条鱼，一刀到底，骨不带肉",
+      "subject_en": "竞技退役 · 中篇 · 古龙十五部, book 7",
+      "status": "writing",
+      "entry": "book20261202_48/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_49",
+      "title_zh": "边城浪子",
+      "title_en": "The Watchmaker at the Border",
+      "subject_zh": "口岸小城 · 中篇 · 一块表修三天，一个人等二十年",
+      "subject_en": "口岸小城 · 中篇 · 古龙十五部, book 8",
+      "status": "writing",
+      "entry": "book20261202_49/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_50",
+      "title_zh": "天涯·明月·刀",
+      "title_en": "The Empty Train at Four",
+      "subject_zh": "铁路夜行 · 短篇 · 凌晨四点，一趟不载人的车，跑完四百八十公里",
+      "subject_en": "铁路夜行 · 短篇 · 古龙十五部, book 9",
+      "status": "writing",
+      "entry": "book20261202_50/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_51",
+      "title_zh": "欢乐英雄",
+      "title_en": "Four on the Fourth Floor",
+      "subject_zh": "合租群像 · 短篇 · 两室一厅，四个人，一个月房租一千八，谁有钱谁先垫",
+      "subject_en": "合租群像 · 短篇 · 古龙十五部, book 10",
+      "status": "writing",
+      "entry": "book20261202_51/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_52",
+      "title_zh": "七种武器",
+      "title_en": "Seven Tools",
+      "subject_zh": "街巷七题 · 短篇集 · 七个店，七样工具，七件小事，一条街",
+      "subject_en": "街巷七题 · 短篇集 · 古龙十五部, book 11",
+      "status": "writing",
+      "entry": "book20261202_52/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_53",
+      "title_zh": "武林外史",
+      "title_en": "The County Archive",
+      "subject_zh": "地方档案 · 中篇 · 一座桥，三百二十七户，碑上只刻了一个人的名字",
+      "subject_en": "地方档案 · 中篇 · 古龙十五部, book 12",
+      "status": "writing",
+      "entry": "book20261202_53/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_54",
+      "title_zh": "浣花洗剑录",
+      "title_en": "Three Hours at the Wheel",
+      "subject_zh": "手艺与来客 · 短篇 · 一把剪刀磨三小时，磨掉的铁不到一克",
+      "subject_en": "手艺与来客 · 短篇 · 古龙十五部, book 13",
+      "status": "writing",
+      "entry": "book20261202_54/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_55",
+      "title_zh": "大旗英雄传",
+      "title_en": "The Faded Flag",
+      "subject_zh": "民间救援 · 中篇 · 六个人挂在半空，零下十八度，他们爬了六个小时",
+      "subject_en": "民间救援 · 中篇 · 古龙十五部, book 14",
+      "status": "writing",
+      "entry": "book20261202_55/00-卷首/卷首语.md"
+    },
+    {
+      "id": "book20261202_56",
+      "title_zh": "圆月弯刀",
+      "title_en": "The Crescent Sickle",
+      "subject_zh": "草原打草 · 短篇 · 三个人，一台打草机，八千亩草，二十天，一把弯镰",
+      "subject_en": "草原打草 · 短篇 · 古龙十五部, book 15",
+      "status": "writing",
+      "entry": "book20261202_56/00-卷首/卷首语.md"
     }
   ]
 }

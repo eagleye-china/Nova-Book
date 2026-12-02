@@ -1,0 +1,68 @@
+{
+  "id": "book20261202_42",
+  "title": "小李飞刀",
+  "subtitle_en": "One Pass, No Second",
+  "subtitle_cn": "小李飞刀：一道缝只焊一遍",
+  "position": "一道缝，三毫米宽，一遍到底，中间不断",
+  "genre": "工业题材 · 中篇",
+  "scale_ref": "原题名体量约 90 万字 → 本书 2 卷 5 章",
+  "edition": "古龙十五部版 v1.0.0",
+  "ordinal": 53,
+  "volumes": [
+    [
+      "01-卷一_一道缝",
+      "卷一 · 一道缝"
+    ],
+    [
+      "02-卷二_不返修",
+      "卷二 · 不返修"
+    ]
+  ],
+  "symbol": "glyph",
+  "font_cn": "C:/Windows/Fonts/msyhbd.ttc",
+  "palette": {
+    "paper": [
+      238,
+      236,
+      230
+    ],
+    "ink": [
+      26,
+      27,
+      30
+    ],
+    "mid": [
+      124,
+      128,
+      132
+    ],
+    "accent": [
+      186,
+      96,
+      62
+    ],
+    "seal": "李",
+    "bg1": [
+      18,
+      19,
+      22
+    ],
+    "bg2": [
+      40,
+      42,
+      46
+    ],
+    "primary": [
+      214,
+      208,
+      196
+    ],
+    "text": [
+      244,
+      242,
+      236
+    ]
+  },
+  "tagline": "刀出鞘　就没有第二刀",
+  "plates_ref": "scripts/series04/plates04.py"
+}

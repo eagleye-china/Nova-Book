@@ -1,0 +1,68 @@
+{
+  "id": "book20261202_43",
+  "title": "楚留香传奇",
+  "subtitle_en": "The Night Listener",
+  "subtitle_cn": "楚留香传奇：夜里听水的人",
+  "position": "一公里管线，三处暗漏，他一夜走完",
+  "genre": "城市水务 · 中篇",
+  "scale_ref": "原题名体量约 100 万字 → 本书 2 卷 5 章",
+  "edition": "古龙十五部版 v1.0.0",
+  "ordinal": 54,
+  "volumes": [
+    [
+      "01-卷一_夜里听",
+      "卷一 · 夜里听"
+    ],
+    [
+      "02-卷二_不进门",
+      "卷二 · 不进门"
+    ]
+  ],
+  "symbol": "glyph",
+  "font_cn": "C:/Windows/Fonts/msyhbd.ttc",
+  "palette": {
+    "paper": [
+      233,
+      236,
+      238
+    ],
+    "ink": [
+      22,
+      26,
+      32
+    ],
+    "mid": [
+      104,
+      118,
+      132
+    ],
+    "accent": [
+      58,
+      116,
+      150
+    ],
+    "seal": "楚",
+    "bg1": [
+      14,
+      18,
+      24
+    ],
+    "bg2": [
+      30,
+      38,
+      48
+    ],
+    "primary": [
+      206,
+      218,
+      226
+    ],
+    "text": [
+      238,
+      243,
+      246
+    ]
+  },
+  "tagline": "水在下面走　他在上面听",
+  "plates_ref": "scripts/series04/plates04.py"
+}

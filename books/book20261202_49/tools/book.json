@@ -1,0 +1,68 @@
+{
+  "id": "book20261202_49",
+  "title": "边城浪子",
+  "subtitle_en": "The Watchmaker at the Border",
+  "subtitle_cn": "边城浪子：口岸修表匠",
+  "position": "一块表修三天，一个人等二十年",
+  "genre": "口岸小城 · 中篇",
+  "scale_ref": "原题名体量约 70 万字 → 本书 2 卷 4 章",
+  "edition": "古龙十五部版 v1.0.0",
+  "ordinal": 60,
+  "volumes": [
+    [
+      "01-卷一_一块表",
+      "卷一 · 一块表"
+    ],
+    [
+      "02-卷二_一张单",
+      "卷二 · 一张单"
+    ]
+  ],
+  "symbol": "glyph",
+  "font_cn": "C:/Windows/Fonts/msyhbd.ttc",
+  "palette": {
+    "paper": [
+      236,
+      234,
+      226
+    ],
+    "ink": [
+      26,
+      28,
+      30
+    ],
+    "mid": [
+      118,
+      120,
+      116
+    ],
+    "accent": [
+      88,
+      122,
+      130
+    ],
+    "seal": "傅",
+    "bg1": [
+      16,
+      19,
+      21
+    ],
+    "bg2": [
+      34,
+      40,
+      42
+    ],
+    "primary": [
+      208,
+      210,
+      204
+    ],
+    "text": [
+      240,
+      242,
+      238
+    ]
+  },
+  "tagline": "表可以停　日子不能",
+  "plates_ref": "scripts/series04/plates04.py"
+}
