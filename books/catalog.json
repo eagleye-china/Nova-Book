@@ -622,6 +622,15 @@
       "subject_en": "Programming · Novel · Nuozhang Ten, book 2",
       "status": "writing",
       "entry": "book20261202_58/00-卷首/卷首语.md"
-    }
+    },
+  {
+    "id": "book20261202_59",
+    "title_zh": "霓虹照夜行",
+    "title_en": "Neon Lights the Night Walk",
+    "subject_zh": "城市夜行 · 长篇 · 一条老街，一百零八盏灯，最后一班夜巡",
+    "subject_en": "Urban night watch · Novel · Nuozhang Ten, book 3",
+    "status": "writing",
+    "entry": "book20261202_59/00-卷首/卷首语.md"
+  }
   ]
 }

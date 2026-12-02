@@ -21,8 +21,16 @@ from pathlib import Path
 PLANNED_CHAPTERS = 12
 PLANNED_HAN = 90_000
 
-_EXTRA_MODULES = ("b02x1", "b02x2", "b02x3", "b02x4", "b02y1", "b02y2")
+_EXTRA_MODULES = (
+    "b02x1", "b02x2", "b02x3", "b02x4", "b02y1", "b02y2",
+    "b02n01", "b02n02", "b02n03", "b02n04", "b02n05", "b02n06",
+    "b02n07", "b02n08", "b02n09", "b02n10", "b02n11", "b02n12",
+    "b02n13", "b02n14",
+)
 _APPEND_MODULES = ("b02z1",)
+_FRONT_MODULES = (
+    "b02front", "b02front2", "b02front3", "b02front4", "b02front5", "b02front6", "b02front7", "b02front8",
+)
 
 
 def _load_chapters() -> list[dict]:
@@ -57,7 +65,7 @@ def _load_chapters() -> list[dict]:
             insert_at += 1
         if ch["no"] in append:
             for j in range(len(secs) - 1, -1, -1):
-                if secs[j][0].startswith("间 · "):
+                if secs[j][0].startswith(("间 · ", "册 · ", "述 · ", "砚 · ", "用 · ")):
                     h, ps = secs[j]
                     secs[j] = (h, list(ps) + list(append[ch["no"]]))
                     break
@@ -65,6 +73,13 @@ def _load_chapters() -> list[dict]:
         new_ch["sections"] = secs
         merged.append(new_ch)
     return merged
+
+
+def _front_extra() -> list[str]:
+    out: list[str] = []
+    for name in _FRONT_MODULES:
+        out.extend(import_module(f"series05.{name}").PREFACE_EXTRA)
+    return out
 
 
 BOOK = {
@@ -127,7 +142,7 @@ BOOK = {
             "写到入冬后两座山之间一盏接一盏的灯。"
             "中间有一场汛、一次封桥、一道说不清的缝，"
             "和一栏到今天还空着的「存疑」。",
-        ],
+        ] + _front_extra(),
     },
     "chapters": _load_chapters(),
 }
