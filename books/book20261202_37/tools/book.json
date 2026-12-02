@@ -1,0 +1,68 @@
+{
+  "id": "book20261202_37",
+  "title": "风雷震九州",
+  "subtitle_en": "Night of the Typhoon",
+  "subtitle_cn": "风雷震九州：一条 220 千伏的线",
+  "position": "台风过境八小时，一条线跳了四次，一座城停了一半",
+  "genre": "电网抢修 · 中篇",
+  "scale_ref": "原题名体量约 48 万字 → 本书 2 卷 4 章",
+  "edition": "梁羽生十五部版 v1.0.0",
+  "ordinal": 48,
+  "volumes": [
+    [
+      "01-卷一_台风前",
+      "卷一 · 台风前"
+    ],
+    [
+      "02-卷二_复电",
+      "卷二 · 复电"
+    ]
+  ],
+  "symbol": "glyph",
+  "font_cn": "C:/Windows/Fonts/msyhbd.ttc",
+  "palette": {
+    "paper": [
+      238,
+      240,
+      242
+    ],
+    "ink": [
+      26,
+      32,
+      40
+    ],
+    "mid": [
+      118,
+      130,
+      142
+    ],
+    "accent": [
+      188,
+      112,
+      64
+    ],
+    "seal": "雷",
+    "bg1": [
+      16,
+      20,
+      28
+    ],
+    "bg2": [
+      34,
+      42,
+      54
+    ],
+    "primary": [
+      194,
+      208,
+      222
+    ],
+    "text": [
+      238,
+      244,
+      250
+    ]
+  },
+  "tagline": "风停了　我们才上",
+  "plates_ref": "scripts/series02/plates02.py"
+}

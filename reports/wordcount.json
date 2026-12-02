@@ -2975,5 +2975,804 @@
       "path": "articles/book20261202_26_AllInOne.md",
       "han": 2113
     }
+  },
+  "book20261202_27": {
+    "target": 3400,
+    "source_total": 4506,
+    "source_file_count": 11,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_27/00-卷首/00_封面.md",
+        "han": 31
+      },
+      {
+        "path": "books/book20261202_27/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_27/00-卷首/02_版权页.md",
+        "han": 251
+      },
+      {
+        "path": "books/book20261202_27/00-卷首/全书纲领.md",
+        "han": 328
+      },
+      {
+        "path": "books/book20261202_27/00-卷首/卷首语.md",
+        "han": 143
+      },
+      {
+        "path": "books/book20261202_27/00-卷首/开篇寄语.md",
+        "han": 231
+      },
+      {
+        "path": "books/book20261202_27/01-卷一_三号梯/第01章_一卷三号梯.md",
+        "han": 790
+      },
+      {
+        "path": "books/book20261202_27/02-卷二_井道/第02章_二卷井道.md",
+        "han": 833
+      },
+      {
+        "path": "books/book20261202_27/02-卷二_井道/第03章_二卷夜里两点.md",
+        "han": 568
+      },
+      {
+        "path": "books/book20261202_27/03-卷三_交割/第04章_三卷交割.md",
+        "han": 761
+      },
+      {
+        "path": "books/book20261202_27/03-卷三_交割/第05章_三卷一年之后.md",
+        "han": 534
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_27_AllInOne.md",
+      "han": 4680
+    }
+  },
+  "book20261202_28": {
+    "target": 3100,
+    "source_total": 4152,
+    "source_file_count": 11,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_28/00-卷首/00_封面.md",
+        "han": 28
+      },
+      {
+        "path": "books/book20261202_28/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_28/00-卷首/02_版权页.md",
+        "han": 249
+      },
+      {
+        "path": "books/book20261202_28/00-卷首/全书纲领.md",
+        "han": 318
+      },
+      {
+        "path": "books/book20261202_28/00-卷首/卷首语.md",
+        "han": 138
+      },
+      {
+        "path": "books/book20261202_28/00-卷首/开篇寄语.md",
+        "han": 195
+      },
+      {
+        "path": "books/book20261202_28/01-卷一_一道缝/第01章_一卷一道缝.md",
+        "han": 686
+      },
+      {
+        "path": "books/book20261202_28/02-卷二_手/第02章_二卷手.md",
+        "han": 612
+      },
+      {
+        "path": "books/book20261202_28/02-卷二_手/第03章_二卷名字.md",
+        "han": 632
+      },
+      {
+        "path": "books/book20261202_28/03-卷三_白/第04章_三卷复检.md",
+        "han": 617
+      },
+      {
+        "path": "books/book20261202_28/03-卷三_白/第05章_三卷白.md",
+        "han": 641
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_28_AllInOne.md",
+      "han": 4313
+    }
+  },
+  "book20261202_29": {
+    "target": 2200,
+    "source_total": 3226,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_29/00-卷首/00_封面.md",
+        "han": 31
+      },
+      {
+        "path": "books/book20261202_29/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_29/00-卷首/02_版权页.md",
+        "han": 251
+      },
+      {
+        "path": "books/book20261202_29/00-卷首/全书纲领.md",
+        "han": 307
+      },
+      {
+        "path": "books/book20261202_29/00-卷首/卷首语.md",
+        "han": 119
+      },
+      {
+        "path": "books/book20261202_29/00-卷首/开篇寄语.md",
+        "han": 201
+      },
+      {
+        "path": "books/book20261202_29/01-卷一_装车/第01章_一卷装车.md",
+        "han": 592
+      },
+      {
+        "path": "books/book20261202_29/01-卷一_装车/第02章_一卷一千八百公里.md",
+        "han": 609
+      },
+      {
+        "path": "books/book20261202_29/02-卷二_搭车的人/第03章_二卷搭车的人.md",
+        "han": 560
+      },
+      {
+        "path": "books/book20261202_29/02-卷二_搭车的人/第04章_二卷到家.md",
+        "han": 520
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_29_AllInOne.md",
+      "han": 3392
+    }
+  },
+  "book20261202_30": {
+    "target": 2000,
+    "source_total": 3035,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_30/00-卷首/00_封面.md",
+        "han": 30
+      },
+      {
+        "path": "books/book20261202_30/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_30/00-卷首/02_版权页.md",
+        "han": 250
+      },
+      {
+        "path": "books/book20261202_30/00-卷首/全书纲领.md",
+        "han": 299
+      },
+      {
+        "path": "books/book20261202_30/00-卷首/卷首语.md",
+        "han": 111
+      },
+      {
+        "path": "books/book20261202_30/00-卷首/开篇寄语.md",
+        "han": 203
+      },
+      {
+        "path": "books/book20261202_30/01-卷一_云海/第01章_一卷云海.md",
+        "han": 594
+      },
+      {
+        "path": "books/book20261202_30/01-卷一_云海/第02章_一卷玉弓.md",
+        "han": 491
+      },
+      {
+        "path": "books/book20261202_30/02-卷二_风向/第03章_二卷五点.md",
+        "han": 515
+      },
+      {
+        "path": "books/book20261202_30/02-卷二_风向/第04章_二卷风向.md",
+        "han": 506
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_30_AllInOne.md",
+      "han": 3190
+    }
+  },
+  "book20261202_31": {
+    "target": 2100,
+    "source_total": 3106,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_31/00-卷首/00_封面.md",
+        "han": 32
+      },
+      {
+        "path": "books/book20261202_31/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_31/00-卷首/02_版权页.md",
+        "han": 252
+      },
+      {
+        "path": "books/book20261202_31/00-卷首/全书纲领.md",
+        "han": 298
+      },
+      {
+        "path": "books/book20261202_31/00-卷首/卷首语.md",
+        "han": 128
+      },
+      {
+        "path": "books/book20261202_31/00-卷首/开篇寄语.md",
+        "han": 195
+      },
+      {
+        "path": "books/book20261202_31/01-卷一_一层土/第01章_一卷一层土.md",
+        "han": 562
+      },
+      {
+        "path": "books/book20261202_31/01-卷一_一层土/第02章_一卷起稿.md",
+        "han": 546
+      },
+      {
+        "path": "books/book20261202_31/02-卷二_补笔/第03章_二卷补笔.md",
+        "han": 528
+      },
+      {
+        "path": "books/book20261202_31/02-卷二_补笔/第04章_二卷归位.md",
+        "han": 529
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_31_AllInOne.md",
+      "han": 3266
+    }
+  },
+  "book20261202_32": {
+    "target": 2100,
+    "source_total": 3088,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_32/00-卷首/00_封面.md",
+        "han": 28
+      },
+      {
+        "path": "books/book20261202_32/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_32/00-卷首/02_版权页.md",
+        "han": 248
+      },
+      {
+        "path": "books/book20261202_32/00-卷首/全书纲领.md",
+        "han": 309
+      },
+      {
+        "path": "books/book20261202_32/00-卷首/卷首语.md",
+        "han": 112
+      },
+      {
+        "path": "books/book20261202_32/00-卷首/开篇寄语.md",
+        "han": 210
+      },
+      {
+        "path": "books/book20261202_32/01-卷一_冰原/第01章_一卷冰原.md",
+        "han": 552
+      },
+      {
+        "path": "books/book20261202_32/01-卷一_冰原/第02章_一卷一根冰芯.md",
+        "han": 502
+      },
+      {
+        "path": "books/book20261202_32/02-卷二_气泡/第03章_二卷气泡.md",
+        "han": 571
+      },
+      {
+        "path": "books/book20261202_32/02-卷二_气泡/第04章_二卷撤回.md",
+        "han": 520
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_32_AllInOne.md",
+      "han": 3243
+    }
+  },
+  "book20261202_33": {
+    "target": 2600,
+    "source_total": 3641,
+    "source_file_count": 11,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_33/00-卷首/00_封面.md",
+        "han": 28
+      },
+      {
+        "path": "books/book20261202_33/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_33/00-卷首/02_版权页.md",
+        "han": 248
+      },
+      {
+        "path": "books/book20261202_33/00-卷首/全书纲领.md",
+        "han": 317
+      },
+      {
+        "path": "books/book20261202_33/00-卷首/卷首语.md",
+        "han": 130
+      },
+      {
+        "path": "books/book20261202_33/00-卷首/开篇寄语.md",
+        "han": 203
+      },
+      {
+        "path": "books/book20261202_33/01-卷一_三十七层/第01章_一卷三十七层.md",
+        "han": 545
+      },
+      {
+        "path": "books/book20261202_33/01-卷一_三十七层/第02章_一卷风.md",
+        "han": 529
+      },
+      {
+        "path": "books/book20261202_33/02-卷二_白车/第03章_二卷白车.md",
+        "han": 512
+      },
+      {
+        "path": "books/book20261202_33/03-卷三_潮/第04章_三卷潮.md",
+        "han": 519
+      },
+      {
+        "path": "books/book20261202_33/03-卷三_潮/第05章_三卷三个人.md",
+        "han": 574
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_33_AllInOne.md",
+      "han": 3809
+    }
+  },
+  "book20261202_34": {
+    "target": 1900,
+    "source_total": 2924,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_34/00-卷首/00_封面.md",
+        "han": 28
+      },
+      {
+        "path": "books/book20261202_34/00-卷首/01_扉页.md",
+        "han": 35
+      },
+      {
+        "path": "books/book20261202_34/00-卷首/02_版权页.md",
+        "han": 248
+      },
+      {
+        "path": "books/book20261202_34/00-卷首/全书纲领.md",
+        "han": 306
+      },
+      {
+        "path": "books/book20261202_34/00-卷首/卷首语.md",
+        "han": 113
+      },
+      {
+        "path": "books/book20261202_34/00-卷首/开篇寄语.md",
+        "han": 199
+      },
+      {
+        "path": "books/book20261202_34/01-卷一_十二个单位/第01章_一卷十二个单位.md",
+        "han": 485
+      },
+      {
+        "path": "books/book20261202_34/01-卷一_十二个单位/第02章_一卷门口.md",
+        "han": 510
+      },
+      {
+        "path": "books/book20261202_34/02-卷二_四次谈话/第03章_二卷四次谈话.md",
+        "han": 516
+      },
+      {
+        "path": "books/book20261202_34/02-卷二_四次谈话/第04章_二卷成了一次.md",
+        "han": 484
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_34_AllInOne.md",
+      "han": 3094
+    }
+  },
+  "book20261202_35": {
+    "target": 1900,
+    "source_total": 2900,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_35/00-卷首/00_封面.md",
+        "han": 29
+      },
+      {
+        "path": "books/book20261202_35/00-卷首/01_扉页.md",
+        "han": 35
+      },
+      {
+        "path": "books/book20261202_35/00-卷首/02_版权页.md",
+        "han": 249
+      },
+      {
+        "path": "books/book20261202_35/00-卷首/全书纲领.md",
+        "han": 304
+      },
+      {
+        "path": "books/book20261202_35/00-卷首/卷首语.md",
+        "han": 110
+      },
+      {
+        "path": "books/book20261202_35/00-卷首/开篇寄语.md",
+        "han": 194
+      },
+      {
+        "path": "books/book20261202_35/01-卷一_三百公里/第01章_一卷三百公里.md",
+        "han": 502
+      },
+      {
+        "path": "books/book20261202_35/01-卷一_三百公里/第02章_一卷接羔.md",
+        "han": 497
+      },
+      {
+        "path": "books/book20261202_35/02-卷二_流星/第03章_二卷流星.md",
+        "han": 523
+      },
+      {
+        "path": "books/book20261202_35/02-卷二_流星/第04章_二卷转场.md",
+        "han": 457
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_35_AllInOne.md",
+      "han": 3060
+    }
+  },
+  "book20261202_36": {
+    "target": 1900,
+    "source_total": 2935,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_36/00-卷首/00_封面.md",
+        "han": 27
+      },
+      {
+        "path": "books/book20261202_36/00-卷首/01_扉页.md",
+        "han": 35
+      },
+      {
+        "path": "books/book20261202_36/00-卷首/02_版权页.md",
+        "han": 247
+      },
+      {
+        "path": "books/book20261202_36/00-卷首/全书纲领.md",
+        "han": 308
+      },
+      {
+        "path": "books/book20261202_36/00-卷首/卷首语.md",
+        "han": 113
+      },
+      {
+        "path": "books/book20261202_36/00-卷首/开篇寄语.md",
+        "han": 194
+      },
+      {
+        "path": "books/book20261202_36/01-卷一_八部电话/第01章_一卷八部电话.md",
+        "han": 520
+      },
+      {
+        "path": "books/book20261202_36/01-卷一_八部电话/第02章_一卷四十分钟.md",
+        "han": 516
+      },
+      {
+        "path": "books/book20261202_36/02-卷二_挂断之后/第03章_二卷第二通.md",
+        "han": 468
+      },
+      {
+        "path": "books/book20261202_36/02-卷二_挂断之后/第04章_二卷挂断之后.md",
+        "han": 507
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_36_AllInOne.md",
+      "han": 3102
+    }
+  },
+  "book20261202_37": {
+    "target": 1800,
+    "source_total": 2827,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_37/00-卷首/00_封面.md",
+        "han": 27
+      },
+      {
+        "path": "books/book20261202_37/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_37/00-卷首/02_版权页.md",
+        "han": 247
+      },
+      {
+        "path": "books/book20261202_37/00-卷首/全书纲领.md",
+        "han": 304
+      },
+      {
+        "path": "books/book20261202_37/00-卷首/卷首语.md",
+        "han": 112
+      },
+      {
+        "path": "books/book20261202_37/00-卷首/开篇寄语.md",
+        "han": 199
+      },
+      {
+        "path": "books/book20261202_37/01-卷一_台风前/第01章_一卷台风前.md",
+        "han": 485
+      },
+      {
+        "path": "books/book20261202_37/01-卷一_台风前/第02章_一卷八小时.md",
+        "han": 465
+      },
+      {
+        "path": "books/book20261202_37/02-卷二_复电/第03章_二卷一条线.md",
+        "han": 483
+      },
+      {
+        "path": "books/book20261202_37/02-卷二_复电/第04章_二卷复电.md",
+        "han": 469
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_37_AllInOne.md",
+      "han": 2984
+    }
+  },
+  "book20261202_38": {
+    "target": 1900,
+    "source_total": 2899,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_38/00-卷首/00_封面.md",
+        "han": 27
+      },
+      {
+        "path": "books/book20261202_38/00-卷首/01_扉页.md",
+        "han": 35
+      },
+      {
+        "path": "books/book20261202_38/00-卷首/02_版权页.md",
+        "han": 247
+      },
+      {
+        "path": "books/book20261202_38/00-卷首/全书纲领.md",
+        "han": 310
+      },
+      {
+        "path": "books/book20261202_38/00-卷首/卷首语.md",
+        "han": 122
+      },
+      {
+        "path": "books/book20261202_38/00-卷首/开篇寄语.md",
+        "han": 207
+      },
+      {
+        "path": "books/book20261202_38/01-卷一_断点/第01章_一卷断点.md",
+        "han": 508
+      },
+      {
+        "path": "books/book20261202_38/01-卷一_断点/第02章_一卷九微米.md",
+        "han": 484
+      },
+      {
+        "path": "books/book20261202_38/02-卷二_一根丝/第03章_二卷二百八十八.md",
+        "han": 472
+      },
+      {
+        "path": "books/book20261202_38/02-卷二_一根丝/第04章_二卷一根丝.md",
+        "han": 487
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_38_AllInOne.md",
+      "han": 3058
+    }
+  },
+  "book20261202_39": {
+    "target": 1400,
+    "source_total": 2361,
+    "source_file_count": 9,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_39/00-卷首/00_封面.md",
+        "han": 26
+      },
+      {
+        "path": "books/book20261202_39/00-卷首/01_扉页.md",
+        "han": 35
+      },
+      {
+        "path": "books/book20261202_39/00-卷首/02_版权页.md",
+        "han": 246
+      },
+      {
+        "path": "books/book20261202_39/00-卷首/全书纲领.md",
+        "han": 296
+      },
+      {
+        "path": "books/book20261202_39/00-卷首/卷首语.md",
+        "han": 116
+      },
+      {
+        "path": "books/book20261202_39/00-卷首/开篇寄语.md",
+        "han": 199
+      },
+      {
+        "path": "books/book20261202_39/01-卷一_四十六秒/第01章_一卷四十六秒.md",
+        "han": 486
+      },
+      {
+        "path": "books/book20261202_39/01-卷一_四十六秒/第02章_一卷十一个人.md",
+        "han": 476
+      },
+      {
+        "path": "books/book20261202_39/02-卷二_第三面旗/第03章_二卷第三面旗.md",
+        "han": 481
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_39_AllInOne.md",
+      "han": 2512
+    }
+  },
+  "book20261202_40": {
+    "target": 1700,
+    "source_total": 2718,
+    "source_file_count": 10,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_40/00-卷首/00_封面.md",
+        "han": 31
+      },
+      {
+        "path": "books/book20261202_40/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_40/00-卷首/02_版权页.md",
+        "han": 251
+      },
+      {
+        "path": "books/book20261202_40/00-卷首/全书纲领.md",
+        "han": 312
+      },
+      {
+        "path": "books/book20261202_40/00-卷首/卷首语.md",
+        "han": 116
+      },
+      {
+        "path": "books/book20261202_40/00-卷首/开篇寄语.md",
+        "han": 198
+      },
+      {
+        "path": "books/book20261202_40/01-卷一_两家门面/第01章_一卷两家门面.md",
+        "han": 444
+      },
+      {
+        "path": "books/book20261202_40/01-卷一_两家门面/第02章_一卷一张全家福.md",
+        "han": 444
+      },
+      {
+        "path": "books/book20261202_40/02-卷二_修底片/第03章_二卷修底片.md",
+        "han": 457
+      },
+      {
+        "path": "books/book20261202_40/02-卷二_修底片/第04章_二卷谁的手.md",
+        "han": 429
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_40_AllInOne.md",
+      "han": 2887
+    }
+  },
+  "book20261202_41": {
+    "target": 1300,
+    "source_total": 2285,
+    "source_file_count": 9,
+    "gap": 0,
+    "reached": true,
+    "files": [
+      {
+        "path": "books/book20261202_41/00-卷首/00_封面.md",
+        "han": 28
+      },
+      {
+        "path": "books/book20261202_41/00-卷首/01_扉页.md",
+        "han": 36
+      },
+      {
+        "path": "books/book20261202_41/00-卷首/02_版权页.md",
+        "han": 248
+      },
+      {
+        "path": "books/book20261202_41/00-卷首/全书纲领.md",
+        "han": 293
+      },
+      {
+        "path": "books/book20261202_41/00-卷首/卷首语.md",
+        "han": 118
+      },
+      {
+        "path": "books/book20261202_41/00-卷首/开篇寄语.md",
+        "han": 198
+      },
+      {
+        "path": "books/book20261202_41/01-卷一_一斤纸/第01章_一卷一斤纸.md",
+        "han": 499
+      },
+      {
+        "path": "books/book20261202_41/01-卷一_一斤纸/第02章_一卷一天.md",
+        "han": 434
+      },
+      {
+        "path": "books/book20261202_41/02-卷二_拆解/第03章_二卷拆解.md",
+        "han": 431
+      }
+    ],
+    "merged": {
+      "path": "articles/book20261202_41_AllInOne.md",
+      "han": 2429
+    }
   }
 }
