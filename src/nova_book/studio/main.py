@@ -184,7 +184,7 @@ class StudioFacade(QObject):
 
     @Property("QVariantList", constant=True)
     def covers(self) -> list[dict]:
-        """封皮轮播：qrc 内存资源 URL（由 resources/images/ 缩略图派生，零编造）。"""
+        """封皮轮播：项目根 images/ 全尺寸原图的 file:/// URL（磁盘实判，零编造）。"""
         return self._data.covers
 
     @Property("QVariantMap", constant=True)
@@ -209,6 +209,24 @@ class StudioFacade(QObject):
     @Slot(str, result=str)
     def toolDoc(self, gate_id: str) -> str:
         return self._data.tool_doc(gate_id)
+
+    @Slot(str, str, result=str)
+    def artifactUrl(self, book_id: str, name: str) -> str:
+        """合订本同目录下产物的 ``file:///`` URL；名非法或文件不存在一律空串。
+
+        完成条「点标题打开产物」的唯一路径来源：QML 不拼路径、不猜目录，
+        目录口径完全复用 ``bridge.anthology_rel``（与生成器同源，零硬编码）。
+        只接受纯文件名（``Path(name).name == name``），挡路径穿越。
+        """
+        safe = Path(str(name)).name
+        if not safe or safe != name:
+            return ""
+        try:
+            rel = studio_bridge.anthology_rel(book_id)
+        except ValueError:
+            return ""
+        target = (studio_bridge.ARTICLE_ASSET_ROOT / rel).parent / safe
+        return target.as_uri() if target.is_file() else ""
 
     @Slot(str, str, bool)
     def deliverResult(self, gate_id: str, md: str, ok: bool) -> None:

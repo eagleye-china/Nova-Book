@@ -1,7 +1,7 @@
 """站点链接门禁：按仓库真实文件系统校验 books/ 下所有 md 内链与图片引用。
 
-背景：MkDocs 校验器把 ``docs_dir: books`` 下的 ``../../../images/...``
-判为越界（书稿引用指向仓库根 images/，浏览器侧由 docs/hooks.py 注入后解析正确），
+背景：MkDocs 校验器把 ``docs_dir: books`` 下的 ``../../../../../../images/...``
+判为越界（书稿引用指向仓库根 images/YYYY/MM/DD/，浏览器侧由 docs/hooks.py 注入后解析正确），
 属已知误报。本脚本按仓库文件系统口径独立验证每个相对引用的目标真实存在，
 既不依赖 MkDocs 的边界判定，也不因 validation 豁免而放松验收。
 

@@ -256,7 +256,7 @@ ApplicationWindow {
                             Image {
                                 anchors.fill: parent
                                 anchors.margins: 2
-                                source: "qrc:/nova_book/studio/images/nova-avatar.svg"
+                                source: "qrc:/nova_book/studio/icons/nova-avatar.svg"
                                 sourceSize.width: 76
                                 sourceSize.height: 76
                                 fillMode: Image.PreserveAspectFit
@@ -380,7 +380,7 @@ ApplicationWindow {
                 Image {
                     anchors.fill: parent
                     anchors.margins: 3
-                    source: "qrc:/nova_book/studio/images/nova-avatar.svg"
+                    source: "qrc:/nova_book/studio/icons/nova-avatar.svg"
                     sourceSize.width: 60
                     sourceSize.height: 60
                     fillMode: Image.PreserveAspectFit
@@ -727,7 +727,7 @@ ApplicationWindow {
                     Image {
                         anchors.fill: parent
                         anchors.margins: 3
-                        source: "qrc:/nova_book/studio/images/nova-avatar.svg"
+                        source: "qrc:/nova_book/studio/icons/nova-avatar.svg"
                         sourceSize.width: 92
                         sourceSize.height: 92
                         fillMode: Image.PreserveAspectFit

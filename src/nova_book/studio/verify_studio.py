@@ -17,7 +17,7 @@
 8. 库组件优先（Dogfooding）：功能图标由 NovaIcon 的离线 SVG path 通道渲染。
 9. qrc 内存资源：运行时只读 `:/` / `qrc:/`，不读磁盘图标文件；标题栏同步槽不抛异常。
 10. 跨窗口约定：亮/暗切换按钮常驻**右上角**（objectName `themeToggle`），可切换且同步标题栏。
-11. 〔史料：§22 已覆盖〕编书指挥中心（**默认首页**）· 垂直三行三工序：① 编书（指令单）② 校书台
+11. 〔史料：§22 已覆盖〕编书指挥中心（**默认首页**）· 垂直三行三工序：① 编书（指令单）② 校书
     （md_checker 巡检 + 编书进度）③ 出书（buildbook 二次确认，绝不实跑写盘）；
     三行各带独立 NovaMarkdown 报表、结果就近呈现、互不污染；零发布动作。
 12. 卡片内容全部由库组件 `NovaCardSection` 组织（手写 Item 包装清零）；
@@ -106,12 +106,12 @@
 23. 〔CSA 11-30 17:54 追加 · 五条 NovaSplitter 可拖拽分栏〕
     ① ① 编书 / ③ 出书：左操作区 | 右报表，各一条竖直 NovaSplitter
        （horizontal: true，unit: percent，受控 modelValue 写回宿主）。
-    ② ② 校书台按 CSA 拍板「三层嵌套」：外层竖直条（左侧区 | 进度报表）、
+    ② ② 校书按 CSA 拍板「三层嵌套」：外层竖直条（左侧区 | 进度报表）、
        左侧内水平条（上 = 书列表 + 巡架稽核 | 下 = 封皮轮播）、上区再竖直条
        （书列表 | 巡架稽核）；共 3 条，五条合计 5 条 NovaSplitter。
     ③ 全部具名 a11y 标签 + separatorAriaLabel + limits 下限，
        before/after 具名槽用 anchors.fill 撑满（真机实测 46% → 184/400px）。
-    ④ 截图增至 10 张：新增 ② 校书台 / ③ 出书两个标签页打开态，
+    ④ 截图增至 10 张：新增 ② 校书 / ③ 出书两个标签页打开态，
        作为三工序隔离 + 三层分栏的可视回归证据。
 24. 〔间歇 FAIL 根治 · 非判据放宽〕订书单 Qt 门面偶发 FAIL 的根因不是时序敏感，
     而是 Windows 下 ``QFileSystemWatcher`` 把订单纳入 fileChanged 后，
@@ -125,7 +125,7 @@
     信号判据由「第一条即成功」校准为「至少一条成功回执」（流水线本就允许
     watcher 去抖重排，上限 5 次），并在结果行逐项公示三子项真值与信号明细。
     连跑 5 次全绿，零失败信号。
-25. 〔CSA 11-30 19:52 追加 · ② 校书台改三列水平分割；§23 ② 的三层嵌套方向表述为史料、不回改〕
+25. 〔CSA 11-30 19:52 追加 · ② 校书改三列水平分割；§23 ② 的三层嵌套方向表述为史料、不回改〕
     ① 令：CSA 截图红字标注 1/2/3 →「1、2 合并为上下放在左侧；3 放在中间；
        水平分割为三列」；同批 20:01 追加「红框部分去掉」→ 中间列的
        「一书一封皮 · 封皮速览」卡退场。现行三列 = 左列（① 书列表 +
@@ -217,6 +217,86 @@
     尺寸一律随 N 自动跟随，**禁硬编码 7 / 21 / 张数 / 书号列表**，判据方向
     不变（收紧非放宽）。§16/§17/§26 等段的「三书 / 四张 / 五书 / 六书 /
     七书 / 七张 / count==6 / qrc 7/7」均为各时点真实快照，逐字不回改。
+31. 〔CSA 12-03 12:4x 现行 · ③ 出书选书区改「列表+滚动/过滤」，旧史料不回改〕
+    77 部封版后旧「77 个 NovaBtn 竖排」溢出 ColumnLayout 被容器裁断（截图
+    第 17 行被拦腰截断，其后书目不可点）。CSA 问「该为 NovaTree？」→ 判：
+    `studio.books` 扁平 / 单选 / 无父子层级，直接换树会把单选清单错标成
+    `Accessible.Tree`，且 66/77 部同属 20261202、日期分组几无收益（真分组
+    须另补书系事实源）。按 CSA 拍板走「列表 + 滚动 / 过滤」，零新增口径：
+    `NovaInput` 过滤框（书名/书号，`Binding` 单向写回 `bookFilter`）+ `ListView`
+    双行清单 + 命中计数 + 键盘 Up/Down/Enter/Esc；出书须知卡去掉与右报表
+    重复的 77 项 `Repeater`。`buildBook` / `buildArmed` / `armBuild` / 五条
+    `NovaSplitter` 契约零改动。自检：`NovaInput` 块数 5→6 按真实结构校准
+    （收紧非放宽），新增静态反向锁（禁 `NovaTree` / 禁旧 filled-outlined
+    选书写法）+ 运行时 count 全库 / 过滤命中 1 部 / 清空复全库三段实测。
+32. 〔CSA 12-03 13:4x 现行 · 封皮轮播改读项目根 images/ 全尺寸原图〕
+    旧「resources/images/ 480×640 qrc 缩略两层分工」合一：bridge._build_covers()
+    磁盘实判 <nova-book>/images/YYYY/MM/DD/<name> 派生 file:/// URL（原扁平判断
+    致 covers 恒空、轮播空白，一并修复）；CommandPage.qml 静态 Slide 22→77 张
+    与全库 77 部封版对齐（仍不可用 Repeater，见 §30 真机实测）；缩放保持库组件
+    NovaCarouselSlide 默认 PreserveAspectCrop 自动等比裁剪铺满，pyside-nova
+    冻结面零改动。缩略层 71 张 + qrc 22 条封面别名物理删除，nova-avatar.svg
+    迁 resources/icons/ 保账户头像零回归，resources_rc.py 重编译后仅 6 项固定资源。
+    自检同步校准：_qrc_assets 由「5 图标 + 77 封面 + 1 头像」收为 6 项固定资源；
+    url 前缀断言 qrc → file:///；qrc 可读性改本地原图磁盘实判；新增 4 条反向锁
+    （零 qrc 封面别名 / 零缩略目录 / 零旧常量 / 77 个 imgSrc 全走 covers[].url）；
+    备用图路径由扁平改分层（账实校准）。§30 及更早各时点 qrc 口径为史料，不回改。
+33. 〔CSA 12-03 14:2x 现行 · 轮播拆两部分：上方书皮 / 下方数字·达标信息〕
+    commandCoverBox 的 ColumnLayout 由「单块书皮」拆为上下两块：上书皮保留
+    autoplay 4000 / 受控写回 / ‹ 页码 › 控制条（零改动）；下新增 92px 信息区
+    （书名 / 实测汉字·目标·达成率·合订本 / 进度条 / 达标 chip），由
+    coverCarousel.currentIndex → studio.books[] 绑定联动，covers[].bookId 与
+    books[].id 同序 77/77。自检新增静态锁（5 个 objectName / curBook 绑定 /
+    信息区在书皮之后 / 零 Repeater / 零硬编码书名）+ 隔离 harness 运行时
+    14/14 联动实证（下标 0 / 3 / 76 / 越界）。§32 及更早为史料，不回改。
+34. 〔CSA 12-03 15:0x 现行 · ② 校书两栏化：删左栏书单 / 巡检按钮移到表格下方〕
+    CSA 三项拍板：① 删除红框左栏（commandBookList 书单 Repeater +「巡架稽核」
+    标题 + md_checker.py --all 说明文字），信息已由轮播下半区与右表承载；
+    ② 唯一交互入口「设施巡检 · md_checker --all」移到右侧进度表格下方
+    （objectName: commandAuditGateBtn，onClicked studio.runGate("facility")）；
+    ③ 三层 NovaSplitter（L1/L2/L3）收束为唯一一条水平分割的左右两栏
+    （左 commandCoverBox 书皮+信息区 / 右 commandAuditReport+按钮）。
+    auditInnerPct / auditLeftPct 两属性退场；auditSplitPct 64→42；
+    auditMd 巡检入口指引由「左侧」校准为「表格下方」。
+    自检按新结构**真实重写（非放宽）**：NovaSplitter 5→3、horizontal:false
+    1→0、split_names 收为 3 条；原「② 三书收窄 / commandBookList /
+    bookTitle / bookHan / 96px 进度条」段改为 §34 退场反向锁 + 右栏按钮
+    正向锁（零书单 objectName / 零 96px / 零 L2·L3 属性 / 零旧文案 /
+    按钮在 commandAuditReport 之后 / 全库唯一）。§33 及更早为史料，不回改。
+35. 〔CSA 12-03 15:5x 现行 · ③ 出书选书区改 NovaTable + 每行三按钮〕
+    红框双行 ListView 书单改 NovaTable 两列（书目双行 delegate / 出书操作列），
+    每行「合订本 / PDF / DOCX」三枚 NovaBtn：合订本按钮在 mergedExists 为 true
+    （磁盘实判 articles/YYYY/MM/DD/<id>_AllInOne.md，全库 77/77 已存在）时禁用；
+    PDF 走 buildpdf(--no-docx)、DOCX 走 builddocx(--no-pdf)，均为非 --fast
+    出格式路径，合订本已存在则跳过合并直接复用，绝不重新生成合订本；
+    build_book.py additive --no-pdf 让 DOCX 只出 DOCX。行内按钮点后预演 →
+    底部「确认执行」写生成物，pendingGate 保留二次确认纪律。§31 按 NovaTable
+    新结构真实重写（objectName / rowCount / virtualScroll 口径，收紧非放宽），
+    新增 §35 静态 + 后端实判锁；§34 及更早为史料，不回改。
+36. 〔CSA 12-03 16:5x 现行 · ③ 出书删红框 + 行内直执行 + 报表顶部完成条〕
+    CSA 两项拍板：「红框部分不要了」/「PDF、DOCX 按钮点击后完成了也不给个完成
+    信息提示？」→ ① 删除左栏底部整块红框（出书须知卡 commandPublishHint / 126px
+    + 「合订本构建·预演 / 确认执行」按钮 + 两行边界说明），NovaTable 吃满左栏；
+    ② 二次确认链退场：pendingGate / pendingGateLabel / buildArmed / armGate /
+    armBuild 全删，行内三按钮改「点即执行」runGateDirect(gateId, bookId) →
+    studio.runGate(gateId, bookId)，buildBook 保留作选中高亮；
+    ③ 完成条：右栏报表卡顶部新增 commandPublishDone（成功绿 / 失败红），
+    数据全部取自门禁真实返回（parseDone 从 md 提取耗时 / 命令 / 产物）+
+    runBook（点击时记录的书号），零编造、提不到就留空不编；publishChip 同步
+    「出书·完成 / 出书·失败」。§31/§35 判据按新结构重写，收紧非放宽；
+    §35 及更早为史料，不回改。
+
+    12-03 17:3x（CSA：「完成条想换成功绿色调、或想加点标题跳到产物」「点击 PDF、
+    DOCX 按钮无反应」）—— ① 真因查实：NovaTable 内部 NovaTr 的行级 MouseArea
+    声明在内容 Row 之后（z 更高、anchors.fill 整行），会吞掉 cellDelegates 内所有
+    NovaBtn 点击，故「点 PDF/DOCX 无反应」（已用真实鼠标事件 A/B 实证：旧结构点
+    按钮位 → rowClicked=1、按钮 0 次）。② 修复：行内容由 cellDelegates 改
+    bodyDelegate 整行自绘（Loader 在 NovaTr 之前且令其 visible=false，无遮挡）；
+    委托内 MouseArea 先声明（底层吃空白区行点击）、三按钮后声明（上层收点击）。
+    ③ 完成条改实心绿底 + AA 深绿标题（positiveText），标题可点 → 后端
+    StudioFacade.artifactUrl(bookId, name) 按 anthology_rel 同源口径实判给出
+    file:/// URL，Qt.openUrlExternally 打开；文件不存在则空串、标题不可点。
+    新增 §37 静态 + 后端实判锁；§35 及更早为史料，不回改。
 """
 from __future__ import annotations
 
@@ -254,7 +334,7 @@ _QRC_BASE_ASSETS = (
     ":/nova_book/studio/icons/nova-studio-mark.png",
     ":/nova_book/studio/icons/nova-studio.ico",
     # T33 小诺头像（账户入口 + 账户菜单，qrc 内存资源）
-    ":/nova_book/studio/images/nova-avatar.svg",
+    ":/nova_book/studio/icons/nova-avatar.svg",
 )
 
 
@@ -347,18 +427,16 @@ def run() -> int:
     _cover_sources = list(_bridge.COVER_SOURCES)          # [(封面名, 书号)]
     _n_books = len(_wc)                                  # 实测账本书数（期望值）
     _expect_ids = list(_book_ids)
-    _expect_src = [f"{_bridge.COVER_ASSET_REL}/{n}" for n, _ in _cover_sources]
+    _expect_src = [f"{_bridge.COVER_ASSET_REL}/{_bridge.cover_image_rel(n)}" for n, _ in _cover_sources]
     _expect_origin = ["generated" if n in _bridge.COVER_PROGRAMMATIC else "csa"
                       for n, _ in _cover_sources]
-    _expect_asset = [f"resources/images/{n}" for n, _ in _cover_sources]
-    _qrc_assets = (
-        _QRC_BASE_ASSETS[:-1]
-        + tuple(_bridge.COVER_QRC_PREFIX.replace("qrc:", ":") + n
-                for n, _ in _cover_sources)
-        + (_QRC_BASE_ASSETS[-1],)
-    )
+    # 12-03 现行：两层合一，asset 与 src 同值（项目根 images/ 全尺寸原图）。
+    _expect_asset = [f"{_bridge.COVER_ASSET_REL}/{_bridge.cover_image_rel(n)}"
+                     for n, _ in _cover_sources]
+    # qrc 只承载 6 项固定图标/头像；77 张封面改由 file:/// 本地 URL 直读，不再进 qrc。
+    _qrc_assets = tuple(_QRC_BASE_ASSETS)
     print(f"== 单一事实源：catalog {len(_book_ids)} 书 / wordcount {_n_books} 书 / "
-          f"COVER_SOURCES {len(_cover_sources)} 封皮 / qrc 资源 {len(_qrc_assets)} 项 ==")
+          f"COVER_SOURCES {len(_cover_sources)} 封皮 / qrc 固定资源 {len(_qrc_assets)} 项 ==")
 
     # qrc 资源可解析（import resources_rc 后由 Qt 资源系统注册）
     print("== qrc 资源 ==")
@@ -368,7 +446,7 @@ def run() -> int:
         print(f"  {'PASS' if exists else 'FAIL'} {asset}")
 
     # qrc = 内存资源：能读出字节，且路径必须是 :/ 前缀（不是磁盘路径）
-    print("== qrc 内存资源（运行时零磁盘读取）==")
+    print("== qrc 内存资源（图标/头像零磁盘；封面轮播直读 images/ 原图）==")
     for asset in _qrc_assets:
         f = QFile(asset)
         if not f.open(QFile.ReadOnly):
@@ -430,7 +508,7 @@ def run() -> int:
         'objectName: "novaAccountButton"' in main_qml
         and 'objectName: "novaAccountMiniButton"' in main_qml
         and 'objectName: "novaAccountMenu"' in main_qml
-        and "qrc:/nova_book/studio/images/nova-avatar.svg" in main_qml
+        and "qrc:/nova_book/studio/icons/nova-avatar.svg" in main_qml
         and "studio.versionInfo" in main_qml
         and "def version_info()" in bridge_src
         and "upgradeInstruction" not in main_src
@@ -478,7 +556,10 @@ def run() -> int:
     print("== 卡片分区（NovaCardSection 账实相符）==")
     import re
     qml_dir = STUDIO_DIR / "qml"
-    section_files = ["CommandPage.qml", "OverviewPage.qml", "ToolbenchPage.qml"]
+    # 12-03 18:0x：三工序面板已拆为独立 QML，卡片分区统计必须一并覆盖，
+    # 否则「面板内 12 张卡」会从静态口径里消失（假降而非真降）。
+    section_files = ["CommandPage.qml", "DraftPanel.qml", "AuditPanel.qml",
+                     "PublishPanel.qml", "OverviewPage.qml", "ToolbenchPage.qml"]
     total_sections = 0
     total_wrappers = 0
     wrapper_re = re.compile(r"Item\s*\{\s*\n\s*width:\s*\w+Card\.width")
@@ -501,11 +582,18 @@ def run() -> int:
     # 输入框美化：逐块检查 NovaInput —— standout + 圆角，块内零 dense / 零 shadowText
     # （dense: true 允许出现在 NovaChip 状态标签上，不算输入框）
     print("== 输入框（NovaInput 样式校准）==")
-    cmd_src = (qml_dir / "CommandPage.qml").read_text(encoding="utf-8")
+    # 12-03 18:0x：三工序面板拆为独立 QML（CSA 拍板「一个切割开吧」）。
+    # 静态判据改「四文件合并」口径；cmd_parts 保留逐文件原文，供「每文件独立约束」
+    # 类判据使用 —— 防「某页整体丢失、却因合并文本在别处命中」的假绿。
+    panel_paths = ["CommandPage.qml", "DraftPanel.qml", "AuditPanel.qml", "PublishPanel.qml"]
+    cmd_parts = {_fn: (qml_dir / _fn).read_text(encoding="utf-8") for _fn in panel_paths}
+    cmd_src = "\n".join(cmd_parts[_fn] for _fn in panel_paths)
     # NovaInput 块内无嵌套花括号，非贪婪匹配到首个行首 `}` 即为块尾
     input_blocks = re.findall(r"NovaInput \{.*?\n\s*\}", cmd_src, re.S)
     input_ok = (
-        len(input_blocks) == 5
+        # §31（CSA 12-03 12:4x）：③ 出书页新增第 6 个 NovaInput 作书名/书号过滤框，
+        # 5→6 是按真实结构校准（收紧非放宽）；新块同样受 standout+rounded + 零禁项约束。
+        len(input_blocks) == 6
         and all("standout: true" in b and "rounded: true" in b for b in input_blocks)
         and all("dense:" not in b and "shadowText:" not in b for b in input_blocks)
         # 垂直三行紧凑布局：逐项 hint 会把按钮挤出 ① 行（真机实测），示例信息
@@ -516,6 +604,285 @@ def run() -> int:
     print(f"  {'PASS' if input_ok else 'FAIL'} {len(input_blocks)} 个 NovaInput 均"
           f" standout+rounded · 零 dense / shadowText / hint（示例并入指令单）")
 
+    # ── §31 ③ 出书书目表（CSA 12-03 15:5x · 按 NovaTable 新结构真实重写）──
+    # 旧 ListView 双行清单退场；NovaTable 两列（书目双行 delegate / 出书三按钮），
+    # 过滤仍由 root.bookFilter → root.filteredBooks 派生，运行时三段实测口径不变。
+    # 判据按真实结构替换（objectName / rowCount / virtualScroll），收紧非放宽。
+    print("== §31 ③ 出书书目表（NovaTable / 过滤 / 行内三按钮 / 键盘可达）==")
+    # 活代码口径：注释行剔除。文件头保留 15:5x 史料叙述（「cellDelegates 的
+    # cellData.rowData」），按「史料不回改」铁律不动，故反向锁只判活代码。
+    cmd_live = "\n".join(_ln for _ln in cmd_src.splitlines()
+                         if not _ln.lstrip().startswith("//"))
+    publish_filter_static = (
+        all(n in cmd_src for n in (
+            'objectName: "commandBookFilter"',
+            'objectName: "commandBookFilterCount"',
+            'objectName: "commandPublishTable"',
+            'objectName: "commandPublishDone"',
+        ))
+        and all(f in cmd_src for f in (
+            'property string bookFilter: ""',
+            "function rebuildBookList()",
+            "function pickBook(b)",
+            "function focusBookList()",
+            "function clearBookFilter()",
+            'property: "bookFilter"',
+            "rows: root.filteredBooks",
+            'rowKey: "id"',
+            'selectionMode: "none"',
+            "rowsPerPage: 0",
+            "virtualScroll: true",
+            "hideBottom: true",
+            "bodyDelegate: publishRow",
+            "property var slotData: ({})",
+            "readonly property int opsW:",
+            "function rebuildPublishColumns()",
+            "function runGateDirect(gateId, bookId)",
+            "function parseDone(gateId, md, ok)",
+            "root.publishDone = root.parseDone(gateId, md, ok)",
+            'objectName: "commandPublishDoneTitle"',
+            'objectName: "commandPublishDoneDetail"',
+            'a11yLabel: "出书书目与行内出书动作"',
+            'objectName: "commandRowHit_" + bk.id',
+            "Accessible.role: Accessible.Button",
+            "readonly property var bk: slotData.rowData",
+            "Number(bk.han || 0).toLocaleString()",
+            "Keys.onEscapePressed: root.clearBookFilter()",
+            "Keys.onDownPressed: root.focusBookList()",
+        ))
+        and "NovaTree {" not in cmd_src                 # 扁平单选清单，语义零错配
+        # 12-03 17:3x 反向锁：cellDelegates 退场（行级 MouseArea 会吞按钮点击）。
+        and "cellDelegates:" not in cmd_live
+        and "id: bookCell" not in cmd_live
+        and "id: opsCell" not in cmd_live
+        and "cellData.rowData" not in cmd_live
+        and 'objectName: "commandPublishBookList"' not in cmd_src
+        and "ListView {" not in cmd_src
+        and "model: root.filteredBooks" not in cmd_src
+        and 'variant: root.buildBook === modelData.id ? "filled" : "outlined"' not in cmd_src
+        # 12-03 16:5x 红框退场反向锁：须知卡 / 二次确认链全删，活代码零残留。
+        and 'objectName: "commandPublishHint"' not in cmd_src
+        and "root.armBuild()" not in cmd_src
+        and "root.armGate(" not in cmd_src
+        and "root.pendingGate" not in cmd_src
+        and "root.buildArmed" not in cmd_src
+        # 12-03 16:5x 完成条正向锁：点即执行 + 完成条原地呈现。
+        and "function runGateDirect(gateId, bookId)" in cmd_src
+        and "function parseDone(gateId, md, ok)" in cmd_src
+        and 'objectName: "commandPublishDone"' in cmd_src
+        and 'root.setChip(publishChip, "出书·" + (ok ? "完成" : "失败")' in cmd_src
+        # 12-03 15:5x 修复防回归：QML 禁止对同一附加属性 Component.onCompleted
+        # 重复赋值；根对象若出现两处会报 Property value set multiple times，令整个
+        # CommandPage 类型不可用 → Main.qml 无 rootObjects。锁死根级唯一一处。
+        # 12-03 18:0x 拆分后：判据改为「任一文件根级 Component.onCompleted 至多 1 处」。
+        # 原口径「全库恰好 1 处」是按单文件写的；拆分后 CommandPage 0 处、
+        # AuditPanel 1 处、PublishPanel 1 处（各自初始化本页报表），逐文件约束才成立。
+        and all(sum(1 for _ln in _v.splitlines()
+                    if _ln.strip().startswith("Component.onCompleted:")) <= 1
+                for _v in cmd_parts.values())
+    )
+    pub_table_obj = root.findChild(QObject, "commandPublishTable")
+    pub_filter_obj = root.findChild(QObject, "commandBookFilter")
+    # 12-03 20:1x 账实校准：18:0x 三面板拆分后 bookFilter 归属 PublishPanel 实例，
+    # 旧探针仍写 command.bookFilter（宿主已无此属性）会抛 RuntimeError，故改按面板对象求值。
+    pub_panel_obj = root.findChild(QObject, "commandPanelPublish")
+    pub_count_all = int(pub_table_obj.property("rowCount") or 0) if pub_table_obj else 0
+    # 运行时过滤三段：全库 N → 单一书号命中 1 部 → 清空复全库 N
+    one_id = list(_wc.keys())[-1]
+    if pub_panel_obj is not None:
+        qeval(pub_panel_obj, f'bookFilter = "{one_id}"')
+    _lp31 = QEventLoop()
+    QTimer.singleShot(120, _lp31.quit)
+    _lp31.exec()
+    pub_count_hit = int(pub_table_obj.property("rowCount") or 0) if pub_table_obj else 0
+    if pub_panel_obj is not None:
+        qeval(pub_panel_obj, 'bookFilter = ""')
+    _lp31b = QEventLoop()
+    QTimer.singleShot(120, _lp31b.quit)
+    _lp31b.exec()
+    pub_count_back = int(pub_table_obj.property("rowCount") or 0) if pub_table_obj else 0
+    # 12-03 20:4x 账实校准：rowsPerPage 合法值恰为 0，旧写法 `or -1` 把 0
+    # 当成属性缺失误判成 -1，令 §31 恒 FAIL；改为「属性存在且等于 0」，收紧非放宽。
+    pub_rows_per_page = pub_table_obj.property("rowsPerPage") if pub_table_obj else None
+    publish_filter_ok = (
+        publish_filter_static
+        and pub_table_obj is not None and pub_filter_obj is not None
+        and pub_panel_obj is not None
+        and pub_count_all == len(_wc)
+        and pub_count_hit == 1
+        and pub_count_back == len(_wc)
+        and bool(pub_table_obj.property("virtualScroll") or False) is True
+        and pub_rows_per_page is not None and int(pub_rows_per_page) == 0
+    )
+    ok &= publish_filter_ok
+    print(f"  {'PASS' if publish_filter_ok else 'FAIL'} §31 NovaTable 静态契约齐备"
+          f" · 零旧 ListView / 零 NovaTree / 零红框二次确认链 · rowCount {pub_count_all}"
+          f" → {pub_count_hit} → {pub_count_back}（账本 {len(_wc)} 部）· 虚拟化全量")
+
+    # ── §35 ③ 出书行内三按钮 + 后端出格式门禁（静态 + 桥接实判）──
+    print("== §35 行内三按钮 / 合订本已存在禁用 / PDF·DOCX 跳过合并 ==")
+    from pathlib import Path as _Path35
+    _sd35 = _Path35(__file__).resolve().parent
+    bridge_src35 = (_sd35 / "bridge.py").read_text(encoding="utf-8")
+    build_src35 = (_sd35.parents[2] / "scripts" / "build_book.py").read_text(encoding="utf-8")
+    qml35 = (
+        'NovaTable {' in cmd_src
+        and 'objectName: "commandRowMerged_"' in cmd_src
+        and 'objectName: "commandRowPdf_"' in cmd_src
+        and 'objectName: "commandRowDocx_"' in cmd_src
+        and 'text: "合订本"' in cmd_src and 'text: "PDF"' in cmd_src
+        and 'text: "DOCX"' in cmd_src
+        and 'disable: (bk.mergedExists === true) || root.gateRunning' in cmd_src
+        and 'root.runGateDirect("buildbook", bk.id)' in cmd_src
+        and 'root.runGateDirect("buildpdf", bk.id)' in cmd_src
+        and 'root.runGateDirect("builddocx", bk.id)' in cmd_src
+        and 'function runGateDirect(gateId, bookId)' in cmd_src
+        and 'studio.runGate(gateId, bookId)' in cmd_src
+        and "root.publishDone = null" in cmd_src
+        and 'gateId === "buildpdf"' in cmd_src and 'gateId === "builddocx"' in cmd_src
+        and 'property bool gateRunning: win !== null && win.gateBusy !== ""' in cmd_src
+        # 反向锁：零旧清单 / 零旧选书写法 / 零旧「不触 PDF/DOCX」/ 零二次确认链
+        and 'objectName: "commandPublishBookList"' not in cmd_src
+        and "不触 PDF / DOCX" not in cmd_src
+        and 'variant: root.buildBook === modelData.id ? "filled" : "outlined"' not in cmd_src
+        and "root.armGate(" not in cmd_src
+        and "root.armBuild()" not in cmd_src
+        and "root.pendingGate" not in cmd_src
+        and "root.buildArmed" not in cmd_src
+    )
+    backend35 = (
+        '"buildpdf": {' in bridge_src35
+        and '"builddocx": {' in bridge_src35
+        and '"--no-docx"' in bridge_src35
+        and '"--no-pdf"' in bridge_src35
+        and '"require_anthology": True' in bridge_src35
+        and '"mergedExists":' in bridge_src35
+        and 'def anthology_rel(' in bridge_src35
+        and 'g.get("require_anthology")' in bridge_src35
+        and 'require_anthology' in bridge_src35
+        and '--no-pdf' in build_src35
+        and 'if no_pdf:' in build_src35
+        and 'no_pdf=False' in build_src35
+    )
+    import sys as _sys35
+    _src35 = str(_sd35.parents[1])
+    if _src35 not in _sys35.path:
+        _sys35.path.insert(0, _src35)
+    from nova_book.studio import bridge as _bridge35
+    _b35 = _bridge35.StudioBridge()
+    merged35 = sum(1 for x in _b35.books if x["mergedExists"])
+    gates35 = (
+        {"buildbook", "buildpdf", "builddocx"}.issubset(_bridge35.COMMAND_GATES)
+        and _bridge35.COMMAND_GATES["buildpdf"]["args"] == ["--book", "{book}", "--no-docx"]
+        and _bridge35.COMMAND_GATES["builddocx"]["args"] == ["--book", "{book}", "--no-pdf"]
+        and all(_bridge35.COMMAND_GATES[k].get("require_anthology")
+                for k in ("buildpdf", "builddocx"))
+    )
+    gate35_ok = qml35 and backend35 and gates35 and merged35 == len(_b35.books)
+    ok &= gate35_ok
+    done35 = (
+        'objectName: "commandPublishDone"' in cmd_src
+        and 'root.publishDone !== null' in cmd_src
+        and 'root.publishDone.ok' in cmd_src
+        and 'property var publishDone: null' in cmd_src
+        and 'property string runBook: ""' in cmd_src
+        # 12-03 17:3x：成功态改实心绿 + AA 深绿标题，标题可点跳产物。
+        and 'id: publishDoneBar' in cmd_src
+        and 'NovaTheme.positiveText' in cmd_src
+        and 'objectName: "commandPublishDoneTitleHit"' in cmd_src
+        and 'Qt.openUrlExternally(root.publishDone.url)' in cmd_src
+        and 'studio.artifactUrl(root.runBook, artifact)' in cmd_src
+        and '" · 点标题打开"' in cmd_src
+    )
+    gate35_ok = gate35_ok and done35
+    ok &= done35
+    print(f"  {'PASS' if gate35_ok else 'FAIL'} §35 三按钮在位 · 合订本 {merged35}/{len(_b35.books)}"
+          f" 已存在 → 按钮禁用 · PDF/DOCX 走 --no-docx/--no-pdf 且 require_anthology"
+          f" · 行内直执行 + 完成条 {'在位' if done35 else '缺失'}")
+
+    # ── §37 行内按钮可点修复（bodyDelegate）+ 完成条标题跳产物（12-03 17:3x）──
+    # 真因：NovaTr 行级 MouseArea 声明在内容 Row 之后（z 更高、铺满整行），
+    # 吞掉 cellDelegates 内所有 NovaBtn 点击 → 「点 PDF/DOCX 无反应」。修法：
+    # 行内容改 bodyDelegate（Loader 在 NovaTr 之前，令其 visible=false）。
+    # 实测见临时 harness（真实 QTest 鼠标事件，15/15 PASS），此处做静态 + 后端锁。
+    print("== §37 行内按钮可点（bodyDelegate）/ 完成条绿 + 标题跳产物 ==")
+    main_src37 = (_sd35 / "main.py").read_text(encoding="utf-8")
+    row37 = (
+        'bodyDelegate: publishRow' in cmd_src
+        and 'id: publishRow' in cmd_src
+        and 'property var slotData: ({})' in cmd_src
+        and 'objectName: "commandRowHit_" + bk.id' in cmd_src
+        # 委托内顺序：行点击 MouseArea 先声明（底层）、按钮 Row 后声明（上层）
+        and cmd_src.index('objectName: "commandRowHit_" + bk.id')
+              < cmd_src.index('objectName: "commandRowMerged_" + bk.id')
+        and 'cellDelegates:' not in cmd_live
+        and 'bodyDelegate: publishRow' in cmd_src
+    )
+    jump37 = (
+        'def artifactUrl(self, book_id: str, name: str) -> str' in main_src37
+        and 'studio_bridge.anthology_rel(book_id)' in main_src37
+        and 'target.as_uri() if target.is_file()' in main_src37
+        and 'if not safe or safe != name:' in main_src37
+    )
+    from nova_book.studio.main import StudioFacade as _Facade37
+    _f37 = _Facade37()
+    _b37 = _f37.books[0]["id"]
+    _url_md = _f37.artifactUrl(_b37, f"{_b37}_AllInOne.md")
+    _url_bad = _f37.artifactUrl(_b37, "../" + _b37 + "_AllInOne.md")
+    _url_none = _f37.artifactUrl(_b37, "no_such_file_v9.9.pdf")
+    url37 = (
+        _url_md.startswith("file:///") and _url_md.endswith("_AllInOne.md")
+        and _url_bad == "" and _url_none == ""
+    )
+    fix37_ok = row37 and jump37 and url37
+    ok &= fix37_ok
+    print(f"  {'PASS' if fix37_ok else 'FAIL'} §37 bodyDelegate 行内委托（行点击层在下 / 按钮在上）"
+          f" · 零 cellDelegates · artifactUrl 实判（合订本 URL 可达 / 穿越与缺失均空串）"
+          f" · 完成条 positiveText + 标题可点")
+
+    # ── §38 出书静默期运行条（CSA 12-03 18:0x：「PDF 静默期也加个提示，别一直禁用」）──
+    # PDF 走 pandoc --pdf-engine=xelatex 逐页渲染，一本书常 1–5 分钟无任何输出。
+    # 运行期按钮必须禁用（防并发抢同一产物），但不能只剩灰态 —— 故在报表顶部与
+    # 完成条同位置给运行条：门禁名 / 书名 / 实时秒数 / 预计耗时 / 自动恢复说明；
+    # gateBusy 一归零（成功 / 失败 / 异常）立即收条并换完成条，杜绝「一直禁用」错觉。
+    print("== §38 出书静默期运行条（运行中可见进度 / 结束即恢复）==")
+    pub38 = cmd_parts["PublishPanel.qml"]
+    run38_static = (
+        all(_k in pub38 for _k in (
+            'objectName: "commandPublishRunBar"',
+            'objectName: "commandPublishRunTitle"',
+            'objectName: "commandPublishRunHint"',
+            'objectName: "commandPublishRunTimer"',
+            'property string runLabel: ""',
+            "property double runStartedAt: 0",
+            "property int runElapsed: 0",
+            'readonly property bool runActive: root.gateRunning && root.runLabel !== ""',
+            "onGateRunningChanged:",
+            "root.runLabel = labels[gateId] || gateId",
+            "root.runStartedAt = Date.now()",
+            "root.runElapsed = root.runStartedAt > 0",
+            "Math.floor((Date.now() - root.runStartedAt) / 1000) : 0",
+            "结束即自动恢复",
+            "已超 5 分钟，仍在渲染",
+            "Accessible.name: root.runActive",
+            "visible: root.runActive",
+        ))
+        # 收条双路：loadResult 正常路径清空 + gateBusy 归零兜底（异常路径），故 >= 2
+        and pub38.count('root.runLabel = ""') >= 2
+        # 与完成条互斥：跑的时候看运行条，跑完立即换完成条
+        and "visible: root.publishDone !== null" in pub38
+        # 防并发仍在（不是取消禁用，而是禁用 + 明确原因 + 说明会自动恢复）
+        and 'disable: (bk.mergedExists === true) || root.gateRunning' in pub38
+        and pub38.count("disable: root.gateRunning") >= 2
+        # 不确定进度条：往复滑块，不编造百分比
+        and "NumberAnimation on x" in pub38
+        and "id: runThumb" in pub38
+    )
+    ok &= run38_static
+    _clear_n = pub38.count('root.runLabel = ""')
+    print(f"  {'PASS' if run38_static else 'FAIL'} §38 运行条（书名 + 实时秒数 + 结束即恢复）"
+          f" · 收条双路 {_clear_n} 处 · 三按钮防并发仍在（绑 gateRunning）")
+
     # 芯片三形态互斥：两页都必须用 setChip 统一切换，且 filled / outlined 不同时为真。
     # 垂直三行后 CommandPage 的 chip 有三个，setChip 泛化为传入 chip 对象，故断言
     # 改用「filled = isFilled / outlined = !isFilled」这一对恒互斥写法（两页通用）。
@@ -523,7 +890,10 @@ def run() -> int:
     tb_src = (qml_dir / "ToolbenchPage.qml").read_text(encoding="utf-8")
     chip_src = cmd_src + tb_src
     chip_ok = (
-        chip_src.count("function setChip(") == 2
+        # 12-03 18:0x 拆分后：Draft / Audit / Publish 各持一份 + 工具台一份 = 4。
+        # 四份都是同一对恒互斥写法（filled = isFilled / outlined = !isFilled），
+        # 面板各自持 chip 对象，故 setChip 泛化为传参 —— 语义与拆分前一致。
+        chip_src.count("function setChip(") == 4
         and ".filled = true" not in chip_src
         and "filled = isFilled" in chip_src
         and "outlined = !isFilled" in chip_src
@@ -551,10 +921,14 @@ def run() -> int:
                   "不封版", "版本发布≠组件封版辨析"]
     print(f"  {'PASS' if dogma_ok else 'FAIL'} 口径五要素：{' / '.join(checks_dog)}")
 
-    # ── 三标签页隔离 + 五条 NovaSplitter（CSA 11-30 17:28 / 17:54）──
+    # ── 三标签页隔离 + 三条 NovaSplitter（CSA 11-30 17:28 / 17:54 立项 · 12-03 15:0x 两栏化）──
     # 旧「垂直三行 y 递增 / 整行等宽」判据由本轮 CSA 授权覆盖（文档字符串
     # §22 / §23），史料不回改；以下按新结构逐项真实机检，禁以放宽断言圆场。
-    cmd_src = (qml_dir / "CommandPage.qml").read_text(encoding="utf-8")
+    # 12-03 20:4x 账实校准：18:0x 三面板拆分后，此处旧写法把 cmd_src 覆盖成
+    # 「仅 CommandPage.qml」，令其后 §22/§31/§34/§33/12 栅格/订书单等全部静态
+    # 判据在 287 行宿主里找不到已迁往三个面板的结构（实测 111 项误判 FAIL）。
+    # 判据对象现为四文件合并源（590 行 cmd_src / 589 行 cmd_parts）；需逐文件
+    # 约束处一律用 cmd_parts[fn]。史料不回改、禁回退到单文件口径。
     print("== 指挥中心布局（三标签页隔离 · CSA 11-30 17:28）==")
     settle = QEventLoop()
     QTimer.singleShot(250, settle.quit)
@@ -610,23 +984,25 @@ def run() -> int:
           f" · 运行时 count 3/3 · 三页高 >400 · 三报表齐备"
           f" · draft→audit→publish→draft 双索引同步 / 单页 opacity=1")
 
-    # ── 五条 NovaSplitter 可拖拽分栏（CSA 11-30 17:54）──
-    print("== 五条 NovaSplitter 分栏（CSA 11-30 17:54）==")
+    # ── 三条 NovaSplitter 可拖拽分栏（CSA 11-30 17:54 立项 / 12-03 15:0x 两栏化）──
+    print("== 三条 NovaSplitter 分栏（12-03 15:0x ② 校书两栏化）==")
     from PySide6.QtQml import QQmlExpression, qmlContext
 
+    # 12-03 15:0x：② 校书 L2/L3 退场，五条收为三条（① 编书 / ② 校书 / ③ 出书）。
     split_names = ("commandDraftSplit", "commandAuditSplitOuter",
-                   "commandAuditSplitInner", "commandAuditSplitLeft",
                    "commandPublishSplit")
     splits = [root.findChild(QObject, n) for n in split_names]
-    expected_horizontal = (True, True, True, False, True)
+    expected_horizontal = (True, True, True)
     split_static = (
-        cmd_src.count("NovaSplitter {") == 5
-        and cmd_src.count('unit: "percent"') == 5
-        and cmd_src.count("onUpdateModelValue: function(v)") >= 5
-        and cmd_src.count("before: Item {") == 5
-        and cmd_src.count("after: Item {") == 5
+        cmd_src.count("NovaSplitter {") == 3
+        and cmd_src.count('unit: "percent"') == 3
+        and cmd_src.count("onUpdateModelValue: function(v)") >= 3
+        and cmd_src.count("before: Item {") == 3
+        and cmd_src.count("after: Item {") == 3
         and all(n in cmd_src for n in split_names)
-        and cmd_src.count("horizontal: false") == 1     # 仅 L3 水平条（左列内部上下）
+        and cmd_src.count("horizontal: false") == 0     # L2/L3 退场，零水平条
+        and "id: auditSplitInner" not in cmd_src
+        and "id: auditSplitLeft" not in cmd_src
     )
     split_runtime = all(o is not None for o in splits) and all(
         int(o.property("count") or 0) == 2
@@ -643,11 +1019,14 @@ def run() -> int:
         QTimer.singleShot(100, lp.quit)
         lp.exec()
     pct_after = float(splits[0].property("modelValue") or 0) if splits[0] else 0.0
-    qeval(root, "command.draftSplitPct = 46")   # 归位默认 46%，退场不留残影
+    # 12-03 20:4x 账实校准：draftSplitPct 已随 18:0x 拆分下放 DraftPanel，
+    # 旧 command.draftSplitPct 探针会抛「Cannot assign to non-existent property」并中断。
+    if p_draft is not None:
+        qeval(p_draft, "draftSplitPct = 46")   # 归位默认 46%，退场不留残影
     controlled_ok = pct_after > pct_before
     split_ok = split_static and split_runtime and controlled_ok
     ok &= split_ok
-    print(f"  {'PASS' if split_ok else 'FAIL'} 静态 5 条 · 方向 4 竖直 / 1 水平"
+    print(f"  {'PASS' if split_ok else 'FAIL'} 静态 3 条 · 方向 3 竖直 / 0 水平"
           f" · 运行时 count=2 / 尺寸非 0 · 受控 stepBy 写回"
           f" {pct_before:.1f}→{pct_after:.1f}（已归位 46）")
 
@@ -667,63 +1046,112 @@ def run() -> int:
     box_runtime = cover_box is not None
     # 不写任何值，直接读初始态：默认就应是勾选
     checked_default = bool(cover_box.property("checked")) if cover_box is not None else False
-    qeval(root, "command.coverFirst = false")
+    if p_draft is not None:
+        qeval(p_draft, "coverFirst = false")
     unchecked = (not bool(cover_box.property("checked"))) if cover_box is not None else False
-    qeval(root, "command.coverFirst = true")               # 复位回默认态
+    if p_draft is not None:
+        qeval(p_draft, "coverFirst = true")                # 复位回默认态
     cover_first_ok = box_static and box_runtime and checked_default and unchecked
     ok &= cover_first_ok
     print(f"  {'PASS' if cover_first_ok else 'FAIL'} ① NovaCheckbox 封皮首创 · 默认勾选"
           f" · 双向联动 checked · resetForm 复位回 true · 指令单要素齐备")
 
-    # ② 书目卡片：书名在上、字数/进度条/达标在下，且进度条固定 64px（收窄）。
-    # Repeater delegate 是「实际绘制时才孵化」的，离屏 findChild 拿不到（实测
-    # 静态对象如 commandRow2 / NovaCarousel 不受影响）→ 运行时只查静态容器
-    # commandBookList，delegate 的两行结构由源码机检 + 真机/离屏截图共同固化。
-    book_list = root.findChild(QObject, "commandBookList")
-    narrow_static = (
-        "delegate: ColumnLayout {" in cmd_src
-        and cmd_src.index('objectName: "bookTitle"')
-            < cmd_src.index('objectName: "bookHan"')
-        and "Layout.preferredWidth: 96" in cmd_src
-        and "Item { Layout.fillWidth: true }" in cmd_src
-        and 'objectName: "commandBookList"' in cmd_src
+    # ── §34 ② 校书两栏化（CSA 12-03 15:0x · 按新结构真实重写，收紧非放宽）──
+    # 左栏书单 /「巡架稽核」标题 / md_checker 说明文字全部退场；唯一交互入口
+    #「设施巡检」移到右栏进度表格下方。原「三书收窄 / commandBookList /
+    # bookTitle / bookHan / 96px 进度条」断言的对象已不存在，改为退场反向锁。
+    print("== §34 ② 校书两栏化（左栏书单退场 / 巡检按钮在右表下方）==")
+    gate_btn = root.findChild(QObject, "commandAuditGateBtn")
+    cover_box_obj = root.findChild(QObject, "commandCoverBox")
+    report_obj = root.findChild(QObject, "commandAuditReport")
+    two_col_static = (
+        # 正向：两栏容器 + 右栏表格下方唯一巡检按钮
+        'objectName: "commandAuditSplitOuter"' in cmd_src
+        and 'objectName: "commandCoverBox"' in cmd_src
+        and 'objectName: "commandAuditReport"' in cmd_src
+        and 'objectName: "commandAuditGateBtn"' in cmd_src
+        and 'text: "设施巡检 · md_checker --all"' in cmd_src
+        and 'studio.runGate("facility")' in cmd_src
+        and 'a11yLabel: "校书两栏"' in cmd_src
+        and "auditSplitPct: 42" in cmd_src
+        # 顺序：左栏书皮在报表之前；按钮在报表之后（表格下方而非上方）
+        and cmd_src.index('objectName: "commandCoverBox"')
+            < cmd_src.index('objectName: "commandAuditReport"')
+        and cmd_src.index('objectName: "commandAuditGateBtn"')
+            > cmd_src.index('objectName: "commandAuditReport"')
+        # 巡检按钮全库唯一、文案与 UI 对齐（旧「点左侧」已校准）
+        and cmd_src.count('objectName: "commandAuditGateBtn"') == 1
+        and cmd_src.count('text: "设施巡检 · md_checker --all"') == 1
+        and '点表格下方「设施巡检」' in cmd_src
+        and '点左侧「设施巡检」' not in cmd_src
+        # 反向锁：左栏书单 / 稽核文字 / L2·L3 分栏与属性零复活
+        and 'objectName: "commandBookList"' not in cmd_src
+        and 'objectName: "bookTitle"' not in cmd_src
+        and 'objectName: "bookHan"' not in cmd_src
+        and 'objectName: "bookReached"' not in cmd_src
+        and "Layout.preferredWidth: 96" not in cmd_src
+        and 'text: "巡架稽核"' not in cmd_src
+        and 'text: "md_checker.py --all' not in cmd_src
+        and "id: auditSplitInner" not in cmd_src
+        and "id: auditSplitLeft" not in cmd_src
+        and "property real auditInnerPct" not in cmd_src
+        and "property real auditLeftPct" not in cmd_src
+        and "horizontal: false" not in cmd_src
     )
-    narrow_ok = book_list is not None and narrow_static
-    ok &= narrow_ok
-    print(f"  {'PASS' if narrow_ok else 'FAIL'} ② 三书信息在书名下方 · 容器在位"
-          f" · 进度条固定 96px 收窄 · delegate 结构源码机检")
+    two_col_runtime = (gate_btn is not None and cover_box_obj is not None
+                       and report_obj is not None)
+    two_col_ok = two_col_static and two_col_runtime
+    ok &= two_col_ok
+    print(f"  {'PASS' if two_col_ok else 'FAIL'} §34 唯一一条 Splitter 两栏化"
+          f" · 左栏书单/稽核退场零复活 · 巡检按钮在右表下方且唯一 · 文案对齐")
 
-    # ③ 一书一封皮：N 张 qrc 内存资源 + 受控写回 + 左右按钮 + 书名标注
-    #    T52 5→6 / T60 6→7 逐项真实校准；T81-⑥ 7→21 改为由 catalog.json
-    #    + bridge.COVER_SOURCES 单一事实源派生（禁硬编码张数 / 书号 / 封面名），
-    #    UI 组件数 / 订书单规格的 == 5 不动。判据方向不变、随事实源自动跟随。
+    # ③ 一书一封皮（12-03 现行）：77 张项目根 images/ 全尺寸原图 + 受控写回 + 左右按钮
+    #    T52 5→6 / T60 6→7 / T81-⑥ 7→21 / 12-03 22→77 逐项真实校准；
+    #    判据方向不变、随 catalog.json + COVER_SOURCES 单一事实源自动跟随。
     carousel = root.findChild(QObject, "commandCoverCarousel")
     covers = facade.covers
-    qrc_urls = [c["url"].replace("qrc:", ":") for c in covers]
-    qrc_readable = len(qrc_urls) == _n_books and all(QFile(u).exists() for u in qrc_urls)
+    # file:/// URL → 磁盘实判（不再走 qrc 内存资源）
+    local_paths = [nb_root / c["src"] for c in covers]
+    file_readable = (len(local_paths) == _n_books
+                     and all(p.is_file() for p in local_paths))
     carousel_runtime = (
         carousel is not None
         and int(carousel.property("count") or 0) == _n_books
         and bool(carousel.property("autoRunning"))
         and float(carousel.property("width") or 0) < float(carousel.property("height") or 0)
     )
+    qrc_src = (nb_root / "src/nova_book/resources/resources_rc.qrc").read_text(encoding="utf-8")
     cover_data_ok = (
         len(covers) == _n_books
-        and all(c["url"].startswith(_bridge.COVER_QRC_PREFIX) for c in covers)
+        and all(c["url"].startswith(_bridge.COVER_FILE_URL_PREFIX) for c in covers)
         and [c["bookId"] for c in covers] == _expect_ids
         and all(c["bookTitle"] for c in covers)
         # T40 命名归一：src 精确等于 ASCII 主封皮名，书目录与封皮同名对应；
-        # origin 由 COVER_PROGRAMMATIC 派生（程序化 / CSA 两类如实登记，零臆造）。
+        # 12-03 两层合一：asset 与 src 同值，origin 仍如实区分 generated / csa。
         and [c["src"] for c in covers] == _expect_src
         and [c["origin"] for c in covers] == _expect_origin
         and [c["asset"] for c in covers] == _expect_asset
         and "COVER_BACKUPS" in bridge_src
         and "COVER_PROGRAMMATIC" in bridge_src
         and "NovaCarousel {" in cmd_src
-        # T81-⑥：静态 Slide 张数须等于事实源书数（收紧判据防漏张 / 防多张）
-        and cmd_src.count("NovaCarouselSlide {") == _n_books
+        # ── 12-03 20:1x 现行（CSA「为什么不用循环呢」）：77 张静态 Slide → 模型驱动 Repeater ──
+        # 判据由「张数硬锁 77」改为「循环契约锁」：唯一 delegate + 模型取事实源长度；
+        # 运行时 count 仍由下方 carousel_runtime 锁 ==_n_books，扩到 770 部零改判据。
+        and cmd_src.count("NovaCarouselSlide {") == 1
+        and 'objectName: "commandCoverRepeater"' in cmd_src
+        and cmd_src.count("readonly property bool isNovaCarouselControl: true") == 1
+        and "model: studio.covers.length" in cmd_src
+        and "required property int index" in cmd_src
+        and "name: studio.covers[index].bookId" in cmd_src
+        and "imgSrc: studio.covers[index].url" in cmd_src
+        and "studio.covers.length > " not in cmd_src   # 旧版 77 处硬编码兜底书号全退场
         and "COVER_SOURCES" in bridge_src
         and "_load_catalog" in bridge_src           # 正向锁：数据层走单一事实源，非硬编码书号
+        # ── 12-03 四条反向锁（防缩略层复活，收紧非放宽）──
+        and "COVER_QRC_PREFIX" not in bridge_src    # 旧 qrc 前缀常量已退场
+        and 'alias="images/cover' not in qrc_src    # qrc 零封面别名
+        and not (nb_root / "src/nova_book/resources/images").exists()  # 缩略目录零重建
+        and 'imgSrc: "qrc:' not in cmd_src
     )
     # 轮播「真正实现」：受控写回 + 显式左右按钮 + 页码（书名标注 CSA 20:09 退场）
     carousel_static = (
@@ -737,6 +1165,38 @@ def run() -> int:
         and "coverCarousel.next()" in cmd_src
         and "arrows: false" in cmd_src                     # 34px 实心圆钮遮封面，已关
     )
+    # ── §33 轮播下半信息区静态锁（12-03 14:2x，收紧非放宽）──
+    info_names = ("commandCoverInfo", "commandCoverInfoTitle",
+                  "commandCoverInfoNumbers", "commandCoverInfoReached",
+                  "commandCoverInfoProgress")
+    info_static = (
+        all(('objectName: "' + n + '"') in cmd_src for n in info_names)
+        and "id: coverBox" in cmd_src
+        and "property var curBook:" in cmd_src
+        and "studio.books[coverCarousel.currentIndex]" in cmd_src
+        and "coverBox.curBook" in cmd_src
+        # 信息区必须在书皮 Item 之后（ColumnLayout 第二子项），不可塞进轮播内部
+        and cmd_src.index('objectName: "commandCoverInfo"')
+            > cmd_src.index('objectName: "commandCoverCarousel"')
+        # 复用左书单/右表数据口径，零硬编码书名与数字
+        and "coverBox.curBook.han.toLocaleString()" in cmd_src
+        and "coverBox.curBook.target.toLocaleString()" in cmd_src
+        and "coverBox.curBook.ratio" in cmd_src
+        and 'objectName: "commandCoverInfoReached"' in cmd_src
+        # 12-03 20:1x 现行：轮播改模型驱动 Repeater。旧「零 Repeater」反向锁撤销，
+        # 收紧为正向锁——Repeater 必须在轮播段内且带「非页」标记（探针复证 count 随模型）。
+        and "Repeater {" in cmd_src[cmd_src.index('id: coverCarousel'):
+                                   cmd_src.index('objectName: "commandCoverInfo"')]
+        and "isNovaCarouselControl" in cmd_src[cmd_src.index('id: coverCarousel'):
+                                              cmd_src.index('objectName: "commandCoverInfo"')]
+        # 上书皮契约零改动
+        and "autoplay: 4000" in cmd_src
+        and 'objectName: "commandCoverBar"' in cmd_src
+    )
+    ok &= info_static
+    print(f"  {'PASS' if info_static else 'FAIL'} §33 轮播下半信息区 · 5 个 objectName"
+          f" · currentIndex 联动 · 零硬编码 · 上书皮契约未动")
+
     # 运行时实证：调用 next() 后 currentIndex 必须变化（旧版恒 0 即「没轮播」）
     from PySide6.QtQml import QQmlExpression, qmlContext
 
@@ -745,13 +1205,13 @@ def run() -> int:
         QQmlExpression(qmlContext(carousel), carousel, "next()").evaluate()
     idx1 = int(carousel.property("currentIndex") or 0) if carousel is not None else -1
     rotated = carousel is not None and idx0 >= 0 and idx1 != idx0
-    cover_ok = (cover_data_ok and carousel_runtime and qrc_readable
+    cover_ok = (cover_data_ok and carousel_runtime and file_readable
                 and carousel_static and rotated)
     ok &= cover_ok
     cnt = int(carousel.property("count") or 0) if carousel is not None else -1
     auto = bool(carousel.property("autoRunning")) if carousel is not None else False
-    print(f"  {'PASS' if cover_ok else 'FAIL'} ③ 一书一封皮 {len(covers)} 张 · qrc"
-          f" {sum(1 for u in qrc_urls if QFile(u).exists())}/{_n_books} 可读 · count={cnt}"
+    print(f"  {'PASS' if cover_ok else 'FAIL'} ③ 一书一封皮 {len(covers)} 张 · 本地原图"
+          f" {sum(1 for p in local_paths if p.is_file())}/{_n_books} 可读 · count={cnt}"
           f" · autoRunning={auto} · 左右按钮/页码 + 书名标注已退场（20:09）"
           f" · 受控写回后 currentIndex {idx0}→{idx1} 真轮播")
 
@@ -774,7 +1234,7 @@ def run() -> int:
     trio = ("00_封面.md", "01_扉页.md", "02_版权页.md")
     trio_ok = all((d / n).is_file() for d in vol.values() for n in trio)
     expected_full = {
-        bid: f"{_bridge.COVER_ASSET_REL}/{name}"
+        bid: f"{_bridge.COVER_ASSET_REL}/{_bridge.cover_image_rel(name)}"
         for name, bid in _cover_sources
     }
     cover_ref_ok = True
@@ -785,7 +1245,7 @@ def run() -> int:
         m = re.search(r"\]\(([^)]+)\)", txt)
         rel = m.group(1) if m else ""
         # 路径必须精确等于 ASCII 主封皮名，且不含汉字 / 缩略图目录
-        if (rel != "../../../" + expected_full[bid]
+        if (rel != "../../../../../../" + expected_full[bid]
                 or any("\u4e00" <= ch <= "\u9fff" for ch in rel)
                 or "resources/images/" in rel):
             cover_ref_ok = False
@@ -805,8 +1265,10 @@ def run() -> int:
         for d in vol.values() for n in trio if (d / n).is_file()
     )
     backups = ("cover20261128_02.png", "cover20261129_02.png")
+    # 12-03 账实校准：目录分层后备用图在 images/YYYY/MM/DD/ 下，非扁平根目录。
     backup_ok = all(
-        (nb_root / "images" / bk).is_file() and bk not in all_vol_txt
+        (nb_root / "images" / _bridge.cover_image_rel(bk)).is_file()
+        and bk not in all_vol_txt
         for bk in backups
     )
     # images/ 目录零中文名残留（17:37 命名归一）
@@ -1054,12 +1516,14 @@ def run() -> int:
     spin(150)
     title_obj = root.findChild(QObject, "directiveTitle")
     fac_all = sum(1 for f in facade.facilities if f["available"])
-    # ① 编书初始报表 / ② 校书台初始 = 编书进度 / ③ 出书初始说明
-    md0 = qeval(root, "command.draftMd") or ""
-    audit0 = qeval(root, "command.auditMd") or ""
-    publish0 = qeval(root, "command.publishMd") or ""
+    # ① 编书初始报表 / ② 校书初始 = 编书进度 / ③ 出书初始说明
+    # 12-03 20:4x 账实校准：三份报表随 18:0x 拆分下放各面板，宿主 command
+    # 只保留 activeStep / loadResult 路由；旧 command.*Md 探针恒得 None。
+    md0 = qeval(p_draft, "draftMd") or ""
+    audit0 = qeval(p_audit, "auditMd") or ""
+    publish0 = qeval(p_publish, "publishMd") or ""
     fields_ok = (title_obj is not None and "编书指挥中心" in md0 and fac_all == 9
-                 and "校书台" in audit0 and "编书进度情况" in audit0
+                 and "校书" in audit0 and "编书进度情况" in audit0
                  and "出书" in publish0 and len(md0) > 0)
     ok &= fields_ok
     print(f"  {'PASS' if fields_ok else 'FAIL'} 表单在位 · 设施 {fac_all}/9 实判就绪 · "
@@ -1068,7 +1532,7 @@ def run() -> int:
     # ① 编书：下达编书指令 → NovaDialog 二次确认预览（本步仍零落盘）
     if title_obj is not None:
         title_obj.setProperty("modelValue", "智慧工厂 · 续卷")
-        qeval(root, "command.buildDirective()")
+        qeval(p_draft, "buildDirective()")
     # ── 第七张正式截图 + 坑位 49 回归锁（CSA 11-29 收尾）──────────────
     # 曾经 NovaDialogCard 的 layer.effect: MultiEffect 让整卡在 Qt 6.12 下
     # 不渲染（遮罩生效、卡片空白）。关闭弹层前抓图，把「打开态可见」作为
@@ -1099,7 +1563,7 @@ def run() -> int:
     # 预览框以 api 原因程序化关闭：不改报表、零落盘，避免遮罩进入后续截图
     qeval(root, "NovaOverlayHost.closePopups(-1, 'api')")
     spin(220)
-    md1 = qeval(root, "command.draftMd") or ""
+    md1 = qeval(p_draft, "draftMd") or ""
     directive_ok = ("编书指令单" in md1 and "智慧工厂 · 续卷" in md1
                     and "小诺（Nova）" in md1 and "二次确认" in md1
                     and "零落盘" in md1 and "directives/order" in md1)
@@ -1111,22 +1575,47 @@ def run() -> int:
                      and "默认勾选" in md1)
     ok &= cover_line_ok
     print(f"  {'PASS' if cover_line_ok else 'FAIL'} ① 编书：指令单含封皮要素（默认勾选 → 首创封皮）")
-    # 三行分流验证：指令单只改 draftMd，不污染校书台 / 出书报表
-    iso1 = ("编书指令单" not in (qeval(root, "command.auditMd") or "")
-            and "编书指令单" not in (qeval(root, "command.publishMd") or ""))
+    # 三行分流验证：指令单只改 draftMd，不污染校书 / 出书报表
+    iso1 = ("编书指令单" not in (qeval(p_audit, "auditMd") or "")
+            and "编书指令单" not in (qeval(p_publish, "publishMd") or ""))
     ok &= iso1
     print(f"  {'PASS' if iso1 else 'FAIL'} ① 报表隔离：指令单不串到 ② / ③")
 
-    # ③ 出书：buildbook 二次确认，只验证「预演待确认」态，绝不实跑写盘
-    qeval(root, "command.armBuild()")
-    armed = qeval(root, "command.buildArmed")
-    md2 = qeval(root, "command.publishMd") or ""
-    arm_ok = armed is True and "待确认" in md2 and "零发布动作" in md2
-    qeval(root, "command.buildArmed = false")
+    # ③ 出书：点即执行（12-03 16:5x 覆盖 15:5x 二次确认链；20:4x 判据校准）
+    # armBuild / armGate / pendingGate / buildArmed 已于 16:5x 全数退场，
+    # 旧 arm_ok 探针在拆分后既无属性也无函数，必然抛 RuntimeError 中断 --verify。
+    # 按现行契约重写为「零二次确认链 + 点即执行 + 完成条到位 + 零实跑写盘」，
+    # 收紧非放宽；反向锁只判活代码 cmd_live（CommandPage 头注释为史料，不回改）。
+    direct_static = (
+        'function runGateDirect(gateId, bookId)' in cmd_src
+        and 'studio.runGate(gateId, bookId)' in cmd_src
+        and 'function parseDone(gateId, md, ok)' in cmd_src
+        and 'objectName: "commandPublishDone"' in cmd_src
+        and "点按钮**立即执行**" in cmd_src
+        and "**零发布动作**" in cmd_src
+        and 'text: "build_book 合订成书，点按钮立即执行，只写本地生成物"' in cmd_live
+        and "二次确认后才写本地生成物" not in cmd_live
+        and "root.armBuild()" not in cmd_live
+        and "root.armGate(" not in cmd_live
+        and "root.pendingGate" not in cmd_live
+        and "root.buildArmed" not in cmd_live
+    )
+    md2 = qeval(p_publish, "publishMd") or ""
+    direct_runtime = (
+        p_publish is not None
+        and qeval(p_publish, "typeof runGateDirect") == "function"
+        and qeval(p_publish, "publishDone") is None
+        and root.findChild(QObject, "commandPublishDone") is not None
+        and qeval(root, "win.gateBusy") == ""       # 零实跑：门禁闸始终空
+        and "点按钮**立即执行**" in md2 and "**零发布动作**" in md2
+        and "待确认" not in md2
+    )
+    arm_ok = direct_static and direct_runtime
     ok &= arm_ok
-    print(f"  {'PASS' if arm_ok else 'FAIL'} ③ 出书：二次确认（仅预演，未触发写盘）")
+    print(f"  {'PASS' if arm_ok else 'FAIL'} ③ 出书：点即执行（零二次确认链 · 完成条在位"
+          " · 仅预演未触发写盘）")
 
-    # ② 校书台：facility 门禁全链路（md_checker.py --all，只读）
+    # ② 校书：facility 门禁全链路（md_checker.py --all，只读）
     facade.runGate("facility")
     waited2 = 0
     busy2 = qeval(root, "win.gateBusy")
@@ -1136,26 +1625,26 @@ def run() -> int:
         busy2 = qeval(root, "win.gateBusy")
         if busy2 == "":
             break
-    md3 = qeval(root, "command.auditMd") or ""
+    md3 = qeval(p_audit, "auditMd") or ""
     fac_ok = (busy2 == "" and "设施巡检" in md3
               and ("PASS" in md3 or "FAIL" in md3))
     ok &= fac_ok
-    # 三行分流验证：巡检结果只进校书台，不污染编书 / 出书报表
-    iso2 = ("设施巡检" not in md0 and "编书指令单" in (qeval(root, "command.draftMd") or "")
-            and "出书" in (qeval(root, "command.publishMd") or ""))
+    # 三行分流验证：巡检结果只进校书，不污染编书 / 出书报表
+    iso2 = ("设施巡检" not in md0 and "编书指令单" in (qeval(p_draft, "draftMd") or "")
+            and "出书" in (qeval(p_publish, "publishMd") or ""))
     ok &= iso2
-    print(f"  {'PASS' if fac_ok else 'FAIL'} ② 校书台：设施巡检全链路"
+    print(f"  {'PASS' if fac_ok else 'FAIL'} ② 校书：设施巡检全链路"
           f"（md_checker --all · 轮询 {waited2} ms · 报表 {len(md3)} 字）")
     print(f"  {'PASS' if iso2 else 'FAIL'} ② 报表隔离：巡检结果不串到 ① / ③")
 
     _grab(root, SHOT_COMMAND)
     print(f"== 截图（指挥中心 · 三标签页默认 ① 编书）：{SHOT_COMMAND.name} ==")
 
-    # ② 校书台 / ③ 出书 两个标签页打开态：三工序隔离 + 三层分栏可视证据
+    # ② 校书 / ③ 出书 两个标签页打开态：三工序隔离 + 两栏布局可视证据
     qeval(root, 'command.activeStep = "audit"')
     spin(220)
     _grab(root, SHOT_COMMAND_AUDIT)
-    print(f"== 截图（② 校书台 · 三列 NovaSplitter：1+2 左 / 3 中 / 报表右）：{SHOT_COMMAND_AUDIT.name} ==")
+    print(f"== 截图（② 校书 · 两栏 NovaSplitter：书皮+信息区左 / 进度报表+巡检按钮右）：{SHOT_COMMAND_AUDIT.name} ==")
     qeval(root, 'command.activeStep = "publish"')
     spin(220)
     _grab(root, SHOT_COMMAND_PUBLISH)
@@ -1225,11 +1714,24 @@ def run() -> int:
         and not bool(mini.property("visible"))
         and not bool(qeval(root, "win.sidebarCollapsed"))
     )
+    # 12-03 20:4x 账实校准：Behavior(220ms) 在完整 --verify 的重负载事件循环里
+    # 单次 spin(320) 可能只推进到中间值（实测 126px），据中间态误判 FAIL。
+    # 改为轮询等待几何收敛（上限 2s、容差 2px），方向不变、阈值不放宽。
+    def wait_sidebar_width(target, limit=2000):
+        waited = 0
+        while waited < limit:
+            if panel is not None and abs(float(panel.property("width") or 0) - target) < 2:
+                return True
+            spin(50)
+            waited += 50
+        return panel is not None and abs(float(panel.property("width") or 0) - target) < 2
+
     qeval(root, "win.toggleSidebar()")
-    spin(320)   # Behavior 动画 220ms，等稳定再量宽度
+    collapsed_settled = wait_sidebar_width(48)
     w_mini = float(panel.property("width") or 0) if panel is not None else 0.0
     collapsed_ok = (
-        abs(w_mini - 48) < 2
+        collapsed_settled
+        and abs(w_mini - 48) < 2
         and bool(qeval(root, "win.sidebarCollapsed"))
         and not bool(full.property("visible"))
         and bool(mini.property("visible"))
@@ -1250,10 +1752,11 @@ def run() -> int:
     print(f"== 截图（侧栏收起态 · 48px 图标窄条）：{SHOT_SIDEBAR.name} ==")
     # ④ 复原展开态（退场不留残影，归位到默认初始态）
     qeval(root, "win.toggleSidebar()")
-    spin(320)
+    restore_settled = wait_sidebar_width(220)
     w_back = float(panel.property("width") or 0) if panel is not None else 0.0
     restore_ok = (
-        abs(w_back - 220) < 2
+        restore_settled
+        and abs(w_back - 220) < 2
         and not bool(qeval(root, "win.sidebarCollapsed"))
         and bool(full.property("visible"))
     )

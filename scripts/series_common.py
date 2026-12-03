@@ -7,8 +7,8 @@
     scripts/<series>/plates*.py    当代场景母题 → 每章一幅确定性 SVG 图版
     scripts/<series>/build.py      章节渲染器（复制进每部 tools/）
     scripts/<series>/make_cover.py 程序化封皮（复制进每部 tools/）
-    → books/<id>/                  卷首六篇 + 章节 md + README
-    → articles/<id>_AllInOne.md    合订本
+    → books/YYYY/MM/DD/<id>/                  卷首六篇 + 章节 md + README
+    → articles/YYYY/MM/DD/<id>_AllInOne.md    合订本
     → images/<prefix>-NN-MM.svg    每章一图
     → images/cover<id>.png         每部一封面
 
@@ -26,6 +26,8 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+import book_paths as bp
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = ROOT / "books"
@@ -79,14 +81,15 @@ def volume_rows(book: dict, chapters: list[dict]) -> list[tuple[str, int, int]]:
 def front_matter(cfg: SeriesConfig, book: dict, chapters: list[dict]) -> dict[str, str]:
     bid = book["id"]
     title = book["title"]
-    cover = f"![《{title}》· {cfg.label}](../../../images/cover{bid}.png)"
+    _cover_rel = bp.image_rel(bp.cover_name(bid))
+    cover = f"![《{title}》· {cfg.label}]({bp.IMG_PREFIX_BOOKS}images/{_cover_rel})"
     motto = "\n".join(["> " + MOTTO[0], "> " + MOTTO[1], ">", "> " + MOTTO[2], "> " + MOTTO[3]])
     vol_rows = "\n".join(
         f"| {label} | 第 {first:02d}–{last:02d} 章 |"
         for label, first, last in volume_rows(book, chapters)
     )
     ch_rows = "\n".join(
-        f"| {i:02d} | {ch['title']} | {ch['plate']} | [图版 {i:02d}](../../../images/"
+        f"| {i:02d} | {ch['title']} | {ch['plate']} | [图版 {i:02d}]({bp.IMG_PREFIX_BOOKS}images/{bp.PLATE_DATE}/"
         f"{cfg.img_prefix}-{book['seq']:02d}-{i:02d}.svg) |"
         for i, ch in enumerate(chapters, start=1)
     )
@@ -161,7 +164,7 @@ def front_matter(cfg: SeriesConfig, book: dict, chapters: list[dict]) -> dict[st
 
 def chapter_dict(cfg: SeriesConfig, book: dict, ch: dict, no: int) -> dict:
     folder = book["volumes"][ch.get("vol", 1) - 1][0]
-    img = f"../../../images/{cfg.img_prefix}-{book['seq']:02d}-{no:02d}.svg"
+    img = f"{bp.IMG_PREFIX_BOOKS}images/{bp.PLATE_DATE}/{cfg.img_prefix}-{book['seq']:02d}-{no:02d}.svg"
     poem = "\n".join("> " + line + "  " for line in ch["poem"])
     sections = [
         (
@@ -236,7 +239,7 @@ def build_book(cfg: SeriesConfig, motifs: dict, render, book: dict, check_only: 
     chapters = [
         chapter_dict(cfg, book, ch, i) for i, ch in enumerate(book["chapters"], start=1)
     ]
-    book_dir = BOOKS_DIR / book["id"]
+    book_dir = bp.book_dir(ROOT, book["id"])
     tools = book_dir / "tools"
     dirty: list[str] = []
 
@@ -263,15 +266,15 @@ def build_book(cfg: SeriesConfig, motifs: dict, render, book: dict, check_only: 
         svg = render(
             no, ch["plate"], ch["poem"][0], motif, book["seq"] * 1000 + no, book["palette"]
         )
-        emit(IMG_DIR / f"{cfg.img_prefix}-{book['seq']:02d}-{no:02d}.svg", svg, check_only, dirty)
+        emit(bp.image_dir(ROOT, f"{cfg.img_prefix}-{book['seq']:02d}-{no:02d}.svg"), svg, check_only, dirty)
 
     if check_only:
         rc = run(tools / "build.py", "--check")
         if rc != 0:
             return 1
-        cover = IMG_DIR / f"cover{book['id']}.png"
+        cover = bp.image_dir(ROOT, bp.cover_name(book['id']))
         if not cover.is_file():
-            dirty.append(f"images/{cover.name}")
+            dirty.append(f"images/{bp.image_rel(cover.name)}")
         if dirty:
             print(f"[FAIL] {book['id']} {len(dirty)} 份生成物与法源不一致：")
             for item in dirty[:10]:

@@ -372,7 +372,7 @@ def _render_plan(o: dict, plan: dict) -> str:
 
 
 def _render_volume(o: dict) -> str:
-    cover = "首创主封皮（需 `make_covers.py` 派生 qrc 缩略 + 全尺寸母版）" \
+    cover = "首创主封皮（全尺寸原图落 `images/`，轮播直读）" \
         if o["cover_first"] else "沿用既有封皮，不新建资产"
     lines = [
         f"# 卷首骨架 · {esc_md(o['title'])}",
@@ -390,7 +390,7 @@ def _render_volume(o: dict) -> str:
         "## 封皮策略",
         "",
         f"- {cover}。",
-        "- 书籍资产用 `images/` 全尺寸原图；UI 轮播才用 `resources/images/` qrc 缩略（两层分工，禁混用）。",
+        "- 书籍资产与 UI 轮播统一用 `images/` 全尺寸原图（file:/// 直读，自动等比裁剪铺满）；缩略层已退场。",
         "",
         "## 边界（铁律）",
         "",

@@ -27,9 +27,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import book_paths as bp
+
 ROOT = Path(__file__).resolve().parent.parent
 LIST_PATH = ROOT / "list-of-books-authored" / "book-list001.md"
-REF_TOOLS = ROOT / "books" / "book20261201_05" / "tools"
+REF_TOOLS = bp.book_dir(ROOT, "book20261201_05") / "tools"
 
 MOTTO_LINES = [
     "小诺著书，天下无双。",
@@ -199,15 +201,16 @@ def write_chapter_py(path: Path, chapter: dict) -> None:
 
 
 def front_matter(spec: dict, bid: str) -> dict[str, str]:
+    _cover_rel = bp.image_rel(bp.cover_name(bid))
     t = spec["title"]
     vols = volumes(spec)
     motto = "\n".join(["> " + MOTTO_LINES[0], "> " + MOTTO_LINES[1], ">", "> " + MOTTO_LINES[2], "> " + MOTTO_LINES[3]])
     cover = (
-        f"![{spec['cn']}](../../../images/cover{bid}.png)\n\n"
+        f"![{spec['cn']}]({bp.IMG_PREFIX_BOOKS}images/{_cover_rel})\n\n"
         f"# 《{t}》\n\n> **{spec['en']}**\n> **{spec['cn']}**\n"
     )
     fly = (
-        f"![{spec['cn']}](../../../images/cover{bid}.png)\n\n---\n\n"
+        f"![{spec['cn']}]({bp.IMG_PREFIX_BOOKS}images/{_cover_rel})\n\n---\n\n"
         "**著书寄语**\n\n" + motto + "\n\n—— 小诺（Nova）AI 出版社\n"
     )
     copyright_page = (
@@ -273,15 +276,18 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="只校验目录与文件齐备，零写盘")
     args = parser.parse_args()
 
-    list_text = LIST_PATH.read_text(encoding="utf-8")
-    for spec in SERIES:
-        if f"《{spec['title']}》" not in list_text:
-            print(f"ERROR 清单01 未收录《{spec['title']}》", file=sys.stderr)
-            return 1
+    # 清单史料经 CSA 明示于 12-03 硬删除退场（见 CHANGELOG）；与 gen_series02~05
+    # 同口径：史料清单存在则回查原题名、不存在则跳过，书稿法源 SERIES 自洽。
+    if LIST_PATH.is_file():
+        list_text = LIST_PATH.read_text(encoding="utf-8")
+        for spec in SERIES:
+            if f"《{spec['title']}》" not in list_text:
+                print(f"ERROR 清单01 未收录《{spec['title']}》", file=sys.stderr)
+                return 1
 
     for spec in SERIES:
         bid = book_id(spec)
-        book_dir = ROOT / "books" / bid
+        book_dir = bp.book_dir(ROOT, bid)
         tools = book_dir / "tools"
         chapters = tools / "chapters"
         if args.check:
@@ -289,8 +295,8 @@ def main() -> int:
                 tools / "book.json", tools / "build.py", tools / "make_cover.py",
                 *[chapters / f"ch{i:02d}.py" for i in range(1, 13)],
                 *[book_dir / p for p in front_matter(spec, bid)],
-                ROOT / "articles" / f"{bid}_AllInOne.md",
-                ROOT / "images" / f"cover{bid}.png",
+                bp.article_path(ROOT, bid),
+                bp.image_dir(ROOT, bp.cover_name(bid)),
             ]
             missing = [str(p.relative_to(ROOT)) for p in required if not p.is_file()]
             print(f"{'OK' if not missing else 'MISSING'} {bid} 《{spec['title']}》"

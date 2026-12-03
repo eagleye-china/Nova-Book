@@ -31,10 +31,12 @@ import re
 import sys
 from pathlib import Path
 
+import book_paths as bp
+
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT.parent / ".workbuddy" / "memory" / "2026-11-28.md"
 OUT = (
-    ROOT / "books" / "book20261127_01" / "05_卷五_工程实录"
+    bp.book_dir(ROOT, "book20261127_01") / "05_卷五_工程实录"
     / "第19章_当日流水_原始记录选编.md"
 )
 CUTOFF = "## 21:42"  # 选编截止时点（含），后续流水需显式扩编

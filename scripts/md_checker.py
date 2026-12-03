@@ -1,8 +1,10 @@
 # scripts/md_checker.py
-import sys
 import argparse
-from pathlib import Path
+import sys
 import time
+from pathlib import Path
+
+import book_paths as bp
 
 if sys.stdout.encoding != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -29,7 +31,7 @@ def format_words(count):
 
 
 def scan_single_book(book_id, verbose=True):
-    target_dir = BOOKS_DIR / book_id
+    target_dir = bp.book_dir(PROJECT_ROOT, book_id)
     if not target_dir.exists():
         return None
 
@@ -73,7 +75,7 @@ def scan_single_book(book_id, verbose=True):
 def scan_all_books():
     print(f"{C_CYAN}🔍 正在全量扫描 books 仓库...{C_RESET}\n")
     books = sorted(
-        [d.name for d in BOOKS_DIR.iterdir() if d.is_dir() and d.name.startswith("book")]
+        [d.name for d in bp.list_book_dirs(PROJECT_ROOT)]
     )
 
     if not books:
@@ -111,7 +113,7 @@ def scan_all_books():
 def interactive_scan():
     print(f"{C_CYAN}🔍 正在扫描 books 仓库...{C_RESET}\n")
     books = sorted(
-        [d.name for d in BOOKS_DIR.iterdir() if d.is_dir() and d.name.startswith("book")]
+        [d.name for d in bp.list_book_dirs(PROJECT_ROOT)]
     )
 
     if not books:

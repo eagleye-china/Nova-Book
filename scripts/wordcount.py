@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """七书汉字数统一机检（唯一事实源，禁止虚报）。
 
-口径（与 books/book20261128_01/tools/WRITING_SPEC.md、README.md 既有统计一致）：
+口径（与 books/2026/11/28/book20261128_01/tools/WRITING_SPEC.md、README.md 既有统计一致）：
   - 汉字 = 正则 [\\u4e00-\\u9fff] 命中数，不含标点、英文、数字与代码。
-  - 统计对象为「分卷源 md」；合订本 articles/<book>_AllInOne.md 单列，不重复累加。
+  - 统计对象为「分卷源 md」；合订本 articles/YYYY/MM/DD/<book>_AllInOne.md 单列，不重复累加。
   - 纳入目录：目录名首字符为数字、或含「附录」、或名为 inbox 的目录（与
     scripts/build_book.py 的 valid_dirs 及 tools/build.py 的成书统计口径对齐）。
 目标：book20261127_01 >= 50,000；book20261128_01 >= 700,000；book20261129_01 >= 100,000；
@@ -25,6 +25,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+import book_paths as bp
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = ROOT / "books"
@@ -107,6 +109,12 @@ TARGETS = {
     "book20261202_58": 90000,
     "book20261202_59": 65000,
     "book20261202_60": 70000,
+    "book20261202_61": 55000,
+    "book20261202_62": 60000,
+    "book20261202_63": 85000,
+    "book20261202_64": 50000,
+    "book20261202_65": 75000,
+    "book20261202_66": 45000,
 }
 
 
@@ -122,7 +130,7 @@ def _in_scope(d: Path) -> bool:
 
 
 def source_files(book: str) -> list[Path]:
-    root = BOOKS_DIR / book
+    root = bp.book_dir(ROOT, book)
     if not root.is_dir():
         return []
     out: list[Path] = []
@@ -132,7 +140,7 @@ def source_files(book: str) -> list[Path]:
 
 
 def merged_path(book: str) -> Path | None:
-    p = ARTICLES_DIR / f"{book}_AllInOne.md"
+    p = bp.article_path(ROOT, book)
     return p if p.exists() else None
 
 

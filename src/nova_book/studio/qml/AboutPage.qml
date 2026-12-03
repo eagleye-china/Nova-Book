@@ -14,8 +14,8 @@ Item {
     clip: true
 
     readonly property string aboutMd: {
-        var m = studio.manifest
-        var lines = [
+        const m = studio.manifest;
+        const lines = [
             "# 关于 · 小诺（Nova）AI 出版社",
             "",
             "> **" + m.motto + "**",
@@ -102,7 +102,7 @@ Item {
             "- **编书指挥中心**：主要工作，登堂入室、开门见山 → **导航首位且为默认首页**。",
             "  CSA 11-29 拍板回到 **垂直三行三工序**（推翻上一轮「上二下一」，如实登记）：",
             "  **① 编书**：下达编书指令（书名 / 字数 / 著者 / 结构 / 要求描述，只发意图零落盘）；",
-            "  **② 校书台**（巡架稽核，取「校雠/巡架」之意）：`md_checker.py --all` 巡检 +",
+            "  **② 校书**（巡架稽核，取「校雠/巡架」之意）：`md_checker.py --all` 巡检 +",
             "  各书**编书进度情况**（账本实况表），结果以 Markdown 呈现；",
             "  **③ 出书**：选书 + 二次确认后 `build_book.py` 合订成书，结果以 Markdown 呈现。",
             "  三行各带一张独立 `NovaMarkdown` 报表，**结果就近显示**，互不污染；",
@@ -126,7 +126,7 @@ Item {
             "",
             "## 工作树史实（近期）",
             ""
-        ]
+        ];
         for (var i = 0; i < studio.history.length; ++i) {
             lines.push("- **" + studio.history[i].tag + "** " + studio.history[i].text)
         }

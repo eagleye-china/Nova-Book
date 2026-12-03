@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-IMG_DIR = ROOT / "images"
+IMG_DIR = ROOT / "images" / "2026/12/02"
 
 W, H = 900, 620
 

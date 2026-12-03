@@ -7,8 +7,8 @@
     scripts/series02/plates02.py   十八种当代场景母题 → 每章一幅确定性 SVG 图版
     scripts/series02/build.py      章节渲染器（复制进每部 tools/）
     scripts/series02/make_cover.py 程序化封皮（复制进每部 tools/）
-    → books/book20261202_12..26/   卷首六篇 + 章节 md + README
-    → articles/<id>_AllInOne.md    合订本
+    → books/YYYY/MM/DD/book20261202_12..26/   卷首六篇 + 章节 md + README
+    → articles/YYYY/MM/DD/<id>_AllInOne.md    合订本
     → images/s02-NN-MM.svg         每章一图
     → images/cover<id>.png         每部一封面
 

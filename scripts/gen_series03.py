@@ -7,8 +7,8 @@
     scripts/series03/plates02.py   复用系列母题（图版系统同一套，配色按部区分）
     scripts/series03/build.py      章节渲染器（复制进每部 tools/）
     scripts/series03/make_cover.py 程序化封皮（复制进每部 tools/）
-    → books/book20261202_27..41/   卷首六篇 + 章节 md + README
-    → articles/<id>_AllInOne.md    合订本
+    → books/YYYY/MM/DD/book20261202_27..41/   卷首六篇 + 章节 md + README
+    → articles/YYYY/MM/DD/<id>_AllInOne.md    合订本
     → images/s03-NN-MM.svg         每章一图
     → images/cover<id>.png         每部一封面
 

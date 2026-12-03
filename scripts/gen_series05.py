@@ -8,8 +8,8 @@
     scripts/series05/plates05.py   复用 series03 的 24 种当代母题（零改写）
     scripts/series05/build.py      章节渲染器（复制进每部 tools/）
     scripts/series05/make_cover.py 程序化封皮（复制进每部 tools/）
-    → books/book20261202_57..66/   卷首六篇 + 章节 md + README
-    → articles/<id>_AllInOne.md    合订本
+    → books/YYYY/MM/DD/book20261202_57..66/   卷首六篇 + 章节 md + README
+    → articles/YYYY/MM/DD/<id>_AllInOne.md    合订本
     → images/s05-NN-MM.svg         每章一图
     → images/cover<id>.png         每部一封面
 

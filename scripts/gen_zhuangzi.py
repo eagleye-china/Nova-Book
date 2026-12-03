@@ -10,7 +10,7 @@
   tools/chapters/chNN.py       章节法源（由 CHAPTERS 派生，供 build.py 加载）
 
 产物：六卷十二章 + 卷首六篇（含图版目录）+ 十二幅 SVG 图版 + 程序化封面
-+ README + 合订本 articles/book20261202_11_AllInOne.md。
++ README + 合订本 articles/2026/12/02/book20261202_11_AllInOne.md。
 
 运行::
 
@@ -27,14 +27,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+import book_paths as bp
 from zhuangzi_data import CHAPTERS
 from zhuangzi_plates import PLATES, render_plate, write_plates
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOK_ID = "book20261202_11"
-BOOK_DIR = ROOT / "books" / BOOK_ID
+BOOK_DIR = bp.book_dir(ROOT, BOOK_ID)
 TOOLS_DIR = BOOK_DIR / "tools"
-REF_TOOLS = ROOT / "books" / "book20261202_10" / "tools"
+REF_TOOLS = bp.book_dir(ROOT, "book20261202_10") / "tools"
 
 MOTTO = [
     "小诺著书，天下无双。",
@@ -74,7 +75,7 @@ VOLUMES = [
 
 
 def _cover_rel() -> str:
-    return f"../../../images/cover{BOOK_ID}.png"
+    return f"{bp.IMG_PREFIX_BOOKS}images/{bp.image_rel(bp.cover_name(BOOK_ID))}"
 
 
 def front_matter() -> dict[str, str]:
@@ -82,7 +83,7 @@ def front_matter() -> dict[str, str]:
         ["> " + MOTTO[0], "> " + MOTTO[1], ">", "> " + MOTTO[2], "> " + MOTTO[3]]
     )
     plate_rows = "\n".join(
-        f"| {no:02d} | {title} | [图版 {no:02d}](../../../images/zhuangzi-{no:02d}.svg) "
+        f"| {no:02d} | {title} | [图版 {no:02d}]({bp.IMG_PREFIX_BOOKS}images/{bp.PLATE_DATE}/zhuangzi-{no:02d}.svg) "
         f"| 第 {no} 章 |"
         for no, (title, _n, _body) in enumerate(PLATES, start=1)
     )
@@ -161,8 +162,8 @@ def front_matter() -> dict[str, str]:
             + plate_rows + "\n\n"
             "图版由 `scripts/zhuangzi_plates.py` 生成，纸纹滤镜固定 seed=17，"
             "零随机数；每幅右下角朱砂「庄」印为统一落款。章节以 "
-            "`../../../images/zhuangzi-NN.svg` 引用，合订本由 `build.py` 自动"
-            "改写为 `../images/`，MkDocs 由 `docs/hooks.py` 注入根 `images/`。\n\n"
+            "`../../../../../../images/2026/12/02/zhuangzi-NN.svg` 引用，合订本由 `build.py` 自动"
+            "改写为 `../../../../images/2026/12/02/`，MkDocs 由 `docs/hooks.py` 注入根 `images/`。\n\n"
             "## 四、法源链\n\n"
             "```\n"
             "scripts/zhuangzi_data.py   →  tools/chapters/chNN.py  →  章节 md\n"
@@ -243,10 +244,10 @@ def build(check_only: bool) -> int:
     # 4. 图版（十二幅确定性 SVG）
     if not check_only:
         paths = write_plates()
-        print(f"✅ 图版 {len(paths)} 幅 → images/zhuangzi-NN.svg")
+        print(f"✅ 图版 {len(paths)} 幅 → images/{bp.PLATE_DATE}/zhuangzi-NN.svg")
     else:
         for idx, (title, _no, body) in enumerate(PLATES, start=1):
-            p = ROOT / "images" / f"zhuangzi-{idx:02d}.svg"
+            p = bp.image_dir(ROOT, f"zhuangzi-{idx:02d}.svg")
             _emit(p, render_plate(idx, title, body), True, dirty)
 
     # 5. 封面 + 渲染（--check 时只跑 build.py --check）

@@ -4,7 +4,7 @@
 # 边界：零本地发布动作；commit/push/tag/Pages 设置归 CSA
 
 site_name: Nova · AI 出版社
-site_description: PySide6 与 QML 企业级架构实战 · 七十一部电子书 · 2,083,790 汉字实测
+site_description: PySide6 与 QML 企业级架构实战 · 七十七部电子书 · 2,454,166 汉字实测
 site_author: 小诺（Nova）
 site_url: https://eagleye-china.github.io/Nova-Book/
 
@@ -15,11 +15,11 @@ edit_uri: edit/main/
 docs_dir: books
 site_dir: site
 
-# 用仓库根 images/ 注入站点静态资源，书稿 ../../../images/ 引用零改动
+# 用仓库根 images/ 注入站点静态资源，书稿 6 层 ../../images/YYYY/MM/DD/ 引用零改动
 hooks:
   - docs/hooks.py
 
-# MkDocs 把 docs_dir=books 下的 ../../../images/... 判为越界（浏览器侧由 hook
+# MkDocs 把 docs_dir=books 下的 6 层 ../../images/YYYY/MM/DD/... 判为越界（浏览器侧由 hook
 # 注入后解析正确），属已知误报；断链验收由 scripts/check_site_links.py 按
 # 仓库真实文件系统独立执行，不因本豁免放松门禁。
 validation:

@@ -10,8 +10,8 @@
 * 设色取各书 palette（paper / ink / mid / accent），与程序化封面同源，
   于是「一部一个色系、一章一幅画、一画一句诗」。
 
-章节 md 以 ``../../../images/s02-NN-MM.svg`` 引用；合订本由 tools/build.py
-改写为 ``../images/``；MkDocs 由 docs/hooks.py 注入根 images/。
+章节 md 以 ``../../../../../../images/s02-NN-MM.svg`` 引用；合订本由 tools/build.py
+改写为 ``../../../../images/``；MkDocs 由 docs/hooks.py 注入根 images/。
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-IMG_DIR = ROOT / "images"
+IMG_DIR = ROOT / "images" / "2026/12/02"
 W, H = 900, 620
 
 

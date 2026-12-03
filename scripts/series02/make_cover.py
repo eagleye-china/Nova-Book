@@ -17,10 +17,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 BOOK_DIR = Path(__file__).resolve().parent.parent
 TOOLS_DIR = BOOK_DIR / "tools"
-ROOT = BOOK_DIR.parents[1]
+ROOT = BOOK_DIR.parents[4]
 META = json.loads((TOOLS_DIR / "book.json").read_text(encoding="utf-8"))
 
-OUT = ROOT / "images" / f"cover{META['id']}.png"
+OUT = ROOT / "images" / "2026/12/02" / f"cover{META['id'][4:]}.png"
 SIZE = (1536, 2048)
 PAL = META["palette"]
 BG1, BG2 = tuple(PAL["bg1"]), tuple(PAL["bg2"])

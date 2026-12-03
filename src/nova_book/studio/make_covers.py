@@ -47,6 +47,10 @@ cover20261129_02 备用），字节零改动；脚本只读，
 > 本段上方「4 张 / 4 张 CSA 原图」等为 11-29 及 11-30 04:xx 时点史料，逐字不回改；
 > 脚本逻辑始终以 ``bridge.py::COVER_SOURCES`` 为唯一法源，派生张数随书数增长。
 """
+# ══ 12-03 13:4x 现行（CSA「轮播改读项目根 images/」拍板）══
+# 缩略层 src/nova_book/resources/images/ 已物理删除，本脚本不再派生 480×640 qrc
+# 缩略副本；职责收束为「程序化补绘唯一全尺寸母版 + 磁盘实判 77 张原图齐备」。
+# 上方 11-29 17:20「两层分工 / qrc 缩略 / 体积辨析」与 T52 段落为史料，逐字不回改。
 from __future__ import annotations
 
 import sys
@@ -75,9 +79,13 @@ else:
     )
 
 SRC_DIR = NOVABOOK_ROOT / COVER_ASSET_REL
-DST_DIR = STUDIO_DIR.parent / "resources" / "images"
-FULL_SIZE = (1536, 2048)      # 书籍资产母版：与 4 张 CSA 原图同级分辨率
-MAX_SIZE = (480, 640)         # UI 轮播 qrc 缩略图
+
+
+def _cover_rel(name: str) -> str:
+    """与 bridge.cover_image_rel 同口径（派生脚本自包含）。"""
+    d = name[5:13]
+    return f"{d[:4]}/{d[4:6]}/{d[6:8]}/{name}"
+FULL_SIZE = (1536, 2048)      # 书籍资产母版：与 CSA 原图同级分辨率（缩略派生已退场）
 
 # Windows 系统字体（离屏截图同样走 C:/Windows/Fonts，坑位 76 同源）
 FONT_BOLD = "C:/Windows/Fonts/msyhbd.ttc"
@@ -227,28 +235,36 @@ def _draw_generated(book_id: str, dst: Path, size: tuple[int, int]) -> tuple[int
 
 
 def main() -> int:
-    DST_DIR.mkdir(parents=True, exist_ok=True)
-    # T40 命名归一：书目录与封皮同名对应，for 只需 (文件名, 书号) 两列，无中文名映射。
+    """12-03 现行：校验全库主封皮原图齐备；唯一程序化母版缺失时补绘。
+
+    缩略派生已退场：轮播直读 <nova-book>/images/ 全尺寸原图（file:/// URL，
+    NovaCarouselSlide 自动等比裁剪铺满），零 qrc 缩略、零副产物。
+    """
+    drawn = []
+    missing = []
     for name, book_id in COVER_SOURCES:
-        dst = DST_DIR / name
-        src = SRC_DIR / name
-        if name == COVER_GENERATED_FULL:
-            # 先产出 1536×2048 全尺寸母版到 images/（书籍卷首 / 合订本 / 出书用），
-            # 再由母版派生 qrc 缩略图 —— 两份同源、书籍资产零降采样。
+        src = SRC_DIR / _cover_rel(name)
+        if name == COVER_GENERATED_FULL and not src.is_file():
             size = _draw_generated(book_id, src, FULL_SIZE)
-            print(f"  {COVER_ASSET_REL}/{name} ← 程序化绘制全尺寸母版"
-                  f"（{book_id}）{size[0]}x{size[1]} ({src.stat().st_size:,} B)")
-        elif not src.is_file():
-            raise FileNotFoundError(f"封皮原图缺失（CSA 资产，不代建）：{src}")
+            drawn.append(f"{name} {size[0]}x{size[1]}")
+        if not src.is_file():
+            missing.append(str(src))
+            continue
         with Image.open(src) as raw:
-            original = raw.size
-            im = raw.convert("RGB")
-        im.thumbnail(MAX_SIZE, Image.LANCZOS)
-        im.save(dst, "PNG", optimize=True)
-        print(f"  {name} ← {src.relative_to(NOVABOOK_ROOT).as_posix()}"
-              f" {original[0]}x{original[1]} → {im.size[0]}x{im.size[1]}"
-              f" ({dst.stat().st_size:,} B)")
-    print(f"✅ 派生 {len(COVER_SOURCES)} 张 qrc 缩略主封皮 → {DST_DIR}")
+            w, h = raw.size
+        if w < FULL_SIZE[0] or h < FULL_SIZE[1]:
+            missing.append(f"{name} 分辨率不足 {w}x{h}")
+    print(f"全库主封皮原图 {len(COVER_SOURCES)} 张校验："
+          f"齐备 {len(COVER_SOURCES) - len(missing)} / 补绘母版 {len(drawn)}")
+    for d in drawn:
+        print("  补绘", d)
+    if missing:
+        for m in missing:
+            print("  缺失", m)
+        print("❌ 校验未通过")
+        return 1
+    print(f"✅ {len(COVER_SOURCES)} 张全尺寸原图齐备（{FULL_SIZE[0]}x{FULL_SIZE[1]}），"
+          f"轮播由 bridge._build_covers() 派生 file:/// URL")
     return 0
 
 

@@ -84,6 +84,12 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_58 | *A Landscape at the Fingertips* | Programming · Novel · Nuozhang Ten, book 2 | 90,048 / 90,000 | Sealed |
 | book20261202_59 | *Neon Lights the Night Walk* | Urban night watch · Novel · Nuozhang Ten, book 3 | 65,169 / 65,000 | Sealed |
 | book20261202_60 | *One Day, There and Back Across the Hills* | High-speed rail · Novel · Nuozhang Ten, book 4 | 70,190 / 70,000 | Sealed |
+| book20261202_61 | *A Bowl of the World* | Food-stall trades · Novel · Nuozhang Ten, book 5 | 55,009 / 55,000 | Sealed |
+| book20261202_62 | *The Flame Bearer* | Fire rescue · Novel · Nuozhang Ten, book 6 | 60,085 / 60,000 | Sealed |
+| book20261202_63 | *The Silicon Blade* | Chip engineering · Novel · Nuozhang Ten, book 7 | 85,103 / 85,000 | Sealed |
+| book20261202_64 | *A Thousand Lights* | Drone rescue · Novel · Nuozhang Ten, book 8 | 50,058 / 50,000 | Sealed |
+| book20261202_65 | *A Thread Across a Thousand Li* | Trace-seeking · Novel · Nuozhang Ten, book 9 | 75,059 / 75,000 | Sealed |
+| book20261202_66 | *The Silver Needle* | Night-duty care · Novel · Nuozhang Ten, book 10 | 45,062 / 45,000 | Sealed |
 <!-- CATALOG:END -->
 
 ## Positioning

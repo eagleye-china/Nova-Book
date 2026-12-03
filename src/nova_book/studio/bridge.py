@@ -12,9 +12,17 @@ QML 侧通过 setContextProperty 注入的 studio（StudioBridge 实例）访问
 * studio.books   —— QVariantList<QVariantMap>，书目卡片数据
 * studio.metrics —— QVariantMap，全局指标
 * studio.tools   —— QVariantList<QVariantMap>，工具台清单
-* studio.covers  —— QVariantList<QVariantMap>，封皮轮播（qrc 内存资源 URL）
+* studio.covers  —— QVariantList<QVariantMap>，封皮轮播（images/ 全尺寸原图 file URL）
 * studio.toolDoc(gateId) —— 该门禁的说明 Markdown
 * studio.runGate(gateId) —— 异步运行真实 CLI，结束发 gateFinished(gateId, md, ok)
+
+══ 12-03 15:5x 现行（CSA「③ 出书选书区改 NovaTable + 每行三按钮」拍板 · 上方为史料）══
+studio.books 每项新增 mergedExists（磁盘实判 articles/YYYY/MM/DD/<id>_AllInOne.md），
+供 NovaTable 行内「合订本」按钮 disable（已存在→不可用）。COMMAND_GATES 在 buildbook
+之外新增 buildpdf（--no-docx）/ builddocx（--no-pdf）两个出格式门禁：均走非 --fast
+的「出格式路径」，合订本已存在则跳过合并直接复用，绝不重新生成合订本；两者带
+require_anthology 前置校验，合订本缺失时直接拒绝、不触发 merge_markdown。
+build_book.py 同步 additive --no-pdf（只出 DOCX），缺省行为零变更。
 """
 from __future__ import annotations
 
@@ -64,7 +72,16 @@ SCRIPTS_DIR = NOVABOOK_ROOT / "scripts"
 # T81-⑥（12-02 06:2x）：书号/封皮一律由 books/catalog.json 单一事实源运行时派生，
 # 消除 T80 新增 14 本时漏改的硬编码 7；后续著书（如《庄子》）只需登记 catalog，
 # 门面 / 轮播 / qrc 全链自动适配。老 7 本用 cover<日期>_<序号>.png（CSA 资产），
-# 新书用 coverbook<日期>_<序号>.png（书系工厂程序化封面），按磁盘实际命名零臆造。
+# 新书用 cover<日期>_<序号>.png（书系工厂程序化封面），按磁盘实际命名零臆造。
+#
+# ══ 12-03 13:4x 现行（CSA「轮播改读项目根 images/」拍板 · 上方为史料，不回改）══
+# 两层资产**合一**：书籍卷首 / 合订本 / UI 轮播统一读
+#   <nova-book>/images/YYYY/MM/DD/<name>（1536×2048 全尺寸原图，77 张齐备）。
+# covers[].url 由磁盘绝对路径派生 file:/// URL，QML Image 直读；
+# NovaCarouselSlide 默认 fillMode=PreserveAspectCrop 自动等比裁剪铺满（零改库组件）。
+# src/nova_book/resources/images/ 71 张 480×640 缩略 + qrc 22 条封面别名物理删除；
+# nova-avatar.svg 迁 resources/icons/ 保账户头像零回归，qrc images 前缀归零；
+# resources_rc.py 重编译后仅 6 项固定资源（5 图标 + 1 头像）。
 def _load_catalog() -> list[dict]:
     p = NOVABOOK_ROOT / "books" / "catalog.json"
     data = json.loads(p.read_text(encoding="utf-8"))
@@ -73,26 +90,49 @@ def _load_catalog() -> list[dict]:
 
 CATALOG = _load_catalog()
 CATALOG_IDS = [x["id"] for x in CATALOG]
-# 老 7 本走 CSA 原图命名；其余走书系工厂 coverbook 命名（磁盘即事实源）。
-LEGACY_COVER_IDS = {
-    "book20261127_01", "book20261128_01", "book20261129_01",
-    "book20261130_01", "book20261130_02", "book20261130_03",
-    "book20261201_01",
-}
+# 封面命名全库唯一：book<YYYYMMDD>_<NN> ↔ cover<YYYYMMDD>_<NN>.png（磁盘即事实源）。
 # 仅这两部用 CSA 原图缩略，其余（含全部新书）为程序化封面。
 CSA_COVER_IDS = {"book20261128_01", "book20261129_01"}
 
 
 def _cover_name(book_id: str) -> str:
     date_nn = book_id.removeprefix("book")
-    return ("cover" if book_id in LEGACY_COVER_IDS else "coverbook") + date_nn + ".png"
+    return "cover" + date_nn + ".png"
 
 
 COVER_SOURCES = [(_cover_name(bid), bid) for bid in CATALOG_IDS]
-COVER_QRC_PREFIX = "qrc:/nova_book/studio/images/"
 
 # 书籍资产目录（相对 NOVABOOK_ROOT）；卷首 00_封面.md 用 ../../../images/<name> 引用。
 COVER_ASSET_REL = "images"
+# 12-03 现行：轮播直读同一份全尺寸原图（两层合一）。file:/// 前缀由磁盘绝对路径
+# 派生，QML Image 直接加载；resources/images/ 缩略层与 qrc 前缀已退场。
+COVER_ASSET_ROOT = NOVABOOK_ROOT / COVER_ASSET_REL
+COVER_FILE_URL_PREFIX = COVER_ASSET_ROOT.as_uri() + "/"
+
+
+def cover_image_rel(name: str) -> str:
+    """封面资产按书号内嵌日期归档：``YYYY/MM/DD/<name>``（qrc URL 不变）。"""
+    d = name[5:13]
+    if len(d) != 8 or not d.isdigit():
+        raise ValueError(f"无法推导封面归档日期：{name}")
+    return f"{d[:4]}/{d[4:6]}/{d[6:8]}/{name}"
+
+
+# 12-03 15:5x 现行：合订本磁盘实判（出书页 NovaTable 行内按钮 disable 依据）。
+# 与 scripts/book_paths.py::article_path 同口径（唯一路径法源），此处内联同规则
+# 以免 studio 运行时污染 sys.path；一律以 is_file() 实判，零编造。
+ARTICLE_ASSET_REL = "articles"
+ARTICLE_ASSET_ROOT = NOVABOOK_ROOT / ARTICLE_ASSET_REL
+
+
+def anthology_rel(book_id: str) -> str:
+    """合订本按书号内嵌日期归档：``YYYY/MM/DD/<book_id>_AllInOne.md``。"""
+    d = book_id.removeprefix("book")[:8]
+    if len(d) != 8 or not d.isdigit():
+        raise ValueError(f"无法推导合订本归档日期：{book_id}")
+    return f"{d[:4]}/{d[4:6]}/{d[6:8]}/{book_id}_AllInOne.md"
+
+
 # 程序化生成的全尺寸母版名（落 COVER_ASSET_REL 下，1536×2048 未降采样；
 # make_covers.py 仅对此一项重绘，其余一律从 images/ 原图缩略）
 COVER_GENERATED_FULL = "cover20261127_01.png"
@@ -280,6 +320,24 @@ COMMAND_GATES = {
         "readonly": False,
         "doc": "按 --fast --no-docx 重生成指定书的合订本（本地生成物，零漂移即无变更）；不触 PDF/DOCX，零发布动作。",
     },
+    "buildpdf": {
+        "name": "出书 · PDF",
+        "cmd": "build_book.py --book {book} --no-docx",
+        "script": SCRIPTS_DIR / "build_book.py",
+        "args": ["--book", "{book}", "--no-docx"],
+        "readonly": False,
+        "require_anthology": True,
+        "doc": "出格式路径（非 --fast）：合订本已存在则跳过合并、直接复用，绝不重新生成合订本；--no-docx 只出 PDF。零发布动作。",
+    },
+    "builddocx": {
+        "name": "出书 · DOCX",
+        "cmd": "build_book.py --book {book} --no-pdf",
+        "script": SCRIPTS_DIR / "build_book.py",
+        "args": ["--book", "{book}", "--no-pdf"],
+        "readonly": False,
+        "require_anthology": True,
+        "doc": "出格式路径（非 --fast）：合订本已存在则跳过合并、直接复用，绝不重新生成合订本；--no-pdf 只出 DOCX。零发布动作。",
+    },
 }
 
 # 工作室设施定制图：全部来自磁盘事实（is_file / is_dir 实判），不臆造。
@@ -287,21 +345,23 @@ FACILITIES = [
     {"name": "字数账本", "path": "reports/wordcount.json", "role": "唯一事实源 · 实测汉字", "icon": "count"},
     {"name": "字数机检", "path": "scripts/wordcount.py", "role": "--check / --target all", "icon": "count"},
     {"name": "设施巡检", "path": "scripts/md_checker.py", "role": "--all / --gui 报表", "icon": "scan"},
-    {"name": "合订本构建", "path": "scripts/build_book.py", "role": "--fast / --no-docx / --gui", "icon": "book"},
+    {"name": "合订本构建", "path": "scripts/build_book.py", "role": "--fast / --no-docx / --no-pdf / --gui", "icon": "book"},
     {"name": "合订本幂等", "path": "scripts/build_anthology.py", "role": "--check 零漂移", "icon": "book"},
     {"name": "报表查看器", "path": "scripts/build_book_viewer", "role": "NovaCard + NovaMarkdown", "icon": "info"},
-    {"name": "工作室资源", "path": "src/nova_book/resources", "role": "qrc 内存资源 · 徽标/图标/封皮轮播", "icon": "target"},
+    {"name": "工作室资源", "path": "src/nova_book/resources", "role": "qrc 内存资源 · 徽标/图标/头像；封皮轮播直读 images/ 原图", "icon": "target"},
     {"name": "订书台", "path": "directives", "role": "订书单落盘 · registry 台账 · 著书骨架", "icon": "directive"},
     {"name": "六部巨著", "path": "books", "role": "分卷源 + 合订本", "icon": "book"},
 ]
 
 # 工作树变更历史（来自当日日志史实，非实时 git 状态；发布归 CSA）。
 HISTORY = [
+    {"tag": "12-03", "text": "CSA 15:5x 拍板「③ 出书选书区改 NovaTable」：红框双行 ListView 书单换成 NovaTable，每行加「合订本 / PDF / DOCX」三个行内按钮；合订本已存在（磁盘实判 77/77）则「合订本」按钮不可用，PDF/DOCX 走出格式路径跳过生成合订本。后端 build_book.py additive --no-pdf、COMMAND_GATES 新增 buildpdf(--no-docx)/builddocx(--no-pdf)，两者带 require_anthology 前置校验；studio.books 新增 mergedExists 实判字段。"},
+    {"tag": "12-03", "text": "CSA 13:4x 拍板「封皮轮播改读项目根 images/」：两层资产合一，77 张 1536×2048 全尺寸原图以 file:/// URL 直供 NovaCarousel，库组件 PreserveAspectCrop 自动等比裁剪铺满；resources/images/ 71 张 480×640 缩略与 qrc 22 条封面别名物理删除，nova-avatar.svg 迁 resources/icons/ 保账户头像，resources_rc.py 重编译后仅 6 项固定资源。旧扁平判断致 covers 恒空（轮播空白）一并修复。"},
     {"tag": "11-29", "text": "CSA 19:22 编撰书籍指令逻辑落地：下达编书指令 → NovaDialog（NovaMarkdown 预览 md）二次确认 → 点「确定并下单」才原子写盘 directives/order<时间戳>.md；QFileSystemWatcher 监视目录，registry.json 状态机（pending→registered→drafted→done）幂等登记、著书骨架产物到 directives/work/，回执回 ① 行报表。订单产物不写 books/、不计入三书汉字账本、零发布动作（归 CSA）。"},
-    {"tag": "11-29", "text": "CSA 16:12 逐处打磨：① 编书行按钮行并入「封皮首创」NovaCheckbox（指令单新增封皮要素）；② 校书台三书信息改「书名在上、字数/进度条/达标在下」并收窄，腾出空间加封皮图片轮播（NovaCarousel）。CSA 16:15 追加确认封面走 qrc 内存资源 → resources/images/ 派生 480×640 缩略图（原 nova-book/images/ 是 CSA 文件、被 5 处卷首/合订本引用，只读不移动），make_covers.py 固化派生关系、qrc 登记重编译，运行时零磁盘读取。"},
+    {"tag": "11-29", "text": "CSA 16:12 逐处打磨：① 编书行按钮行并入「封皮首创」NovaCheckbox（指令单新增封皮要素）；② 校书三书信息改「书名在上、字数/进度条/达标在下」并收窄，腾出空间加封皮图片轮播（NovaCarousel）。CSA 16:15 追加确认封面走 qrc 内存资源 → resources/images/ 派生 480×640 缩略图（原 nova-book/images/ 是 CSA 文件、被 5 处卷首/合订本引用，只读不移动），make_covers.py 固化派生关系、qrc 登记重编译，运行时零磁盘读取。"},
     {"tag": "11-29", "text": "CSA 15:04 逐处打磨（真机截图批注）：① 三个状态标签（待下达 / 巡检·PASS / 待构建）从卡片右上角横条改为右边缘细长竖排，删掉每行 26px 标题行让出约 100px 垂直空间还给表单/报表；② md_checker 伪表格在 bridge.run_gate 里转成规范 GFM 表格、回打磨 NovaMarkdown 表格单元格垂直居中，修「表格丑陋对不齐」；③ 回库组件打磨 NovaInput（TextInput 垂直居中 + 字号 14→15）落实红字批注「垂直居中，字大些」。"},
     {"tag": "11-29", "text": "CSA 定调 Dogfooding 与品质阶梯：自己的组件自己先用；每个组件都不封版、常驻打磨期，要「能用 → 好(hǎo)用 → 好(hào)用/喜欢用」，即 CARF 循环回到 C 把标准顶到天花板（辨析：包版本发布如 1.11.0 是发行节奏，组件品质永不宣布完工，两者不冲突）。"},
-    {"tag": "11-29", "text": "指挥中心按 CSA 拍板回到垂直三行：① 编书（下达指令）② 校书台（巡架稽核：md_checker 设施巡检 + 编书进度情况）③ 出书（build_book 合订成书）；三行各带独立 NovaMarkdown 报表，结果就近呈现，推翻上一轮「上二下一」结论（如实登记、史料不回改）。"},
+    {"tag": "11-29", "text": "指挥中心按 CSA 拍板回到垂直三行：① 编书（下达指令）② 校书（巡架稽核：md_checker 设施巡检 + 编书进度情况）③ 出书（build_book 合订成书）；三行各带独立 NovaMarkdown 报表，结果就近呈现，推翻上一轮「上二下一」结论（如实登记、史料不回改）。"},
     {"tag": "11-29", "text": "指挥中心提为默认首页（开门见山）；曾改「上二下一」布局（报表独占整行宽度，后被 CSA 改判垂直三行）；7 处手写卡片包装全部换为 NovaCardSection；输入框 standout+rounded 去 dense；回去打磨 NovaCardSection（column.height）与 NovaField（outlineStrong + label 缺口），147 面零漂移；修 NovaChip filled/outlined 互斥误用。"},
     {"tag": "11-29", "text": "工作室升级为编书指挥中心（指令下达 / 设施定制图 / 合订本构建）；亮暗按钮移右上角并定为跨窗口约定；回 pyside-nova 打磨 NovaCard（移除 Qt 6.12 不可用的 MultiEffect，147 面零漂移）。"},
     {"tag": "11-29", "text": "工作室迁入 src 布局；启用专属暗色（默认）、新星启卷徽标与 qrc 应用图标（NovaStudio）。"},
@@ -364,6 +424,7 @@ class StudioBridge:
                 "reached": bool(row.get("reached", False)),
                 "files": int(row.get("source_file_count", 0)),
                 "mergedHan": int(merged.get("han", 0)),
+                "mergedExists": (ARTICLE_ASSET_ROOT / anthology_rel(book_id)).is_file(),
                 "ratio": round(total / target * 100, 1) if target else 0.0,
                 "accent": meta.get("accent", "#5B6EF5"),
                 "cover": f"books/{book_id}" if book_id != "book20261127_01" else f"books/{book_id}/00_卷首",
@@ -417,24 +478,24 @@ class StudioBridge:
             })
         return out
 
-    # ── 封皮轮播（qrc 内存资源 · 一书一封皮）──────────────────
+    # ── 封皮轮播（项目根 images/ 全尺寸原图 · 一书一封皮）──────
     def _build_covers(self) -> list[dict]:
-        """磁盘实判两层封皮资产 → 轮播数据（零编造）。
+        """磁盘实判 ``<nova-book>/images/YYYY/MM/DD/<name>`` → 轮播数据（零编造）。
 
-        CSA 11-29 16:46：每张图片明确对应一部书籍（bookId / bookTitle），
-        书名取自 ``BOOK_META``（卷首磁盘事实）。
-        CSA 11-29 17:20 两层分工：``src`` 如实登记 **书籍资产全尺寸原图**
-        （``images/``，供卷首 / 合订本 / 出书），``asset`` + ``url`` 登记
-        **UI 轮播 qrc 缩略图**（``resources/images/``，运行时从进程内存读）。
-        CSA 11-29 17:37 命名归一：两处**同名**；11-30 04:xx T40 起书目录与封皮同名对应。
-        ``origin`` 如实区分 ``generated``（cover20261127_01 母版 / cover20261130_01 首创
-        书皮，均非 CSA 资产）/ ``csa``（另两部书的 CSA 原图）。
-        缺图则跳过（不臆造占位），自检兜底。
+        12-03 13:4x 现行（CSA 拍板「轮播改读项目根 images/」）：两层资产合一，
+        卷首 / 合订本 / UI 轮播统一读同一份 1536×2048 全尺寸原图。``url`` 为
+        ``Path.as_uri()`` 派生的 ``file:///`` 本地 URL，QML ``Image`` 直读，
+        ``NovaCarouselSlide`` 默认 ``PreserveAspectCrop`` 自动等比裁剪铺满
+        （缩放语义保持库组件默认，零改 pyside-nova 冻结面）。
+        ``asset`` 与 ``src`` 同值、保留字段以兼容既有消费者；``origin`` 如实
+        区分 ``generated`` / ``csa``。缺图则跳过（不臆造占位），自检兜底。
+        〔11-29~12-02 各时点「qrc 缩略 / 两层分工」为史料，见文件头，逐字不回改。〕
         """
-        res_dir = STUDIO_DIR.parent / "resources" / "images"
         out: list[dict] = []
         for name, book_id in COVER_SOURCES:
-            if not (res_dir / name).is_file():
+            rel = cover_image_rel(name)
+            full = COVER_ASSET_ROOT / rel
+            if not full.is_file():
                 continue
             meta = BOOK_META[book_id]
             out.append({
@@ -442,10 +503,10 @@ class StudioBridge:
                 "bookId": book_id,
                 "bookTitle": meta["title"],
                 "bookIndex": f"{len(out) + 1}/{len(COVER_SOURCES)}",
-                "src": f"{COVER_ASSET_REL}/{name}",
+                "src": f"{COVER_ASSET_REL}/{rel}",
                 "origin": "generated" if name in COVER_PROGRAMMATIC else "csa",
-                "asset": f"resources/images/{name}",
-                "url": COVER_QRC_PREFIX + name,
+                "asset": f"{COVER_ASSET_REL}/{rel}",
+                "url": full.as_uri(),
             })
         return out
 
@@ -469,6 +530,14 @@ class StudioBridge:
             args = [a.replace("{book}", book) for a in g["args"]]
             name = g["name"]
             cmd_text = g["cmd"].replace("{book}", book)
+            # 12-03 15:5x：出格式门禁硬保证「跳过生成合订本」——合订本缺失时
+            # 直接拒绝，绝不落到 resolve_anthology 的 merge_markdown 分支。
+            if g.get("require_anthology"):
+                anth = ARTICLE_ASSET_ROOT / anthology_rel(book)
+                if not anth.is_file():
+                    return (f"> 合订本不存在：`{anthology_rel(book)}`。\n\n"
+                            f"PDF / DOCX 一律复用已有合订本、不重新合并；"
+                            f"请先点该行「合订本」生成后再试。\n"), False
         else:
             script = _REQUIRED_SCRIPTS.get(gate_id)
             args = _TOOL_ARGS.get(gate_id, [])
@@ -529,7 +598,7 @@ def _console_to_md(lines: list[str]) -> str:
     其余行仍按列表项呈现，零信息丢失；孤立竖线行不会被误判成表格。
 
     表格优先：CLI 的进度提示 / 日志行价值低于结构化结果，统一放表格之后。
-    校书台矮行报表（可视高仅约 170px）首屏因此能看到表头 + 数据行，
+    校书矮行报表（可视高仅约 170px）首屏因此能看到表头 + 数据行，
     而不会被「正在扫描…」挤到只剩一行表头（11-29 好用层打磨）。
     """
     tables: list[str] = []

@@ -1,54 +1,24 @@
 <RCC>
-  <!-- 小诺工作室 Qt 资源清单。
-       源：resources/icons/（矢量 SVG 为唯一法源；PNG / ICO 由 make_icons.py 派生）
-            resources/images/（一书一封皮主封皮，由 make_covers.py 派生 480×640；
-            cover20261128_01 / cover20261129_01 从 <nova-book>/images/ 的 CSA 原图缩略，cover20261127_01 因
-            book20261127_01 无 CSA 原图由脚本依 BOOK_META 程序化绘制；原图是 CSA 文件、
-            被卷首/合订本引用，只读不移动，磁盘仅派生期使用）
+  <!-- 小诺工作室 Qt 资源清单（12-03 13:4x 现行）。
+       现行：qrc 只承载 6 项**固定图标/头像**，全部 icons/ 前缀：
+           5 项徽标（矢量 SVG 唯一法源，PNG / ICO 由 make_icons.py 派生）
+           + 1 项 nova-avatar.svg（账户入口 / 菜单头像，本轮由 images/icons/ 迁入）。
+       封皮轮播改读项目根 <nova-book>/images/YYYY/MM/DD/<name> 全尺寸原图
+       （1536×2048，file:/// URL 直供 QML Image，NovaCarouselSlide 默认
+       PreserveAspectCrop 自动等比裁剪铺满）；原 resources/images/ 下 71 张
+       480×640 qrc 缩略副本与 22 条 images 封面别名已物理删除，images/ 前缀归零。
+       〔11-29~12-02 各时点「一书一封皮 qrc 缩略 / 两层分工」为史料，
+        逐字不回改，见 studio/README.md 编年段与当日日志。〕
        编译：cd src/nova_book/resources && pyside6-rcc resources_rc.qrc -o ../studio/resources_rc.py
        引用：qrc:/nova_book/studio/icons/<name> 或 :/nova_book/studio/icons/<name>
-             qrc:/nova_book/studio/images/<name>（封皮轮播）
        运行时：字节由 studio/resources_rc.py 注册进 Qt 资源系统，走内存、不读磁盘。
-       包内只保留 studio/resources_rc.py 一份编译产物（禁手改）。
-       注：11-30 04:xx T40 起「一书一封皮」按书数同名对应，书目录与封皮**同名**
-           （book<YYYYMMDD>_<NN> ↔ cover<YYYYMMDD>_<NN>，日期制命名空间无限）：
-           cover20261127_01=book20261127_01 / cover20261128_01=book20261128_01 /
-           cover20261129_01=book20261129_01 / cover20261130_01=book20261130_01 /
-           cover20261130_02=book20261130_02《共生之道》（首创书皮，程序化绘制）/
-           cover20261130_03=book20261130_03《夜里生花》（T52 首创书皮，程序化绘制）/
-           cover20261201_01=book20261201_01《PySide-Nova——QML 世界的新星》（T60 首创书皮，程序化绘制）；
-           T81-⑥：新增 14 张 coverbook<日期>_<序号>.png（T77/T79/T80 书系工厂程序化封面，
-           卷首 00_封面.md 同名引用），由 make_covers.py 从 images/ 派生 480×640；
-           全链书数由 books/catalog.json 单一事实源派生，不再硬编码 7。
-           COVER_SOURCES 两列显式登记、零臆造。 -->
+       包内只保留 studio/resources_rc.py 一份编译产物（禁手改）。 -->
   <qresource prefix="/nova_book/studio">
     <file alias="icons/nova-studio.svg">icons/nova-studio.svg</file>
     <file alias="icons/nova-studio-mark.svg">icons/nova-studio-mark.svg</file>
     <file alias="icons/nova-studio.png">icons/nova-studio.png</file>
     <file alias="icons/nova-studio-mark.png">icons/nova-studio-mark.png</file>
     <file alias="icons/nova-studio.ico">icons/nova-studio.ico</file>
-    <file alias="images/cover20261127_01.png">images/cover20261127_01.png</file>
-    <file alias="images/cover20261128_01.png">images/cover20261128_01.png</file>
-    <file alias="images/cover20261129_01.png">images/cover20261129_01.png</file>
-    <file alias="images/cover20261130_01.png">images/cover20261130_01.png</file>
-    <file alias="images/cover20261130_02.png">images/cover20261130_02.png</file>
-    <file alias="images/cover20261130_03.png">images/cover20261130_03.png</file>
-    <file alias="images/cover20261201_01.png">images/cover20261201_01.png</file>
-    <file alias="images/coverbook20261201_02.png">images/coverbook20261201_02.png</file>
-    <file alias="images/coverbook20261201_03.png">images/coverbook20261201_03.png</file>
-    <file alias="images/coverbook20261201_04.png">images/coverbook20261201_04.png</file>
-    <file alias="images/coverbook20261201_05.png">images/coverbook20261201_05.png</file>
-    <file alias="images/coverbook20261202_01.png">images/coverbook20261202_01.png</file>
-    <file alias="images/coverbook20261202_02.png">images/coverbook20261202_02.png</file>
-    <file alias="images/coverbook20261202_03.png">images/coverbook20261202_03.png</file>
-    <file alias="images/coverbook20261202_04.png">images/coverbook20261202_04.png</file>
-    <file alias="images/coverbook20261202_05.png">images/coverbook20261202_05.png</file>
-    <file alias="images/coverbook20261202_06.png">images/coverbook20261202_06.png</file>
-    <file alias="images/coverbook20261202_07.png">images/coverbook20261202_07.png</file>
-    <file alias="images/coverbook20261202_08.png">images/coverbook20261202_08.png</file>
-    <file alias="images/coverbook20261202_09.png">images/coverbook20261202_09.png</file>
-    <file alias="images/coverbook20261202_10.png">images/coverbook20261202_10.png</file>
-    <file alias="images/coverbook20261202_11.png">images/coverbook20261202_11.png</file>
-    <file alias="images/nova-avatar.svg">images/nova-avatar.svg</file>
+    <file alias="icons/nova-avatar.svg">icons/nova-avatar.svg</file>
   </qresource>
 </RCC>

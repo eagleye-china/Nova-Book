@@ -8,6 +8,8 @@ import tempfile
 import time
 from pathlib import Path
 
+import book_paths as bp
+
 if sys.stdout.encoding != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 if sys.stderr.encoding != "utf-8":
@@ -36,7 +38,7 @@ def merge_markdown(book_id):
     global LAST_MERGE_SECONDS
     t_start = time.perf_counter()
     print(f"{C_CYAN}[合并] 正在合并 [{book_id}] ...{C_RESET}")
-    target_dir = BOOKS_DIR / book_id
+    target_dir = bp.book_dir(PROJECT_ROOT, book_id)
 
     if not target_dir.exists():
         print(f"{C_RED}[错误] 找不到书籍目录: {target_dir}{C_RESET}")
@@ -105,7 +107,7 @@ def merge_markdown(book_id):
             all_content.append("\n\n---\n\n")
 
     ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
-    merged_file = ARTICLES_DIR / f"{book_id}_AllInOne.md"
+    merged_file = bp.article_path(PROJECT_ROOT, book_id)
     merged_file.write_text("".join(all_content), encoding="utf-8")
 
     LAST_MERGE_SECONDS = time.perf_counter() - t_start
@@ -115,7 +117,7 @@ def merge_markdown(book_id):
 
 def anthology_path(book_id):
     """合订本标准路径：``articles/<book_id>_AllInOne.md``。"""
-    return ARTICLES_DIR / f"{book_id}_AllInOne.md"
+    return bp.article_path(PROJECT_ROOT, book_id)
 
 
 def refresh_cover_from_anthology(text):
@@ -123,7 +125,7 @@ def refresh_cover_from_anthology(text):
 
     ``cover.tex`` 是全局单例，正常由 ``merge_markdown`` 遍历分卷源封面 md 重建；
     跳过合并后若不重建，PDF 会误用上一本书留下的封面。合订本里的图片路径相对
-    ``articles/``（``../images/``），归一化成相对 ``PROJECT_ROOT`` 的写法，与
+    ``articles/YYYY/MM/DD/``（4 层 ``../``），归一化成相对 ``PROJECT_ROOT`` 的写法，与
     合并路径 ``fix_img_path`` 的口径一致，xelatex 的 ``--resource-path=.`` 才可解析。
     """
     cover_tex_path = ARTICLES_DIR / "cover.tex"
@@ -135,7 +137,7 @@ def refresh_cover_from_anthology(text):
     rel_path = match.group(1)
     if rel_path.startswith("../"):
         try:
-            rel_path = (ARTICLES_DIR / rel_path).resolve().relative_to(PROJECT_ROOT).as_posix()
+            rel_path = re.sub(r"^(?:\.\./)+", "", rel_path)
         except (ValueError, OSError):
             return
     tex_content = (
@@ -153,17 +155,17 @@ def refresh_cover_from_anthology(text):
 def format_source(text):
     """为 pandoc / xelatex 准备格式专用副本：只归一化图片路径，正文零改动。
 
-    合订本位于 ``articles/``，各书渲染器写的图片相对它是 ``../images/``；而
+    合订本位于 ``articles/YYYY/MM/DD/``，各书渲染器写的图片相对它是 4 层 ``../images/``；而
     ``build_formats`` 的 pandoc 以 ``PROJECT_ROOT`` 为 cwd、``--resource-path=.``，
-    会把 ``../images/`` 解析到仓库外层导致裂图。此处沿用 T62 ``build.py --pdf``
-    同一实现：副本只把 ``../images/`` 改回 ``images/``，合订本本体永不写回。
+    会把 4 层 ``../images/`` 解析到仓库外层导致裂图。此处沿用 T62 ``build.py --pdf``
+    同一实现：副本只把 4 层前缀改回 ``images/``，合订本本体永不写回。
     副本落在系统 temp 目录（非工作树），每次生成前清掉上一个、进程退出即清。
     """
     global _FORMAT_TMPDIR
     cleanup_format_source()
     _FORMAT_TMPDIR = tempfile.TemporaryDirectory(prefix="nova_fmt_")
     src = Path(_FORMAT_TMPDIR.name) / "AllInOne.md"
-    src.write_text(text.replace("../images/", "images/"), encoding="utf-8")
+    src.write_text(text.replace(bp.IMG_PREFIX_ARTICLES + "images/", "images/"), encoding="utf-8")
     return src
 
 
@@ -184,7 +186,7 @@ def resolve_anthology(book_id, is_fast):
     **出格式路径**（非 ``--fast``，即生成 PDF / DOCX）：若合订本已存在，跳过
     ``merge_markdown``，直接复用已有合订本生成 PDF / DOCX —— 两种格式共用这一处
     判定，无分叉实现，不二次合并、不覆盖。合订本的唯一权威源
-    是各书渲染器（第七部为 ``books/book20261201_01/tools/build.py --pdf``），
+    是各书渲染器（第七部为 ``books/2026/12/01/book20261201_01/tools/build.py --pdf``），
     T62 曾因两脚本共写合订本把字数账 35,532 冲成 35,267、双门禁判红。
     返回的是 ``format_source()`` 的格式专用副本（内容取自该合订本、仅归一化图片
     路径、正文零改动），合订本本体零改动、零覆盖。
@@ -210,12 +212,12 @@ def resolve_anthology(book_id, is_fast):
     return merge_markdown(book_id)
 
 
-def build_formats(merged_file, book_id, total_words, is_fast=False, no_docx=False):
+def build_formats(merged_file, book_id, total_words, is_fast=False, no_docx=False, no_pdf=False):
     if not merged_file:
         return 0.0, 0.0, 0
 
-    docx_out = ARTICLES_DIR / f"{book_id}_v1.0.docx"
-    pdf_out = ARTICLES_DIR / f"{book_id}_v1.0.pdf"
+    docx_out = bp.article_dir(PROJECT_ROOT, book_id) / f"{book_id}_v1.0.docx"
+    pdf_out = bp.article_dir(PROJECT_ROOT, book_id) / f"{book_id}_v1.0.pdf"
 
     time_docx = 0.0
     time_pdf = 0.0
@@ -247,6 +249,9 @@ def build_formats(merged_file, book_id, total_words, is_fast=False, no_docx=Fals
 
     if is_fast:
         print(f"{C_CYAN}[跳过] 快速模式，已跳过 PDF 生成。{C_RESET}")
+        return time_docx, time_pdf, est_pages
+    if no_pdf:
+        print(f"{C_CYAN}[跳过] --no-pdf，已跳过 PDF 生成（合订本仍复用不重合并）。{C_RESET}")
         return time_docx, time_pdf, est_pages
 
     print(f"{C_YELLOW}[生成] 正在调用 LaTeX 编译 PDF，请稍候...{C_RESET}")
@@ -287,10 +292,10 @@ def build_formats(merged_file, book_id, total_words, is_fast=False, no_docx=Fals
     return time_docx, time_pdf, est_pages
 
 
-def interactive_build(is_fast, no_docx):
+def interactive_build(is_fast, no_docx, no_pdf=False):
     print(f"{C_CYAN}🔍 正在扫描 books 仓库...{C_RESET}\n")
     books = sorted(
-        [d.name for d in BOOKS_DIR.iterdir() if d.is_dir() and d.name.startswith("book")]
+        [d.name for d in bp.list_book_dirs(PROJECT_ROOT)]
     )
 
     if not books:
@@ -323,7 +328,7 @@ def interactive_build(is_fast, no_docx):
 
             if merged_file:
                 time_docx, time_pdf, est_pages = build_formats(
-                    merged_file, target, total_words, is_fast, no_docx
+                    merged_file, target, total_words, is_fast, no_docx, no_pdf
                 )
                 total_time = time.perf_counter() - total_start
 
@@ -344,10 +349,10 @@ def interactive_build(is_fast, no_docx):
         print()
 
 
-def run_build(book_id, is_fast, no_docx):
+def run_build(book_id, is_fast, no_docx, no_pdf=False):
     """执行一次构建；所有进度与报表走 print，stdout 可被上层重定向捕获。"""
     if not book_id:
-        interactive_build(is_fast, no_docx)
+        interactive_build(is_fast, no_docx, no_pdf)
         return
     book_id = Path(book_id).name
     print(f"\n{C_CYAN}========== 🚀 开始构建: {book_id} =========={C_RESET}")
@@ -355,7 +360,7 @@ def run_build(book_id, is_fast, no_docx):
     merged_file, total_words = resolve_anthology(book_id, is_fast)
     if merged_file:
         time_docx, time_pdf, est_pages = build_formats(
-            merged_file, book_id, total_words, is_fast, no_docx
+            merged_file, book_id, total_words, is_fast, no_docx, no_pdf
         )
         total_time = time.perf_counter() - total_start
         print(f"\n{C_MAGENTA}========================================{C_RESET}")
@@ -372,7 +377,7 @@ def run_build(book_id, is_fast, no_docx):
             print(f"  📝 生成 DOCX: {C_YELLOW}  跳过{C_RESET}")
         else:
             print(f"  📝 生成 DOCX: {time_docx:>6.2f} 秒")
-        if is_fast:
+        if is_fast or no_pdf:
             print(f"  📕 生成 PDF : {C_YELLOW}  跳过{C_RESET}")
         else:
             print(f"  📕 生成 PDF : {time_pdf:>6.2f} 秒")
@@ -387,7 +392,7 @@ def run_build(book_id, is_fast, no_docx):
         print(f"{C_MAGENTA}========================================{C_RESET}\n")
 
 
-def _launch_report_gui(raw_output, book_id, is_fast, no_docx, auto_quit_ms=0):
+def _launch_report_gui(raw_output, book_id, is_fast, no_docx, no_pdf=False, auto_quit_ms=0):
     """把捕获的构建输出转成 Markdown，弹出 NovaCard + NovaMarkdown 报表窗口。
 
     按需加载 build_book_viewer：CLI 路径不引入 PySide6 / pyside_nova 依赖。
@@ -405,6 +410,8 @@ def _launch_report_gui(raw_output, book_id, is_fast, no_docx, auto_quit_ms=0):
         source += " --fast"
     if no_docx:
         source += " --no-docx"
+    if no_pdf:
+        source += " --no-pdf"
     return mod.launch(mod.console_to_markdown(raw_output), source, auto_quit_ms=auto_quit_ms)
 
 
@@ -412,10 +419,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="合订本 / PDF / DOCX 构建：生成 PDF 或 DOCX 时若合订本已存在，"
                     "一律跳过合并、直接复用（两种格式同一实现）；--fast 合订本构建仍按原逻辑重生成。"
+                    " --no-docx / --no-pdf 分别只出 PDF / DOCX（12-03 15:5x additive）。"
     )
     parser.add_argument("--book", type=str, default=None, help="书名目录")
     parser.add_argument("--fast", action="store_true", help="快速模式（跳过 PDF/DOCX；合订本仍按原逻辑重生成）")
     parser.add_argument("--no-docx", action="store_true", help="跳过 Word 生成")
+    parser.add_argument("--no-pdf", action="store_true",
+                        help="跳过 PDF 生成（只出 DOCX；出格式路径仍复用已有合订本、不重新合并）")
     parser.add_argument("--gui", action="store_true",
                         help="构建完成后以 NovaCard+NovaMarkdown 窗口显示 Markdown 报表")
     parser.add_argument("--gui-timeout", type=int, default=0, metavar="MS",
@@ -429,10 +439,10 @@ if __name__ == "__main__":
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            run_build(args.book, args.fast, args.no_docx)
+            run_build(args.book, args.fast, args.no_docx, args.no_pdf)
         raw = buf.getvalue()
         sys.stdout.write(raw)
-        sys.exit(_launch_report_gui(raw, args.book, args.fast, args.no_docx,
+        sys.exit(_launch_report_gui(raw, args.book, args.fast, args.no_docx, args.no_pdf,
                                     auto_quit_ms=args.gui_timeout))
     else:
-        run_build(args.book, args.fast, args.no_docx)
+        run_build(args.book, args.fast, args.no_docx, args.no_pdf)

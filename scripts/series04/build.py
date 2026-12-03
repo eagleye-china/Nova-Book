@@ -7,7 +7,7 @@
 
 体例（夜行十五部专用）：
     每章 = 题图（一幅确定性矢量图版）+ 题诗（一至两节短诗）+ 正文若干节。
-    图版路径 ``../../../images/s04-NN-MM.svg``，合订本改写为 ``../images/``。
+    图版路径 ``../../../../../../images/s04-NN-MM.svg``，合订本改写为 ``../../../../images/``。
 
 运行::
 
@@ -26,12 +26,16 @@ from pathlib import Path
 BOOK_DIR = Path(__file__).resolve().parent.parent
 TOOLS_DIR = BOOK_DIR / "tools"
 CHAPTERS_DIR = TOOLS_DIR / "chapters"
-ROOT = BOOK_DIR.parents[1]
+ROOT = BOOK_DIR.parents[4]
 
 META = json.loads((TOOLS_DIR / "book.json").read_text(encoding="utf-8"))
 BOOK_ID = META["id"]
 BOOK_TITLE = f"《{META['title']}》"
-ARTICLE_PATH = ROOT / "articles" / f"{BOOK_ID}_AllInOne.md"
+_ART_DATE = BOOK_ID[4:12]
+ARTICLE_PATH = (
+    ROOT / "articles" / _ART_DATE[:4] / _ART_DATE[4:6] / _ART_DATE[6:8]
+    / f"{BOOK_ID}_AllInOne.md"
+)
 VOLUMES: list[list[str]] = META.get("volumes", [["01-卷一", "卷一"]])
 
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -135,7 +139,7 @@ def render_readme(chapters: list[dict]) -> str:
 
 
 def _for_anthology(text: str) -> str:
-    return text.replace("../../../images/", "../images/")
+    return text.replace("../../../../../../images/", "../../../../images/")
 
 
 def render_anthology(chapters: list[dict]) -> str:
