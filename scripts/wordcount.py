@@ -115,6 +115,10 @@ TARGETS = {
     "book20261202_64": 50000,
     "book20261202_65": 75000,
     "book20261202_66": 45000,
+    # 数之器书系《十进制计算机》（CSA 2026-12-04 明示著书，六卷十二章 + 卷首六篇）
+    "book20261204_01": 20_000,
+    # 桌面工程书系《不默之桥》（CSA 2026-12-04 明示著书并封版，五卷十五章 + 卷首六篇）
+    "book20261204_02": 20_000,
 }
 
 
@@ -200,7 +204,7 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="落盘 reports/wordcount.json")
     parser.add_argument("--check", action="store_true", help="校验账本与实盘一致")
     parser.add_argument(
-        "--target", choices=["all", "book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01"],
+        "--target", choices=["all", "book20261127_01", "book20261128_01", "book20261129_01", "book20261130_01", "book20261130_02", "book20261130_03", "book20261201_01", "book20261204_01", "book20261204_02"],
         help="严格达标门禁，未达标 exit 1",
     )
     args = parser.parse_args()

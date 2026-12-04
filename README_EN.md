@@ -90,6 +90,8 @@ This repository is the open bookstack and publishing pipeline of **Nova AI Press
 | book20261202_64 | *A Thousand Lights* | Drone rescue · Novel · Nuozhang Ten, book 8 | 50,058 / 50,000 | Sealed |
 | book20261202_65 | *A Thread Across a Thousand Li* | Trace-seeking · Novel · Nuozhang Ten, book 9 | 75,059 / 75,000 | Sealed |
 | book20261202_66 | *The Silver Needle* | Night-duty care · Novel · Nuozhang Ten, book 10 | 45,062 / 45,000 | Sealed |
+| book20261204_01 | *The Decimal Machine* | Computing · numeral systems · modern engineering narrative | 23,549 / 20,000 | Sealed |
+| book20261204_02 | *The Unsilent Bridge* | Desktop engineering · bridging contracts · signals-slots-properties · enterprise delivery | 30,166 / 20,000 | Sealed |
 <!-- CATALOG:END -->
 
 ## Positioning

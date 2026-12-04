@@ -69,11 +69,11 @@ def list_book_dirs(root: Path) -> list[Path]:
 # ---------------------------------------------------------------------------
 # 图片资产归档（12-03 与 books/、articles/ 同口径）
 #   · 封面统一 cover<YYYYMMDD>_NN.png（书号 book→cover）→ 名字内嵌日期
-#   · 书系章图 sNN-XX-YY.svg、庄子图版 zhuangzi-NN.svg → 全部属 2026/12/02
+#   · 书系章图 s02~s06-XX-YY.svg、庄子图版 zhuangzi-NN.svg → 全部属 2026/12/02
 #   · gallery/ 画廊截图 → 第七部技术专著 book20261201_01，属 2026/12/01
 # ---------------------------------------------------------------------------
 COVER_RE = re.compile(r"cover(\d{8})_\d+")
-PLATE_RE = re.compile(r"s0[2-5]-\d{2}-\d{2}\.svg|zhuangzi-\d{2}\.svg")
+PLATE_RE = re.compile(r"s0[2-6]-\d{2}-\d{2}\.svg|zhuangzi-\d{2}\.svg")
 GALLERY_DATE = "2026/12/01"
 PLATE_DATE = "2026/12/02"
 
